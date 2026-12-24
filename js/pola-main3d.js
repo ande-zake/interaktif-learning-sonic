@@ -40,9 +40,10 @@ function jejak(A) {
   return {
     mulai(t) {
       q = LP.jejak(t); w = acak([0, 1, 2, 3]); const pas = q.unit.map(x => w[x]); urut = tigaPutaran(pas); L = KEL / urut.p; tulis(0, urut); tulis(1, []); ban.visible = false; gulir = null; bantu = false; denyut = []; P.taruh({ x: X0 - 1.75 });
-      const pilihan = q.pilihan.map(u => u.map(x => w[x]));
-      A.ajukan({ pilihan: pilihan.map(u => [ikonBan(u), 'ban ' + u.map(nama).join(', ')]), benar: q.benar, tanya: ['Ban mana yang membuat jejak ini?', 'Which tire made this track?'], jawab: [`ban ${pas.map(nama).join(', ')}`, pas.map(en).join(', ')], sebut: urut.slice(0, 9).map(nama).join(', '), n: urut.length, sorot(i) { if (i >= 0) { denyut[i] = 1; nada(BATU[urut[i]][3], .2); } },
-        saatBenar(i) { A.pesan('Cocok! Lihat bannya berputar!', 'Yes! Watch it roll!'); putar(pilihan[i], () => { bantu = true; A.catat(); A.nanti(.7, () => P.ke(-X0 + 2.2, 6.5, () => A.tuntas(LP.aturan(q.bentuk, x => nama(w[x]), x => en(w[x]))), .3)); }); },
+      // Tingkat akhir: gambar ban dimulai dari tempat lain, jadi gambar pertama saja tidak cukup untuk menebak.
+      const pilihan = q.pilihan.map(u => u.map(x => w[x])), tampak = pilihan.map(u => { const r = t > 2 ? 1 + floor(Math.random() * (u.length - 1)) : 0; return [...u.slice(r), ...u.slice(0, r)]; }), ya = tampak[q.benar];
+      A.ajukan({ pilihan: tampak.map(u => [ikonBan(u), 'ban ' + u.map(nama).join(', ')]), benar: q.benar, tanya: ['Ban mana yang membuat jejak ini?', 'Which tire made this track?'], jawab: [`ban ${ya.map(nama).join(', ')}`, ya.map(en).join(', ')], sebut: urut.slice(0, 9).map(nama).join(', '), n: urut.length, sorot(i) { if (i >= 0) { denyut[i] = 1; nada(BATU[urut[i]][3], .2); } },
+        saatBenar(i) { if (t > 2) A.pesan('Cocok! Ban berputar, jadi boleh mulai dari mana saja!', 'Yes! A tire rolls, so it can start anywhere!'); else A.pesan('Cocok! Lihat bannya berputar!', 'Yes! Watch it roll!'); putar(pilihan[i], () => { bantu = true; A.catat(); A.nanti(.7, () => P.ke(-X0 + 2.2, 6.5, () => A.tuntas(LP.aturan(q.bentuk, x => nama(w[x]), x => en(w[x]))), .3)); }); },
         saatSalah(i, lanjut) { putar(pilihan[i], () => { bantu = true; lanjut(); }); } });
     },
     maju(dt) {
@@ -194,22 +195,24 @@ function montir(A) {
 /* ---------- 4. Konvoi Truk: panggil dua truk berikutnya ---------- */
 const MIRIP = [['paus', 'naga', 'capung'], ['badak', 'gajah']]; // warnanya berdekatan, jadi tidak dipakai bersama
 function konvoi(A) {
-  const { letak, S, V, P, g } = A, TIPE = Object.keys(MOBIL3D).filter(k => !['durian', mobilDipilih()].includes(k)), asli = {}, SK = .33, KECIL = .19;
+  const { letak, S, V, P, g } = A, TIPE = Object.keys(MOBIL3D).filter(k => !['durian', mobilDipilih()].includes(k)), asli = {}, SK = .33, KECIL = .19, POLOS = ['macan', 'komodo', 'gajah']; // badannya mudah dicat ulang untuk pola warna
   const tanda = [0, 1].map(() => { const p = A.papan(.9, .9); p.isi((c, W, H) => { c.fillStyle = '#ffd23f'; c.fillRect(0, 0, W, H); c.fillStyle = TINTA; c.font = `900 ${H * .8}px ui-rounded,"Trebuchet MS",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', W / 2, H * .54); }); g.add(p.g); return p.g; });
   const garis = [0, 1, 2, 3, 4].map(i => letak(A.kotakBulat(1, 1.9, .03, .2).rotateX(-PI / 2), S(i % 2 ? 0x4fc3b5 : 0xffc84a, .7), false));
-  let q, jenis = [], ukuran = false, truk = [], jarak = 1.5, X0 = 0, isi = 0, bantu = false, pergi = false;
-  const xKe = i => X0 + i * jarak, sebutan = i => ukuran ? [['besar', 'kecil'][i], ['big', 'small'][i]] : [MOBIL3D[jenis[i]].sebut[0].toLowerCase(), MOBIL3D[jenis[i]].sebut[1].toLowerCase()];
-  const ikon = i => ukuran ? `<span style="font-size:${i ? 1.5 : 2.7}rem;line-height:1">${MOBIL3D[jenis[0]].ikon}</span>` : `<span style="font-size:2.3rem;line-height:1">${MOBIL3D[jenis[i]].ikon}</span>`;
-  function datang(v, i, dari) { const id = jenis[ukuran ? 0 : v], a = asli[id] ||= (() => { const m = buatMobil(id); return { jari: m.jari, salin: ringkasMobil(m) }; })(), c = a.salin(), s = ukuran && v ? KECIL : SK; c.g.scale.setScalar(s); const h = new THREE.Group(); h.add(c.g); h.rotation.y = PI; h.position.set(dari, .05, 0); g.add(h); const k = { v, h, c, s, jari: a.jari, x: dari, mau: xKe(i), kec: 0, loncat: 0 }; truk.push(k); return k; }
-  const klakson = v => { nada(BATU[v][3], .16); nada(BATU[v][3] * 1.26, .2, .03); };
+  // Bendera bergambar, supaya pola warna tetap terbaca dari bentuknya.
+  const tiangBendera = new THREE.CylinderGeometry(.022, .022, 1.1, 10).translate(-.08, 1.25, 0), bendera = new THREE.PlaneGeometry(.52, .52);
+  let q, jenis = [], w = [], ragam = 'truk', truk = [], jarak = 1.5, X0 = 0, isi = 0, bantu = false, pergi = false;
+  const xKe = i => X0 + i * jarak, sebutan = i => ragam === 'warna' ? [nama(w[i]), en(w[i])] : ragam === 'ukuran' ? [['besar', 'kecil'][i], ['big', 'small'][i]] : [MOBIL3D[jenis[i]].sebut[0].toLowerCase(), MOBIL3D[jenis[i]].sebut[1].toLowerCase()];
+  const ikon = i => ragam === 'warna' ? gambarBatu(BATU[w[i]]) : ragam === 'ukuran' ? `<span style="font-size:${i ? 1.5 : 2.7}rem;line-height:1">${MOBIL3D[jenis[0]].ikon}</span>` : `<span style="font-size:2.3rem;line-height:1">${MOBIL3D[jenis[i]].ikon}</span>`;
+  function datang(v, i, dari) { const cat = ragam === 'warna' ? w[v] : -1, id = jenis[ragam === 'truk' ? v : 0], a = asli[id + cat] ||= (() => { const m = buatMobil(id); if (cat >= 0) m.ubahWarna(BATU[cat][1]); return { jari: m.jari, salin: ringkasMobil(m) }; })(), c = a.salin(), s = ragam === 'ukuran' && v ? KECIL : SK; c.g.scale.setScalar(s); const h = new THREE.Group(); h.add(c.g); h.rotation.y = PI; h.position.set(dari, .05, 0); g.add(h); if (cat >= 0) { letak(tiangBendera, S(0x8a5a34, .8), true, h); const b = letak(bendera, A.ubin(cat, 1, 1), false, h); b.position.set(-.32, 1.55, -.02); b.rotation.y = PI; } const k = { v, h, c, s, jari: a.jari, x: dari, mau: xKe(i), kec: 0, loncat: 0 }; truk.push(k); return k; }
+  const klakson = i => { const v = ragam === 'warna' ? w[i] : i; nada(BATU[v][3], .16); nada(BATU[v][3] * 1.26, .2, .03); };
   function tanya() {
-    const i = isi, v = q.urut[i], lain = [...new Set(q.urut)], pilih = [...lain].sort(); A.ajukan({ tetap: true, pilihan: pilih.map(k => [ikon(k), sebutan(k)[0]]), benar: pilih.indexOf(v), tanya: i === q.terlihat ? ['Truk apa berikutnya?', 'Which truck comes next?'] : ['Lalu truk apa lagi?', 'And then?'], jawab: sebutan(v), sebut: i === q.terlihat ? q.urut.slice(0, i).map(k => sebutan(k)[0]).join(', ') : '', n: i === q.terlihat ? i : 0, sorot(k) { if (k >= 0 && truk[k]) { truk[k].loncat = 1; klakson(truk[k].v); } },
+    const i = isi, v = q.urut[i], lain = [...new Set(q.urut)], pilih = [...lain].sort(); A.ajukan({ tetap: true, pilihan: pilih.map(k => [ikon(k), sebutan(k)[0]]), benar: pilih.indexOf(v), tanya: i === q.terlihat ? ragam === 'warna' ? ['Truk warna apa berikutnya?', 'What color comes next?'] : ragam === 'ukuran' ? ['Truk besar atau kecil berikutnya?', 'Big or small next?'] : ['Truk apa berikutnya?', 'Which truck comes next?'] : ['Lalu truk apa lagi?', 'And then?'], jawab: sebutan(v), sebut: i === q.terlihat ? q.urut.slice(0, i).map(k => sebutan(k)[0]).join(', ') : '', n: i === q.terlihat ? i : 0, sorot(k) { if (k >= 0 && truk[k]) { truk[k].loncat = 1; klakson(truk[k].v); } },
       saatBenar() { datang(v, i, xKe(i) + 7); klakson(v); isi++; A.pesan(`Ya, ${sebutan(v)[0]}!`, `Yes, ${sebutan(v)[1]}!`); A.sesudahBicara(1.6, () => { if (isi < q.urut.length) return tanya(); A.catat(); bantu = true; truk.forEach((k, n) => A.nanti(n * .12, () => { k.loncat = 1; klakson(k.v); })); A.nanti(1.6, () => { bantu = false; pergi = true; A.tuntas(LP.aturan(q.bentuk, x => sebutan(x)[0], x => sebutan(x)[1])); }); }, 3); },
       saatSalah(k, lanjut) { const s = datang(pilih[k], i, xKe(i) + 7); s.mau = xKe(i) + 1.1; bantu = true; A.nanti(1.3, () => { klakson(s.v); s.mau = xKe(i) + 12; s.pulang = true; }); A.nanti(1.9, lanjut); } });
   }
   return {
     mulai(t) {
-      truk.forEach(k => g.remove(k.h)); truk = []; q = LP.iringan(t); isi = q.terlihat; bantu = pergi = false; const macam = new Set(q.urut).size; ukuran = macam === 2 && t > 0 && Math.random() < .35; jenis = []; for (const k of acak(TIPE)) if (jenis.length < 3 && !MIRIP.some(m => m.includes(k) && m.some(x => jenis.includes(x)))) jenis.push(k); jarak = 1.72; X0 = -(q.urut.length - 1) * jarak / 2; P.taruh({ tampak: false });
+      truk.forEach(k => g.remove(k.h)); truk = []; q = LP.iringan(t); isi = q.terlihat; bantu = pergi = false; const macam = new Set(q.urut).size; const r = Math.random(); ragam = r < .34 ? 'warna' : r < .6 && macam === 2 && t ? 'ukuran' : 'truk'; w = acak([0, 1, 2, 3]); jenis = []; for (const k of acak(TIPE)) if (jenis.length < 3 && !MIRIP.some(m => m.includes(k) && m.some(x => jenis.includes(x)))) jenis.push(k); if (ragam === 'warna') jenis = [acak(POLOS.filter(k => TIPE.includes(k)))[0]]; jarak = 1.72; X0 = -(q.urut.length - 1) * jarak / 2; P.taruh({ tampak: false });
       A.arena.tombol([]); A.pesan('Konvoi datang! Perhatikan urutannya.', 'Here comes the convoy! Watch the order.'); for (let i = 0; i < isi; i++) A.nanti(.25 + i * .3, () => { datang(q.urut[i], i, xKe(i) + 9); }); A.sesudahBicara(1.9 + isi * .3, tanya, 4);
     },
     maju(dt) {
@@ -218,7 +221,7 @@ function konvoi(A) {
       tanda.forEach((m, i) => { const n = q.terlihat + i; m.visible = n >= isi && !pergi; m.position.set(xKe(n), .75, -.1); }); const u = q.bentuk.length, n = q.urut.length; garis.forEach((m, i) => { const a = i * u, b = min(n, a + u); m.visible = bantu && a < n; if (m.visible) { m.scale.x = (b - a) * jarak - .14; m.position.set(xKe((a + b - 1) / 2), .1, 0); } });
       const l = A.lihat, tegak = A.tegak(), ke = A.bacaKe(), ikut = tegak && ke >= 0; l.incar.set(ikut ? THREE.MathUtils.clamp(xKe(ke), -4, 4) : tegak && soalAda() ? xKe(n - 1) + 1 - 5.9 : 0, .55, 0); l.arah.set(0, .36, 1); l.lebar = tegak ? ikut ? 8 : soalAda() ? 11.8 : n * jarak + .4 : n * jarak + .7; l.tinggi = 4.4; l.cepat = 3.4;
     },
-    info: () => ({ ukuran, bentuk: q?.bentuk, truk: truk.length })
+    info: () => ({ ragam, bentuk: q?.bentuk, truk: truk.length })
   };
   function soalAda() { return isi < q.urut.length && truk.length >= q.terlihat; }
 }
