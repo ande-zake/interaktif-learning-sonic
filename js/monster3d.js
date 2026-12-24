@@ -69,12 +69,14 @@ export function rangka({ velg, hias, kelopak, pegas }) {
     w.position.set(x, JARI, z * LEBAR); if (z < 0) w.rotation.y = PI;
     w.userData.arah = z; mobil.add(w); roda.push(w);
   }
-  // Gardan, lengan, dan pegas ulir.
+  // Gardan, lengan, dan pegas ulir. Gardan berayun sendiri mengikuti kedua rodanya.
+  const gardan = [];
   for (const s of [1, -1]) {
-    batang(V(s * SUMBU, JARI, -LEBAR), V(s * SUMBU, JARI, LEBAR), .075, m.besi, mobil);
-    taruh(lonjong(s * SUMBU, JARI, 0, .2, .18, .2), m.besi, mobil);
+    const as = new THREE.Group(); as.position.set(s * SUMBU, JARI, 0); mobil.add(as); gardan.push(as);
+    batang(V(0, 0, -LEBAR), V(0, 0, LEBAR), .075, m.besi, as);
+    taruh(lonjong(0, 0, 0, .2, .18, .2), m.besi, as);
     for (const z of [.46, -.46]) {
-      batang(V(s * SUMBU, JARI, z), V(s * .15, 1.38, z * .8), .05, m.velg, mobil);
+      batang(V(0, 0, z), V(s * (.15 - SUMBU), 1.38 - JARI, z * .8), .05, m.velg, as);
       const bawah = V(s * 1.08, .86, z * 1.2), arah = V(s * .52, 1.5, z * 1.12).sub(bawah), g = new THREE.Group(), L = arah.length();
       taruh(new THREE.TubeGeometry(new Ulir(L), 66, .03, 5), m.pegas, g);
       taruh(new THREE.CylinderGeometry(.045, .045, L, 14).translate(0, L / 2, 0), m.krom, g);
@@ -95,12 +97,14 @@ export function rangka({ velg, hias, kelopak, pegas }) {
   const DASAR = .08;
   badan.position.y = DASAR;
   return {
-    mobil, badan, roda, m, taruh, knalpot, sumbu: SUMBU, jari: JARI,
+    mobil, badan, roda, gardan, m, taruh, knalpot, sumbu: SUMBU, jari: JARI,
     hentak: k => { v += k; },
     ayun(dt, laju, t) {
       v += (-150 * y - 7 * v + sin(t * 23) * laju * .22) * dt; y = max(-.16, min(.2, y + v * dt));
       badan.position.y = DASAR + y; ulir.forEach(([g, L]) => { g.scale.y = 1 + (DASAR + y) / L; });
-    }
+    },
+    // Badan diatur dari luar oleh fisika truk berat (berat3d.js).
+    sandar(k) { badan.position.y = DASAR + y + k; ulir.forEach(([g, L]) => { g.scale.y = 1 + (DASAR + y + k) / L; }); }
   };
 }
 // Knalpot belakang bawaan: dua pipa besar dengan ujung kebiruan karena panas.
@@ -123,7 +127,7 @@ export const matang = (r, daftar, gerak = () => {}, lain = {}) => {
   const velg = aturVelg(r.m.velg);
   return ({ knalpot: r.knalpot, velg(o) { asli[1][1].copy(velg(o)); }, api: ['#1d4dff', '#7fe6ff'], ...lain,
   kotor(v) { berlumpur.forEach(k => { k.value = v; }); asli.forEach(([m, c, g], i) => { const a = min(1, v * 1.3) * (i ? .55 : .85); m.color.copy(c).lerp(cokelat, a); m.roughness = g + (.6 - g) * a; }); },
-  mobil: r.mobil, badan: r.badan, roda: r.roda, sumbu: r.sumbu, jari: r.jari, hentak: r.hentak,
+  mobil: r.mobil, badan: r.badan, roda: r.roda, sumbu: r.sumbu, jari: r.jari, hentak: r.hentak, gardan: r.gardan, sandar: r.sandar,
   ubahWarna: w => daftar.forEach(c => c.color.set(w)),
   gerak(dt, laju, t, nos = 0) { r.ayun(dt, laju, t); gerak(dt, laju, t, nos); }
 });

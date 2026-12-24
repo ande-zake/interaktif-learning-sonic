@@ -158,7 +158,9 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
     $('main').onclick = () => { $('main').hidden = true; $('alat3d').hidden = false; nada(520); mulaiMain(); };
     $('ulang').onclick = () => { if (ulangi) ulangi(); else ucapLagi(); };
     const timer = new THREE.Timer(); timer.connect(document);
-    renderer.setAnimationLoop(() => { timer.update(); const dt = Math.max(timer.getDelta(), 0); jagaKualitas(dt); langkah(Math.min(dt, .05)); renderer.render(scene, kamera); });
+    // Jarak antar-gambar dari peramban sedikit bergetar. Yang dipakai rata-ratanya, selisihnya dibayar perlahan, supaya gerak tidak tersendat.
+    let halus = 1 / 60, utang = 0; const ratakan = dt => { if (dt > .1) { utang = 0; return .05; } halus += (dt - halus) * .12; utang += dt - halus; const bayar = Math.max(-halus * .3, Math.min(halus * .3, utang * .1)); utang -= bayar; return halus + bayar; };
+    renderer.setAnimationLoop(() => { timer.update(); const dt = Math.max(timer.getDelta(), 0); jagaKualitas(dt); langkah(Math.min(ratakan(dt), .05)); renderer.render(scene, kamera); });
     return langkah;
   }
   return { suasana, goncang: k => { trauma = Math.min(1, trauma + k); }, pohon: daftarPohon, loncatKamera: () => { segera = true; }, scene, kamera, renderer, lihat, bukit, taruh, sembur, rayakan, pesan, ucapLagi, angka, tombol, kunciTombol, ketuk, jalankan };
