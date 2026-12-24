@@ -79,6 +79,10 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
 #jawab .panah{min-width:64px;justify-content:center}#jawab .kota{font-size:1.15rem;text-align:center}
 @media (max-width:640px){#jawab:has(.panah){flex-wrap:nowrap;width:100%;gap:6px}#jawab .panah{min-width:50px;padding:4px}#jawab .kota{flex:1;min-width:0;padding:4px 6px;font-size:1.02rem;justify-content:center}#khusus:has(#ajar:not([hidden])){flex-wrap:wrap}#khusus:has(#ajar:not([hidden])) a{flex-basis:28%}}
 #jawab .deret{display:flex;gap:3px}#jawab .deret svg{width:26px;height:26px}
+/* Sirkuit Mainan */
+#jawab .trekmini{flex-direction:column;gap:2px;min-width:118px;padding:6px 8px;background:#fff;line-height:1.1;justify-content:center;position:relative}#jawab .trekmini i{position:absolute;top:2px;right:7px;font-style:normal;font-size:.85rem;letter-spacing:1px;color:#a85f00}
+@media (max-width:640px){#jawab .trekmini{flex:1 1 30%;min-width:0;padding:4px}}
+@media (max-height:500px) and (orientation:landscape){#jawab .trekmini{flex:1 1 30%;min-width:0;padding:2px 3px}#jawab .trekmini .nama{font-size:.74rem}#jawab .trekmini svg{height:34px}}
 /* Bengkel Pola */
 #jawab .ikon{font-size:1.7rem;line-height:1;text-align:center}#jawab .ikon i{display:block;font-size:.72rem;letter-spacing:1px;font-style:normal;color:#a85f00}
 #soal .ulang{display:flex;gap:2px;padding:2px 4px;border:3px solid #e09a10;border-radius:12px;background:#ffe7a8}#soal .ulang:nth-child(even){border-color:var(--toska);background:#cfeeea}

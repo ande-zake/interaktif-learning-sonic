@@ -8,6 +8,7 @@ import { label, modus, KATA } from './bahasa3d.js';
 import { buatEfek, pasangNos } from './efek3d.js';
 import { pasangKuasa } from './kuasa3d.js';
 import { buatMusik } from './musik3d.js';
+import { tekstur, bentukBintang, buatPapan } from './panggung3d.js';
 import { buatMedan, buatRumput, teksturButir } from './medan3d.js';
 import { buatSoal, tingkatSoal, BATU } from './soal3d.js';
 import { buatIkon } from './ikon3d.js';
@@ -88,7 +89,6 @@ export function mulai(opsi = RAWA) {
   if (TUMPUK) for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) letakBan.push([TUMPUK[0] + .3 + i * .86 + (j % 2) * .2, .22 + (i + j) % 2 * .3, -3.4 + j * .84, (i * 7 + j * 3) % 5 * .09, hitam]);
   const banyakBan = new THREE.InstancedMesh(ban, S(0xffffff, .75), letakBan.length), alat = new THREE.Object3D();
   letakBan.forEach(([x, y, z, m, c], i) => { alat.position.set(x, dasar(x) + y, z); alat.rotation.set(m, i, m); alat.updateMatrix(); banyakBan.setMatrixAt(i, alat.matrix); banyakBan.setColorAt(i, c); }); banyakBan.receiveShadow = true; scene.add(banyakBan);
-  const tekstur = (w, h, isi) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const ulang = o => { g.clearRect(0, 0, w, h); isi(g, w, h, o); t.needsUpdate = true; }; ulang({}); return { t, ulang }; };
   function gerbang(x, tulisan, w1, w2) {
     const { t } = tekstur(1024, 160, (g, W, H) => { g.fillStyle = w1; g.fillRect(0, 0, W, H); g.fillStyle = w2; for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) for (const s of [0, W - 192]) if (i < 8) g.fillRect(s + i * 24, j * 24 + (H - 48), 24, 24); g.fillStyle = '#fff'; let u = 104; g.font = `900 ${u}px ui-rounded,"Trebuchet MS",sans-serif`; u = min(u, u * 940 / g.measureText(tulisan).width); g.font = `900 ${u}px ui-rounded,"Trebuchet MS",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(tulisan, W / 2, H * .46); });
     for (const z of [-4.7, 4.7]) taruh(new THREE.CylinderGeometry(.16, .2, 4.7, 20).translate(x, 2.3, z), S(0xf3efe6, .4));
@@ -117,22 +117,14 @@ export function mulai(opsi = RAWA) {
     return { maju(x) { const k = di(x, daerah[0], daerah[1], 5); m.visible = k > .005; m.material.opacity = k; m.position.copy(arena.kamera.position); if (bintang) { bintang.visible = m.visible; bintang.material.opacity = k; bintang.position.copy(m.position); } scene.fog.color.copy(asal).lerp(tuju, k); scene.fog.near = dekat + (jauh[0] - dekat) * k; scene.fog.far = ujung + (jauh[1] - ujung) * k; arena.suasana.gelap = max(arena.suasana.gelap, k * gelap); return k; } };
   }
   // Bintang di udara mengikuti jalur terbang truk pemain. Truk bersayap terbang lebih lama, jadi bintangnya lebih banyak.
-  const gb = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .17 : .36, a = PI / 2 + i * PI / 5; gb[i ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r); } gb.closePath();
-  const gBintang = new THREE.ExtrudeGeometry(gb, { depth: .08, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 2 }).translate(0, 0, -.04), matBintang = S(0xffc21a, .25, { emissive: 0xff9d00, emissiveIntensity: .25 }); let bintang = [];
+  const gBintang = bentukBintang(), matBintang = S(0xffc21a, .25, { emissive: 0xff9d00, emissiveIntensity: .25 }); let bintang = [];
   gerbang(2.6, 'START', '#0d8f80', '#fffaf0'); gerbang(AKHIR - 3, 'FINISH', '#d8283c', '#fffaf0');
 
   /* ---------- papan soal ---------- */
   const kayu = S(0x8a5a34, .8), bingkaiMat = S(0x0d8f80, .4);
   function papanSoal(x) {
-    const g = new THREE.Group(), air = diAir(x) || diApung(x), yp = air ? MUKA + .15 : diDek(x) ? dasar(x) : 0; g.position.set(x, yp, diDek(x) ? -5.1 : -4.55); if (air) taruh(new THREE.BoxGeometry(5.6, .3, 1.7).translate(0, -.12, -.2), S(0xd8a25a, .7), true, g); g.rotation.set(-.05, 0, 0); scene.add(g); let isi = null;
-    const c = tekstur(1024, 512, (k, W, H, o) => { k.fillStyle = '#fffaf0'; k.fillRect(0, 0, W, H); if (isi) { k.save(); isi(k, W, H, o); k.restore(); } });
-    const bentuk = new THREE.Shape(), a = 2.9, b = 1.52, r = .25; bentuk.moveTo(-a + r, -b); bentuk.lineTo(a - r, -b); bentuk.quadraticCurveTo(a, -b, a, -b + r); bentuk.lineTo(a, b - r); bentuk.quadraticCurveTo(a, b, a - r, b); bentuk.lineTo(-a + r, b); bentuk.quadraticCurveTo(-a, b, -a, b - r); bentuk.lineTo(-a, -b + r); bentuk.quadraticCurveTo(-a, -b, -a + r, -b);
-    const papan = new THREE.Group(); papan.position.y = 3.25; g.add(papan);
-    taruh(new THREE.ExtrudeGeometry(bentuk, { depth: .1, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 4 }).translate(0, 0, -.14), bingkaiMat, true, papan);
-    const muka = taruh(new THREE.PlaneGeometry(5.5, 2.75), new THREE.MeshStandardMaterial({ map: c.t, roughness: .7 }), false, papan); muka.position.z = .035; muka.receiveShadow = false;
-    for (const s of [-2.1, 2.1]) taruh(new THREE.CylinderGeometry(.1, .13, 2.6, 16).translate(s, 1, -.15), kayu, true, g);
-    let denyut = 0, bantu = false;
-    return { g, isi(f) { isi = f; bantu = false; c.ulang({}); }, bantu() { bantu = true; c.ulang({ bantu }); }, nyala(i) { c.ulang({ nyala: i, bantu }); }, lengkap() { c.ulang({ terisi: true }); }, denyut() { denyut = 1; }, maju(dt) { denyut = max(0, denyut - dt * 2.2); const k = 1 + (tenang ? 0 : sin(denyut * PI) * .06); papan.scale.set(k, k, k); } };
+    const g = new THREE.Group(), air = diAir(x) || diApung(x), yp = air ? MUKA + .15 : diDek(x) ? dasar(x) : 0; g.position.set(x, yp, diDek(x) ? -5.1 : -4.55); if (air) taruh(new THREE.BoxGeometry(5.6, .3, 1.7).translate(0, -.12, -.2), S(0xd8a25a, .7), true, g); g.rotation.set(-.05, 0, 0); scene.add(g);
+    return buatPapan(taruh, g, kayu, bingkaiMat);
   }
 
   /* ---------- rintangan ---------- */
