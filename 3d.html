@@ -11,7 +11,7 @@
 {"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}
 </script>
 </head>
-<body>
+<body class="pamer">
 <header><h1 id="judul">Garasi 3D</h1><a href="index.html">🔧 Garasi</a></header>
 <div class="ruang">
   <canvas id="kanvas" aria-label="Mobil 3D. Geser untuk memutar."></canvas>
@@ -21,6 +21,7 @@
   <div id="pilihan3d" class="baris" role="group" aria-label="Pilih mobil"></div>
   <div id="warna" class="baris" role="group" aria-label="Warna cat"></div>
   <div class="baris kelompok"><button id="ngebut">Ngebut! 💨</button><a class="utama" href="luncur3d.html" style="color:#fff;background:var(--toska)">Meluncur! 🏁</a></div>
+  <div id="khusus" class="baris kelompok" hidden><a id="ajar" href="main3d.html"></a><a href="main3d.html?main=trek">⛰️ Trek Lumpur</a></div>
 </div>
 <script>
   if (location.protocol === 'file:') document.getElementById('kabar3d').textContent = 'Versi 3D perlu dibuka lewat server lokal atau GitHub Pages.';

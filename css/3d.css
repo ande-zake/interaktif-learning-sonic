@@ -1,7 +1,7 @@
 /* Bersama untuk halaman 3D */
 body{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff 0,#ffeccb 48%,#f3c98f 100%)}
 body.luar{background:linear-gradient(#8fd6f7,#e2f6fd 60%)}
-header a,.kelompok a{display:grid;place-items:center;min-height:56px;padding:0 18px;font-weight:700;color:var(--teks);text-decoration:none;border:3px solid var(--teks);border-radius:18px;background:var(--kertas)}
+header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-height:56px;padding:0 18px;font-weight:700;color:var(--teks);text-decoration:none;border:3px solid var(--teks);border-radius:18px;background:var(--kertas)}
 .ruang{position:relative;flex:1;min-height:0}
 #kanvas{position:absolute;inset:0;width:100%;height:100%}
 #kabar3d{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:24px;text-align:center;font-size:1.2rem;font-weight:700}
@@ -16,7 +16,21 @@ header a,.kelompok a{display:grid;place-items:center;min-height:56px;padding:0 1
 .kendali3d #angka button{min-height:60px}
 .kendali3d .baris{gap:8px;flex-wrap:nowrap}
 .kendali3d .baris button{padding:4px 12px;min-height:60px}
+#main{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font-size:1.6rem}
+.tanya{display:flex;align-items:center;gap:12px;flex-basis:100%;justify-content:center;max-width:820px}
+.kendali3d .tanya #pesan{flex:0 1 auto;font-weight:800;text-align:left;min-height:2.6em;display:flex;align-items:center}
+#ulang{flex:none;padding:0}
+#soal{display:flex;align-items:center;gap:12px}
+#soal b{display:grid;place-items:center;min-width:72px;height:72px;font-size:3rem;line-height:1;background:var(--kuning);border:3px solid var(--teks);border-radius:18px}
+#soal span{display:grid;grid-template-columns:repeat(5,16px);gap:6px}
+#soal i{width:16px;height:16px;border-radius:50%;background:var(--teks)}
+#jawab{justify-content:center}
+#jawab button{display:flex;align-items:center;gap:8px;min-height:68px}
+#jawab .batu{padding:6px 14px}
+#jawab .petunjuk{background:var(--kuning);outline:5px solid var(--toska);outline-offset:3px}
+#jawab .gas{min-width:min(340px,80vw);justify-content:center;font-size:1.6rem;touch-action:none}
 @media (max-width:640px){
+  #khusus a{padding:0 12px}
   .kendali3d #angka{grid-template-columns:repeat(5,minmax(0,1fr))}
   #alat3d{gap:8px 14px;padding:8px 12px 12px}
   #warna{gap:8px}#warna button{width:50px;height:50px;min-width:0;min-height:0}
@@ -25,8 +39,12 @@ header a,.kelompok a{display:grid;place-items:center;min-height:56px;padding:0 1
 /* HP mendatar: tombol pindah ke samping */
 @media (max-height:500px) and (orientation:landscape){
   header{padding:4px 12px}h1{font-size:1.1rem}header a,header button{min-height:44px}
-  body.luar{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
-  .luar header{grid-column:1/-1}
+  body.luar,body.pamer{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
+  .luar header,.pamer header{grid-column:1/-1}
+  .pamer #alat3d{gap:6px 8px;padding:4px 8px;align-content:center;overflow:auto}
+  .pamer #pilihan3d,.pamer #warna{gap:8px}.pamer #pilihan3d button{width:56px;height:56px;min-height:0;font-size:1.9rem}
+  .pamer #warna button{width:46px;height:46px;min-width:0;min-height:0}
+  .pamer .kelompok{gap:8px;justify-content:center}.pamer .kelompok a{font-size:.95rem}.pamer .kelompok a,.pamer .kelompok button{min-height:48px;padding:0 12px}
   .luar .kendali3d{border-top:0;border-left:4px solid var(--teks);gap:6px 8px;padding:6px 8px;align-content:center;overflow:auto}
   .kendali3d #angka{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
   .kendali3d #angka button{min-height:44px}
@@ -34,5 +52,8 @@ header a,.kelompok a{display:grid;place-items:center;min-height:56px;padding:0 1
   .kendali3d .baris svg{height:32px}
   .kendali3d #pesan{font-size:.95rem}
   .utama{min-height:50px}
+  .tanya{gap:8px}.kendali3d .tanya #pesan{min-height:0}#ulang{min-height:44px;min-width:44px}
+  #soal b{min-width:52px;height:52px;font-size:2.2rem}#jawab{flex-wrap:wrap}#jawab button{min-height:52px}#jawab .gas{min-width:260px;min-height:110px}
+  #main{bottom:6%}
   #hitung{font-size:3.5rem}
 }

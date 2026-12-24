@@ -158,7 +158,7 @@ export function buatLandak(warna) {
   mataBulat(r, WAJAH, 1.36, 2.02, .115);
   r.taruh(lonjong(2.36, 1.68, 0, .15, .14, .16), r.m.hitam);
   garisMulut(r, WAJAH, [[1.5, 1.72], [1.66, 1.64], [1.86, 1.61], [2.08, 1.62]]);
-  return matang(r, [punggung, catDuri, telinga]);
+  return Object.assign(matang(r, [punggung, catDuri, telinga]), { pucuk: letak.map(([p, n, s]) => p.clone().addScaledVector(n, .2 * s)) });
 }
 
 /* ---------- Paus Gempa ---------- */
