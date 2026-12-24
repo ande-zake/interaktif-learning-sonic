@@ -1,11 +1,12 @@
-// Bank soal untuk reli dan peta: pola, jumlah, kata, inggris, banding, ukuran, layar, kabel, lengkap, pasangan, bayangan, cermin. Setiap soal menggambar sendiri papannya.
+// Bank soal untuk reli, peta, dan Taman Pola: pola, montir, konvoi, tumbuh, kembar, jumlah, kata, inggris, banding, ukuran, layar, kabel, lengkap, pasangan, bayangan, cermin. Setiap soal menggambar sendiri papannya.
 import { buatTingkat, acak } from './arena3d.js';
 import { KATA, WORD } from './bahasa3d.js';
+import * as LP from './logika-pola3d.js';
 
 export const BATU = [['merah', '#e0454f', 'M24 9a15 15 0 1 0 .01 0Z', 392, 'red'], ['biru', '#3a86d8', 'M24 8 41 39H7Z', 494, 'blue'], ['kuning', '#f3b71d', 'M24 6l5.5 11.6 12.7 1.7-9.3 8.8 2.3 12.6L24 34.6l-11.2 6.1 2.3-12.6-9.3-8.8 12.7-1.7Z', 587, 'yellow'], ['hijau', '#46a552', 'M10 10H38V38H10Z', 330, 'green']];
 export const KATA_UMUM = [['⚽', 'bo la', 'ball'], ['📖', 'bu ku', 'book'], ['👕', 'ba ju', 'shirt'], ['👀', 'ma ta', 'eyes'], ['🎩', 'to pi', 'hat'], ['🐄', 'sa pi', 'cow'], ['🐴', 'ku da', 'horse'], ['🍞', 'ro ti', 'bread'], ['🎲', 'da du', 'dice'], ['🔨', 'pa lu', 'hammer'], ['🐟', 'i kan', 'fish'], ['🍎', 'a pel', 'apple'], ['🐔', 'a yam', 'chicken'], ['🐍', 'u lar', 'snake'], ['🥚', 'te lur', 'egg'], ['🚗', 'mo bil', 'car']];
 const EMOJI = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif', HURUF = 'ui-rounded,"Nunito","Trebuchet MS",sans-serif', TINTA = '#2b2350';
-const satu = a => a[Math.floor(Math.random() * a.length)], antara = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const { abs } = Math, satu = a => a[Math.floor(Math.random() * a.length)], antara = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const teks = (g, s, x, y, u, c = TINTA) => { g.font = `800 ${u}px ${HURUF}`; g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 const emoji = (g, s, x, y, u) => { g.font = `${u}px ${EMOJI}`; g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y); };
 export const gambarBatu = ([, warna, jalur], u = 52) => `<svg width="${u}" height="${u}" viewBox="0 0 48 48" aria-hidden="true"><rect x="1.5" y="1.5" width="45" height="45" rx="11" fill="${warna}" stroke="#2b2350" stroke-width="3"/><path d="${jalur}" fill="#fffaf0" stroke="#2b2350" stroke-width="2.5" stroke-linejoin="round" transform="translate(4.8 4.8) scale(.8)"/></svg>`;
@@ -17,7 +18,8 @@ function kelompok(g, e, n, cx, cy, lebar, u, mulai = 0, nyala = -1, tinggi = 430
   const kol = n <= 3 ? n : n === 4 ? 2 : Math.min(3, Math.ceil(n / 2)), bar = Math.ceil(n / kol), s = Math.min(u, lebar / kol, tinggi / bar);
   for (let i = 0; i < n; i++) { const r = Math.floor(i / kol), isi = Math.min(kol, n - r * kol), besar = mulai + i === nyala ? 1.25 : 1; emoji(g, e, cx + (i % kol - (isi - 1) / 2) * s, cy + (r - (bar - 1) / 2) * s, s * .78 * besar); }
 }
-const pilihAngka = (n, banyak, maks) => { const s = new Set([n]); while (s.size < banyak) { const v = n + satu([-2, -1, 1, 2]); if (v > 0 && v <= maks) s.add(v); } return [...s].sort((a, b) => a - b); };
+// Letak jawaban diundi dulu supaya angka yang benar tidak selalu di tengah.
+const pilihAngka = (n, banyak, maks) => { const muat = acak(Array.from({ length: banyak }, (_, k) => k)).find(k => n - k >= 1 && n + banyak - 1 - k <= maks) ?? 0, s = [n]; for (let i = 0; i < muat; i++) s.unshift(s[0] - (s[0] - 1 > muat - i && Math.random() < .3 ? 2 : 1)); for (let i = muat + 1; i < banyak; i++) { const a = s.at(-1); s.push(a + (a + 2 + banyak - 1 - i <= maks && Math.random() < .3 ? 2 : 1)); } return s; };
 const angkaTombol = n => [`<b class="besar">${n}</b>`, String(n)];
 
 // Layar kapal pinisi: tiga layar depan, dua layar besar, dua layar puncak.
@@ -28,7 +30,7 @@ function gambarPinisi(g, W, H, ada, nyala, tandai) {
   g.fillStyle = '#8a5230'; g.beginPath(); g.moveTo(18, 372); g.quadraticCurveTo(340, 416, 690, 366); g.quadraticCurveTo(620, 476, 520, 480); g.lineTo(130, 480); g.quadraticCurveTo(44, 466, 18, 372); g.closePath(); g.fill(); g.lineWidth = 8; g.stroke(); g.restore();
 }
 // Gambar untuk tombol, digambar dengan cara yang sama seperti di papan. gambar(g, u) memakai kotak u x u.
-function gbrTombol(gambar, lebar = 72, tinggi = 72) { const c = document.createElement('canvas'), k = 2.5; c.width = lebar * k; c.height = tinggi * k; const g = c.getContext('2d'); g.scale(k, k); gambar(g, lebar, tinggi); return `<img src="${c.toDataURL()}" width="${lebar}" height="${tinggi}" alt="">`; }
+export function gbrTombol(gambar, lebar = 72, tinggi = 72) { const c = document.createElement('canvas'), k = 2.5; c.width = lebar * k; c.height = tinggi * k; const g = c.getContext('2d'); g.scale(k, k); gambar(g, lebar, tinggi); return `<img src="${c.toDataURL()}" width="${lebar}" height="${tinggi}" alt="">`; }
 const garis = (g, w, l) => { g.lineWidth = l; g.strokeStyle = w; g.stroke(); };
 function bulat(g, x, y, r, w, rx = r) { g.beginPath(); g.ellipse(x, y, rx, r, 0, 0, 7); g.fillStyle = w; g.fill(); }
 
@@ -78,6 +80,26 @@ const SISI = { '-1': ['di sebelah kiri', 'on the left'], 0: ['di bawah truk', 'u
 const BERARAH = [['🐟', 'ikan', 'fish'], ['🐘', 'gajah', 'elephant'], ['🐎', 'kuda', 'horse'], ['🚗', 'mobil', 'car'], ['🦆', 'bebek', 'duck'], ['🐢', 'kura-kura', 'turtle']];
 const emojiArah = (g, e, x, y, u, a = 1, b = 1) => { g.save(); g.translate(x, y); g.scale(a, b); emoji(g, e, 0, 0, u); g.restore(); };
 
+// Benda yang dipakai satu pola: batu berbentuk, emoji, atau motif kain. nama, en, warna papan, gambar, dan tombolnya.
+export const BUAH = [['🍌', 'pisang', 'banana'], ['🍎', 'apel', 'apple'], ['🍇', 'anggur', 'grapes'], ['🍉', 'semangka', 'watermelon'], ['🍓', 'stroberi', 'strawberry'], ['🍍', 'nanas', 'pineapple']];
+const TRUK_SOAL = [['🐯', 'macan', 'tiger'], ['🦏', 'badak', 'rhino'], ['🐘', 'gajah', 'elephant'], ['🦔', 'landak', 'hedgehog'], ['🐋', 'paus', 'whale'], ['🦎', 'komodo', 'komodo'], ['🐉', 'naga', 'dragon'], ['🦂', 'kalajengking', 'scorpion']];
+export function perangkat(tema = {}) {
+  const isi = tema.simbol, M = tema.motif || BATU;
+  return {
+    isi, nama: i => isi ? isi[i][1] : M[i][0], en: i => isi ? isi[i][2] : M[i][4], papan: i => isi ? BATU[i][1] : M[i][5] || M[i][1],
+    gambar(g, i, x, y, u) { if (!isi) return (tema.motif ? ubin : batu)(g, M[i], x, y, u); g.fillStyle = tema.polos ? '#fff' : BATU[i][1]; g.beginPath(); g.roundRect(x - u / 2, y - u / 2, u, u, u * .2); g.fill(); g.lineWidth = u * .055; g.strokeStyle = TINTA; g.stroke(); emoji(g, isi[i][0], x, y + u * .03, u * .66); },
+    tombol: i => isi ? `<b class="besar">${isi[i][0]}</b>` : tema.motif ? gbrTombol((g, l) => ubin(g, M[i], l / 2, l / 2, l * .97), 64, 64) : gambarBatu(BATU[i])
+  };
+}
+// Satu baris pola. `bantu` memberi alas berselang-seling di bawah tiap putaran supaya bagian yang berulang terlihat.
+export function barisPola(g, W, H, urut, k, { nyala = -1, terisi, bantu, unit, nomor } = {}) {
+  const n = urut.length, l = (W - 24) / n, u = Math.min(l * .9, H * .6), cy = H * (nomor ? .42 : .5), x = i => 12 + l * (i + .5);
+  if (unit && (bantu || terisi)) for (let a = 0; a < n; a += unit) { const b = Math.min(n, a + unit); g.beginPath(); g.roundRect(x(a) - l / 2 + 3, cy - u * .74, l * (b - a) - 6, u * 1.48, 26); g.fillStyle = a / unit % 2 ? '#bfe6e0' : '#ffdf8a'; g.fill(); g.lineWidth = 6; g.strokeStyle = a / unit % 2 ? '#0d8a7b' : '#e09a10'; g.stroke(); }
+  urut.forEach((v, i) => { const b = i === nyala ? 1.1 : 1; if (v === null) kotakTanya(g, x(i), cy, u); else k.gambar(g, v, x(i), cy, u * b); if (nomor) teks(g, i + 1, x(i), H * .83, Math.min(78, l * .7)); });
+}
+// Mobil mainan bekas dari samping, untuk tumpukan.
+function mobilTumpuk(g, x, y, l, h, w) { g.save(); g.translate(x, y); g.lineJoin = 'round'; g.beginPath(); g.roundRect(-l / 2, -h * .12, l, h * .42, h * .14); g.fillStyle = w; g.fill(); garis(g, TINTA, 4); g.beginPath(); g.moveTo(-l * .3, -h * .1); g.lineTo(-l * .2, -h * .44); g.lineTo(l * .16, -h * .44); g.lineTo(l * .3, -h * .1); g.closePath(); g.fillStyle = '#d6f1fa'; g.fill(); garis(g, TINTA, 4); for (const s of [-.28, .28]) bulat(g, l * s, h * .32, h * .15, TINTA); g.restore(); }
+
 const RESEP = {
   // Susunan yang harus genap: pendayung perahu atau tumpukan batu.
   lengkap(t, tema) {
@@ -113,15 +135,62 @@ const RESEP = {
     return { pas: BATU[w[pas]][1], gambar(g, W, H) { g.fillStyle = '#bfe9f7'; g.fillRect(0, H * .86, W, H); g.fillStyle = '#e3e0d6'; g.strokeStyle = TINTA; g.lineWidth = 7; g.fillRect(70, 24, 56, H * .82); g.strokeRect(70, 24, 56, H * .82); g.fillStyle = '#6b6f7a'; g.fillRect(0, H * .8, W, 34); g.strokeRect(-9, H * .8, W + 18, 34); pj.forEach((p, i) => { const x = 130 + p * 800, y = H * .72 - p * H * .6; g.lineCap = 'round'; g.lineWidth = 34; g.strokeStyle = TINTA; g.beginPath(); g.moveTo(126, y); g.lineTo(x, H * .79); g.stroke(); g.lineWidth = 22; g.strokeStyle = BATU[w[i]][1]; g.stroke(); }); },
       tanya: pendek ? ['Mana kabel paling pendek?', 'Which cable is the shortest?'] : ['Mana kabel paling panjang?', 'Which cable is the longest?'], pilihan: urut.map(i => [gambarBatu([, BATU[w[i]][1], 'M0 0']), BATU[w[i]][0]]), benar: urut.indexOf(pas), jawab: [`kabel ${BATU[w[pas]][0]}`, `the ${BATU[w[pas]][4]} cable`] };
   },
+  // Melanjutkan pola atau mengisi yang hilang.
   pola(t, tema) {
-    const bentuk = satu([['AB'], ['AAB', 'ABB'], ['ABC'], ['AAB', 'ABC', 'AB']][t]), n = 6, w = acak([0, 1, 2, 3]), isi = tema.simbol, M = tema.motif || BATU, petak = tema.motif ? ubin : batu, urut = Array.from({ length: n }, (_, i) => w['ABC'.indexOf(bentuk[i % bentuk.length])]), lubang = t === 3 ? antara(2, 4) : n - 1;
-    const pilih = acak([urut[lubang], ...acak(w.filter(x => x !== urut[lubang])).slice(0, t ? 2 : 1)]), nama = i => isi ? isi[i][1] : M[i][0], en = i => isi ? isi[i][2] : M[i][4];
-    const papanW = i => isi ? BATU[i][1] : M[i][5] || M[i][1], lihat = urut.map((x, i) => i === lubang ? null : x);
+    const P = LP.lanjut(t), k = perangkat(tema), w = acak([0, 1, 2, 3]), urut = P.urut.map(x => w[x]), { lubang } = P, unit = P.bentuk.length;
+    const pilih = acak([urut[lubang], ...acak(w.filter(x => x !== urut[lubang])).slice(0, t ? 2 : 1)]), lihat = urut.map((x, i) => i === lubang ? null : x);
     return {
-      urut, lubang, warna: urut.map(papanW), warnaPilihan: pilih.map(papanW), nada: urut.map(i => BATU[i][3]),
-      gambar(g, W, H, { nyala = -1, terisi } = {}) { const u = W / n * .88; (terisi ? urut : lihat).forEach((x, i) => { const cx = W * (i + .5) / n, cy = H / 2, k = i === nyala ? 1.12 : 1; if (x === null) kotakTanya(g, cx, cy, u); else if (isi) { g.fillStyle = BATU[x][1]; g.beginPath(); g.roundRect(cx - u * k / 2, cy - u * k / 2, u * k, u * k, 30); g.fill(); g.lineWidth = 8; g.strokeStyle = TINTA; g.stroke(); emoji(g, isi[x][0], cx, cy + 4, u * .66 * k); } else petak(g, M[x], cx, cy, u * k); }); },
-      tanya: t === 3 ? ['Mana yang hilang?', 'What is missing?'] : ['Apa berikutnya?', 'What comes next?'], bacaan: lihat.map(x => x === null ? null : nama(x)),
-      pilihan: pilih.map(i => [isi ? `<b class="besar">${isi[i][0]}</b>` : tema.motif ? gbrTombol((g, l) => ubin(g, M[i], l / 2, l / 2, l * .97), 64, 64) : gambarBatu(BATU[i]), nama(i)]), benar: pilih.indexOf(urut[lubang]), jawab: [nama(urut[lubang]), en(urut[lubang])]
+      urut, lubang, unit, warna: urut.map(k.papan), warnaPilihan: pilih.map(k.papan), nada: urut.map(i => BATU[i][3]), aturan: LP.aturan(P.bentuk, x => k.nama(w[x]), x => k.en(w[x])),
+      gambar: (g, W, H, o = {}) => barisPola(g, W, H, o.terisi ? urut : lihat, k, { ...o, unit }),
+      tanya: P.tengah ? ['Mana yang hilang?', 'What is missing?'] : ['Apa berikutnya?', 'What comes next?'], bacaan: lihat.map(x => x === null ? null : k.nama(x)),
+      pilihan: pilih.map(i => [k.tombol(i), k.nama(i)]), benar: pilih.indexOf(urut[lubang]), jawab: [k.nama(urut[lubang]), k.en(urut[lubang])]
+    };
+  },
+  // Montir: satu papan tidak cocok dengan polanya. Anak menunjuk nomornya.
+  montir(t, tema) {
+    const P = LP.keliru(t, true), k = perangkat(tema), w = acak([0, 1, 2, 3]), urut = P.urut.map(x => w[x]), betul = P.benar.map(x => w[x]), salah = P.keliru[0], n = urut.length, unit = P.bentuk.length;
+    const pilih = acak([salah, ...acak(urut.map((_, i) => i).filter(i => abs(i - salah) > (t > 1 ? 0 : 1))).slice(0, t ? 2 : 1)]).sort((a, b) => a - b);
+    return {
+      urut, montir: true, lubang: salah, unit, warna: urut.map(k.papan), warnaBenar: betul.map(k.papan), nomor: pilih, nada: urut.map(i => BATU[i][3]), aturan: LP.aturan(P.bentuk, x => k.nama(w[x]), x => k.en(w[x])),
+      gambar: (g, W, H, o = {}) => barisPola(g, W, H, o.terisi ? betul : urut, k, { ...o, unit, nomor: true }),
+      tanya: ['Mana yang tidak cocok?', 'Which one does not fit?'], ucap: ['Ada satu yang tidak cocok dengan polanya. Nomor berapa?', 'One does not fit the pattern. Which number?'], bacaan: urut.map(k.nama),
+      pilihan: pilih.map(i => angkaTombol(i + 1)), benar: pilih.indexOf(salah), jawab: [`nomor ${KATA[salah + 1]}`, `number ${WORD[salah + 1]}`]
+    };
+  },
+  // Konvoi: dua truk berikutnya sekaligus.
+  konvoi(t) {
+    const P = LP.iringan(t), k = perangkat({ simbol: acak(TRUK_SOAL).slice(0, 4) }), u = P.urut, m = P.terlihat, pas = [u[m], u[m + 1]], semua = [];
+    for (const a of new Set(u)) for (const b of new Set(u)) if (a !== pas[0] || b !== pas[1]) semua.push([a, b]);
+    const pilih = acak([pas, ...acak(semua).slice(0, t ? 2 : 1)]), sebut = (p, f, dan) => `${f(p[0])} ${dan} ${f(p[1])}`;
+    return {
+      urut: u, unit: P.bentuk.length, nada: u.map(i => BATU[i][3]), papan: 4, aturan: LP.aturan(P.bentuk, k.nama, k.en),
+      gambar: (g, W, H, o = {}) => barisPola(g, W, H, u.map((x, i) => i < m || o.terisi ? x : null), k, { ...o, unit: P.bentuk.length }),
+      tanya: ['Dua truk berikutnya?', 'Which two trucks come next?'], bacaan: u.map((x, i) => i < m ? k.nama(x) : null),
+      pilihan: pilih.map(p => [`<b class="besar">${p.map(i => k.isi[i][0]).join('')}</b>`, sebut(p, k.nama, 'lalu')]), benar: pilih.indexOf(pas), jawab: [sebut(pas, k.nama, 'lalu'), sebut(pas, k.en, 'then')]
+    };
+  },
+  // Pola tumbuh: tumpukan mobil bertambah atau berkurang dengan langkah yang sama.
+  tumbuh(t) {
+    const P = LP.tumbuh(t), jawab = P.urut[P.lubang], p = pilihAngka(jawab, 3, 10), naik = P.beda > 0, b = KATA[abs(P.beda)], be = WORD[abs(P.beda)];
+    return {
+      deret: P.urut, lubang: P.lubang, beda: P.beda, aturan: [`Setiap kali ${naik ? 'bertambah' : 'berkurang'} ${b}`, `Each time ${be} ${naik ? 'more' : 'fewer'}`],
+      gambar(g, W, H, { nyala = -1, terisi, bantu } = {}) {
+        const n = P.urut.length, l = W / n, maks = Math.max(...P.urut), h = Math.min(66, H * .74 / maks), dasar = H * .84;
+        g.fillStyle = '#d9b27c'; g.fillRect(0, dasar, W, H);
+        P.urut.forEach((k, i) => { const x = l * (i + .5); if (i === P.lubang && !terisi) kotakTanya(g, x, dasar - 80, Math.min(140, l * .7)); else for (let j = 0; j < k; j++) { const baruIsi = bantu && i && (naik ? j >= k - P.beda : false); mobilTumpuk(g, x, dasar - h * (j + .5), l * .72 * (i === nyala ? 1.08 : 1), h, baruIsi ? '#ffd23f' : BATU[i % 4][1]); } teks(g, i === P.lubang && !terisi ? '?' : k, x, H * .925, 60); });
+      },
+      tanya: P.lubang === P.urut.length - 1 ? ['Berapa mobil berikutnya?', 'How many cars come next?'] : ['Berapa mobil yang hilang?', 'How many cars are missing?'], bacaan: P.urut.map((k, i) => i === P.lubang ? null : KATA[k]), nada: P.urut.map(k => 300 + k * 45),
+      pilihan: p.map(angkaTombol), benar: p.indexOf(jawab), papan: jawab, jawab: [`${KATA[jawab]} mobil`, `${WORD[jawab]} ${jawab === 1 ? 'car' : 'cars'}`]
+    };
+  },
+  // Aturan kembar: aturan sama, bendanya lain.
+  kembar(t, tema) {
+    const P = LP.kembar(t), k = perangkat({ simbol: tema.simbol || acak(BUAH).slice(0, 4), polos: true }), w = acak([0, 1, 2, 3]), n = P.bentuk.length === 2 ? 8 : 9, urut = LP.deret(P.bentuk, n).map(x => w[x]), batuW = P.pilihan.map(() => acak([0, 1, 2, 3])), isi = P.pilihan.map((b, i) => LP.deret(b, 6).map(x => batuW[i][x]));
+    return {
+      urut, isi, unit: P.bentuk.length, nada: urut.map(i => BATU[i][3]), aturan: LP.aturan(P.bentuk, x => k.nama(w[x]), x => k.en(w[x])),
+      gambar: (g, W, H, o = {}) => barisPola(g, W, H, urut, k, { ...o, unit: P.bentuk.length }),
+      tanya: ['Mana yang aturannya sama?', 'Which one has the same rule?'], ucap: ['Gambarnya lain, tetapi aturannya sama. Yang mana?', 'Different pictures, same rule. Which one?'], bacaan: urut.map(k.nama),
+      pilihan: isi.map(u => [`<span class="deret">${u.map(i => gambarBatu(BATU[i], 26)).join('')}</span>`, u.map(i => BATU[i][0]).join(' ')]), benar: P.benar, jawab: [isi[P.benar].slice(0, P.bentuk.length).map(i => BATU[i][0]).join(', '), isi[P.benar].slice(0, P.bentuk.length).map(i => BATU[i][4]).join(', ')]
     };
   },
   jumlah(t, tema) {

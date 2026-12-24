@@ -89,7 +89,7 @@ function mulai() {
 
   function tampilkan() {
     $('judul').textContent = info.nama; $('ngebut').innerHTML = `${sakti.info.ikon} ${label(...sakti.info.nama)}`;
-    $('trek').hidden = mobilDipilih() === 'durian'; $('ajar').hidden = !info.ajar; $('ajar').textContent = info.ajar || ''; $('ajar').href = 'main3d.html?main=' + mobilDipilih();
+    $('trek').hidden = mobilDipilih() === 'durian'; $('ajar').hidden = !info.ajar; $('ajar').textContent = (info.ajar || '').replace(' ', '\n'); $('ajar').href = 'main3d.html?main=' + mobilDipilih();
     $('pilihan3d').innerHTML = Object.entries(MOBIL3D).map(([id, m]) => `<button data-id="${id}" aria-label="${m.nama}" aria-pressed="${id === mobilDipilih()}">${m.ikon}</button>`).join('');
     $('warna').innerHTML = info.cat.map(([n, c], i) => `<button data-i="${i}" aria-label="Cat ${n}" aria-pressed="${i === catDipilih()}" style="background:${c}">${i === catDipilih() ? '✓' : ''}</button>`).join('');
   }

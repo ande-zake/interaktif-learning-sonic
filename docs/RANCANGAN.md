@@ -100,7 +100,7 @@ Usia hanya patokan awal. Tingkat ditentukan oleh kemampuan anak pada setiap pela
 | 3 | **Jejak Pasir** | Menulis | Jiplak huruf. Goresan menjadi lintasan mobil, lalu mobil melaju di atasnya |
 | 4 | **Isi Tangki** | Matematika | Mobil butuh 5 biji. Anak memasukkan tepat 5. Terlalu banyak? Keluarkan lagi |
 | 5 | **Lompat Angka** | Matematika | Lintasan lurus 1–10. Dari 4 maju 2, mendarat di mana? |
-| 6 | **Bengkel Pola** | Matematika | Lanjutkan pola warna dan bentuk pada badan mobil |
+| 6 | **Bengkel Pola** | Matematika | Tujuh permainan pola dengan monster truck. Rinciannya di `RISET-POLA.md` |
 | 7 | **Hello Harbor** | Inggris | Lulu meminta "a red fish". Anak memuat barang yang diminta |
 | 8 | **Coba Dulu!** | Sains | Tebak terapung atau tenggelam, coba, lalu lihat hasilnya |
 | 9 | **Keliling Nusantara** | Pengetahuan umum | Antar barang ke pasar, dokter, atau pulau yang cocok |

@@ -40,7 +40,7 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
 #jawab .petunjuk{background:var(--kuning);outline:5px solid var(--toska);outline-offset:3px}
 #jawab .gas{min-width:min(340px,80vw);justify-content:center;font-size:1.6rem;touch-action:none}
 @media (max-width:640px){
-  #khusus a{padding:0 10px;font-size:.92rem}#khusus{gap:8px;flex-wrap:nowrap}#bahasa{padding:4px 10px;font-size:.9rem}
+  #khusus{gap:6px;flex-wrap:nowrap;width:100%}#khusus a{flex:1 1 0;min-width:0;padding:3px 2px;font-size:.92rem;line-height:1.25;text-align:center;white-space:pre-line}#bahasa{padding:4px 10px;font-size:.9rem}
   #jawab{gap:8px}#jawab .tema{min-height:56px;padding:4px 10px}#jawab .batu{padding:6px 10px}
   .kendali3d #angka{grid-template-columns:repeat(5,minmax(0,1fr))}
   #alat3d{gap:8px 14px;padding:8px 12px 12px}
@@ -77,4 +77,14 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
 #jawab .besar{font-size:2.1rem;line-height:1.1}
 @media (min-width:900px) and (min-height:501px){.luar .tanya{flex:0 1 auto}}
 #jawab .panah{min-width:64px;justify-content:center}#jawab .kota{font-size:1.15rem;text-align:center}
-@media (max-width:640px){#jawab:has(.panah){flex-wrap:nowrap;width:100%;gap:6px}#jawab .panah{min-width:50px;padding:4px}#jawab .kota{flex:1;min-width:0;padding:4px 6px;font-size:1.02rem;justify-content:center}#khusus:has(#ajar:not([hidden])){flex-wrap:wrap}}
+@media (max-width:640px){#jawab:has(.panah){flex-wrap:nowrap;width:100%;gap:6px}#jawab .panah{min-width:50px;padding:4px}#jawab .kota{flex:1;min-width:0;padding:4px 6px;font-size:1.02rem;justify-content:center}#khusus:has(#ajar:not([hidden])){flex-wrap:wrap}#khusus:has(#ajar:not([hidden])) a{flex-basis:28%}}
+#jawab .deret{display:flex;gap:3px}#jawab .deret svg{width:26px;height:26px}
+/* Bengkel Pola */
+#jawab .ikon{font-size:1.7rem;line-height:1}
+#soal .ulang{display:flex;gap:2px;padding:2px 4px;border:3px solid #e09a10;border-radius:12px;background:#ffe7a8}#soal .ulang:nth-child(even){border-color:var(--toska);background:#cfeeea}
+#soal .ulang u{display:flex;text-decoration:none;border-radius:8px}#soal .ulang img{width:26px;height:26px}#soal .ulang u.kini{background:#fff;outline:3px solid var(--teks)}
+#soal:has(.ulang){gap:5px;flex-wrap:wrap;justify-content:center}
+#jawab .keping{flex-direction:column;gap:0;min-width:76px;padding:4px 8px;line-height:1.1;background:#fff}#jawab .kecil{min-width:56px;justify-content:center}#jawab .nama{font-size:.9rem;text-align:center}
+#jawab .papanan{min-width:0;min-height:52px;padding:4px 6px;background:#fff}
+#jawab .alatbunyi{flex-direction:column;gap:2px;min-width:112px}
+@media (max-width:640px){#jawab .keping{min-width:64px;padding:3px 5px}#jawab .nama{font-size:.78rem}#jawab .papanan{padding:2px 4px}#jawab .papanan svg{width:34px;height:34px}}

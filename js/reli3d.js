@@ -9,7 +9,7 @@ import { buatEfek, pasangNos } from './efek3d.js';
 import { pasangKuasa } from './kuasa3d.js';
 import { buatMusik } from './musik3d.js';
 import { buatMedan, buatRumput, teksturButir } from './medan3d.js';
-import { buatSoal, BATU } from './soal3d.js';
+import { buatSoal, tingkatSoal, BATU } from './soal3d.js';
 import { buatIkon } from './ikon3d.js';
 import { buatDek, buatLaut, cekung, ombak, buatSuramadu, buatPinisi, buatKarst, buatKarapan, buatPerahu, buatRakit, buatDerek, buatGedung, buatFeri, buatPelampung, buatTitian } from './khas3d.js';
 import { buatPenonton, buatTribun, kerumunan } from './penonton3d.js';
@@ -131,8 +131,8 @@ export function mulai(opsi = RAWA) {
     taruh(new THREE.ExtrudeGeometry(bentuk, { depth: .1, bevelEnabled: true, bevelSize: .06, bevelThickness: .06, bevelSegments: 4 }).translate(0, 0, -.14), bingkaiMat, true, papan);
     const muka = taruh(new THREE.PlaneGeometry(5.5, 2.75), new THREE.MeshStandardMaterial({ map: c.t, roughness: .7 }), false, papan); muka.position.z = .035; muka.receiveShadow = false;
     for (const s of [-2.1, 2.1]) taruh(new THREE.CylinderGeometry(.1, .13, 2.6, 16).translate(s, 1, -.15), kayu, true, g);
-    let denyut = 0;
-    return { g, isi(f) { isi = f; c.ulang({}); }, nyala(i) { c.ulang({ nyala: i }); }, lengkap() { c.ulang({ terisi: true }); }, denyut() { denyut = 1; }, maju(dt) { denyut = max(0, denyut - dt * 2.2); const k = 1 + (tenang ? 0 : sin(denyut * PI) * .06); papan.scale.set(k, k, k); } };
+    let denyut = 0, bantu = false;
+    return { g, isi(f) { isi = f; bantu = false; c.ulang({}); }, bantu() { bantu = true; c.ulang({ bantu }); }, nyala(i) { c.ulang({ nyala: i, bantu }); }, lengkap() { c.ulang({ terisi: true }); }, denyut() { denyut = 1; }, maju(dt) { denyut = max(0, denyut - dt * 2.2); const k = 1 + (tenang ? 0 : sin(denyut * PI) * .06); papan.scale.set(k, k, k); } };
   }
 
   /* ---------- rintangan ---------- */
@@ -140,16 +140,16 @@ export function mulai(opsi = RAWA) {
   const bulatKotak = (w, h, d, r) => { const s = new THREE.Shape(), a = w / 2 - r, b = h / 2 - r; s.moveTo(-a, -b - r); s.lineTo(a, -b - r); s.quadraticCurveTo(a + r, -b - r, a + r, -b); s.lineTo(a + r, b); s.quadraticCurveTo(a + r, b + r, a, b + r); s.lineTo(-a, b + r); s.quadraticCurveTo(-a - r, b + r, -a - r, b); s.lineTo(-a - r, -b); s.quadraticCurveTo(-a - r, -b - r, -a, -b - r); return new THREE.ExtrudeGeometry(s, { depth: d - r, bevelEnabled: true, bevelSize: r * .5, bevelThickness: r * .5, bevelSegments: 2, curveSegments: 3 }).translate(0, 0, -(d - r) / 2); };
   const PEMBUAT = {
     jembatan(x) {
-      const N = 6, L = 5.7 / N, geo = bulatKotak(L * .84, .17, 7, .06), papan = Array.from({ length: N }, (_, i) => { const m = taruh(geo, S(0xb98550, .75)); m.position.x = x + (i - (N - 1) / 2) * L; m.userData.sendiri = true; return { m, y: .06, v: 0, ada: true, tujuan: .06, goyang: 0 }; });
+      const P = 5.7, geo = bulatKotak(.84, .17, 7, .06), papan = Array.from({ length: 9 }, () => { const m = taruh(geo, S(0xb98550, .75)); m.userData.sendiri = true; return { m, y: .06, v: 0, ada: true, tujuan: .06, goyang: 0 }; }); let n = 6, dipakai = papan;
       for (const z of [-3.1, 3.1]) taruh(new THREE.CylinderGeometry(.12, .12, 6.4, 14).rotateZ(PI / 2).translate(x, -.13, z), kayu);
       let hilang = [], coba = null;
       return {
         henti: x - 4.6, lewat: x + 3.4,
-        pasang(s) { hilang = s.lubang !== undefined ? [s.lubang] : [2, 3]; coba = null; papan.forEach((p, i) => { p.m.material.color.set(s.warna ? s.warna[i] : i % 2 ? '#c08d57' : '#a97646'); p.ada = !hilang.includes(i); p.y = p.ada ? .06 : 9; p.v = 0; p.tenggelam = false; p.m.rotation.set(0, 0, 0); }); },
+        pasang(s) { n = s.urut && s.warna ? s.urut.length : 6; dipakai = papan.slice(0, n); hilang = s.montir ? [] : s.lubang !== undefined ? [s.lubang] : [2, 3]; coba = null; papan.forEach((p, i) => { p.pakai = i < n; p.m.visible = p.pakai; p.goyang = 0; p.m.scale.x = P / n; p.m.position.x = x + (i - (n - 1) / 2) * P / n; p.m.material.color.set(s.warna ? s.warna[i] : i % 2 ? '#c08d57' : '#a97646'); p.ada = !hilang.includes(i); p.y = p.ada ? .06 : 9; p.v = 0; p.tenggelam = false; p.m.rotation.set(0, 0, 0); }); },
         nyala(i) { papan[i].goyang = 1; },
-        salah(s, j) { const p = papan[hilang[0]]; if (s.warna) p.m.material.color.set(s.warnaPilihan[j]); coba = p; p.y = 4; p.v = 0; p.tenggelam = true; },
-        benar(s) { hilang.forEach((i, k) => { const p = papan[i]; if (s.warna) p.m.material.color.set(s.warna[i]); p.ada = true; p.tenggelam = false; p.y = 4 + k * 1.2; p.v = 0; }); },
-        maju(dt, t, truk) { papan.forEach((p, i) => { p.goyang = max(0, p.goyang - dt * 2.4); const batas = p.tenggelam ? -1.8 : .06; if (p.ada || p.tenggelam) { p.v -= 20 * dt; p.y += p.v * dt; if (p.tenggelam && p.y < -.55) { if (!p.basah) { p.basah = true; lumpurMuncrat(p.m.position.x, -.4, 1.5, 26, 1.1); cebur(1.2); } p.v *= .8; p.m.rotation.x += dt * .5; } else p.basah = false; if (p.y < batas) { if (p.v < -4 && !p.tenggelam) { arena.goncang(.3); nada(150, .2); hembus(500, .15, .2, 150); } p.y = batas; p.v *= p.tenggelam ? 0 : -.28; if (p.tenggelam) p.tenggelam = false; } }
+        salah(s, j) { if (s.montir) { papan[s.nomor[j]].goyang = 1; return; } const p = papan[hilang[0]]; if (s.warna) p.m.material.color.set(s.warnaPilihan[j]); coba = p; p.y = 4; p.v = 0; p.tenggelam = true; },
+        benar(s) { if (s.montir) hilang = [s.lubang]; hilang.forEach((i, k) => { const p = papan[i]; if (s.warna) p.m.material.color.set((s.warnaBenar || s.warna)[i]); p.ada = true; p.tenggelam = false; p.y = 4 + k * 1.2; p.v = 0; }); },
+        maju(dt, t, truk) { dipakai.forEach(p => { p.goyang = max(0, p.goyang - dt * 2.4); const batas = p.tenggelam ? -1.8 : .06; if (p.ada || p.tenggelam) { p.v -= 20 * dt; p.y += p.v * dt; if (p.tenggelam && p.y < -.55) { if (!p.basah) { p.basah = true; lumpurMuncrat(p.m.position.x, -.4, 1.5, 26, 1.1); cebur(1.2); } p.v *= .8; p.m.rotation.x += dt * .5; } else p.basah = false; if (p.y < batas) { if (p.v < -4 && !p.tenggelam) { arena.goncang(.3); nada(150, .2); hembus(500, .15, .2, 150); } p.y = batas; p.v *= p.tenggelam ? 0 : -.28; if (p.tenggelam) p.tenggelam = false; } }
           const beban = truk.reduce((a, q) => max(a, 1 - min(1, abs(q.x - p.m.position.x) / 1)), 0); p.m.position.y = p.y - beban * .05 + (tenang ? 0 : sin(p.goyang * PI) * .3); p.m.visible = p.y < 8 && p.y > -1.7; }); }
       };
     },
@@ -238,7 +238,7 @@ export function mulai(opsi = RAWA) {
   /* ---------- alur permainan ---------- */
   const sakti = T[0].kuasa.info, BUIH = ['#ffffff', '#c8f3ff', '#6fd0ee']; let semangat = .3, dapat = 0, ceritaKe = new Set();
   let keadaan = 'pilih', ke = 0, soal = null, meleset = 0, bantu = false, aktif = [], tekan = false, kotak = 0, sisaNos = 0, letup = 0, hitungan = null, lambat = 1, jenisPilihan = null, belajar = [], janji = [], jam = 0;
-  const nanti = (d, f) => janji.push({ t: jam + d, f }), rin = () => rintangan[ke], AJAK = ['Tahan Gas, terobos lumpurnya!', 'Hold Go, drive through the mud!'], ajak = () => opsi.ajak?.[ke] || AJAK;
+  const nanti = (d, f) => janji.push({ t: jam + d, f }), nantiBicara = (d, f, sabar = d > 2 ? 16 : 0) => nanti(d, () => { if (sabar && window.speechSynthesis?.speaking) nantiBicara(.3, f, sabar - 1); else f(); }), rin = () => rintangan[ke], AJAK = ['Tahan Gas, terobos lumpurnya!', 'Hold Go, drive through the mud!'], ajak = () => opsi.ajak?.[ke] || AJAK;
   const lampu = document.createElement('div'); lampu.id = 'tangki'; lampu.setAttribute('aria-hidden', 'true'); lampu.innerHTML = '<b>NOS</b><i></i><i></i><i></i>'; $('kanvas').parentNode.append(lampu); const isiTangki = () => lampu.querySelectorAll('i').forEach((e, i) => e.classList.toggle('isi', i < kotak));
   function tombolGas(nos) {
     arena.tombol([[nos ? `${sakti.ikon} ${label(sakti.nama[0] + '!', sakti.nama[1] + '!')}` : label('Gas! 🚀', 'Go!'), '', () => {}, 'utama gas' + (nos ? ' nos' : '')]]);
@@ -262,7 +262,9 @@ export function mulai(opsi = RAWA) {
     bintang.forEach(b => scene.remove(b.m)); const s = T[0].sayap, jejak = []; let x = LOMPAT[1], y = dasar(x - .01), v = 13.2, vy = v * .6; while (y > -.5 && x < AKHIR) { x += v / 60; vy -= G / 60; if (s && vy < -s) { vy += G / 60; vy += (-s - vy) * .14; } y += vy / 60; jejak.push([x, y]); if (jejak.length > 20 && y < (diLaut(x) ? MUKA : .1)) break; }
     const n = s ? 9 : 5; bintang = Array.from({ length: n }, (_, i) => { const [px, py] = jejak[Math.floor((i + 1) / (n + 1) * jejak.length)], m = taruh(gBintang, matBintang, false); m.position.set(px, py + .95, LAJUR[0]); return { m, x: px, y: py + .95, u: 0 }; });
   }
-  function siapkan() { rintangan.forEach((r, i) => { r.soal = buatSoal(jenisPilihan || daftarR[i][1], { ...tema, ...(daftarR[i][2] || {}) }); r.papan.isi(r.soal.gambar); r.pasang(r.soal); r.selesai = r.hancurkan = false; }); }
+  // Tantangan pola memakai beberapa bentuk: papan jembatan yang tidak cocok, konvoi, lalu yang lebih sulit setelah anak lancar.
+  const jenisPola = () => { const lain = tingkatSoal('pola').nilai() > 1 ? ['pola', 'tumbuh', 'kembar'] : ['pola']; let k = 0; const u = acak(['konvoi', ...lain]); return daftarR.map(([r]) => r === 'jembatan' ? 'montir' : u[k++ % u.length]); };
+  function siapkan() { const p = jenisPilihan === 'pola' ? jenisPola() : null; rintangan.forEach((r, i) => { r.soal = buatSoal(p?.[i] || jenisPilihan || daftarR[i][1], { ...tema, ...(daftarR[i][2] || {}) }); r.papan.isi(r.soal.gambar); r.pasang(r.soal); r.selesai = r.hancurkan = false; }); }
   function mulaiMain(j) {
     jenisPilihan = j; aturUlang(); keadaan = 'hitung'; const n = [['tiga', 'three'], ['dua', 'two'], ['satu', 'one']];
     arena.tombol([[label('Siap-siap...', 'Get ready...'), '', () => {}, 'utama gas']]); arena.kunciTombol(true);
@@ -282,11 +284,11 @@ export function mulai(opsi = RAWA) {
     if (keadaan !== 'tanya') return; arena.kunciTombol(true); hitungan = null;
     if (i === soal.benar) {
       keadaan = 'benar'; soal.catat(!bantu); belajar.push(soal); kotak = min(3, kotak + 1); isiTangki(); rin().benar(soal); rin().papan.lengkap(); rin().papan.denyut(); [523, 659, 784].forEach((f, k) => nada(f, .25, k * .1)); arena.sembur(V(rin().papan.g.position.x, 3.4, -4), 40, BATU.map(b => b[1]), .8);
-      const [id, en] = soal.jawab; pesan(`Benar, ${id}!`, `Yes, ${en}!`, { dua: soal.selaluId });
-      nanti(1.7, () => { keadaan = 'siap'; tombolGas(true); const r = rin().jenisR; pesan(...(r === 'teman' ? [`Tarik ${MOBIL3D[T[1].id].sebut[0]} dengan ${sakti.nama[0]}!`, `Pull ${MOBIL3D[T[1].id].sebut[1]} out with ${sakti.nama[1]}!`] : r === 'tembok' ? [`Hancurkan ${opsi.namaTembok?.[0] || 'temboknya'} dengan ${sakti.nama[0]}!`, `Smash the ${opsi.namaTembok?.[1] || 'wall'} with ${sakti.nama[1]}!`] : [`Jalan terbuka! Tahan tombol ${sakti.nama[0]}!`, `The way is open! Hold ${sakti.nama[1]}!`])); });
+      const [id, en] = soal.jawab; const [a, ae] = soal.aturan || []; pesan(`Benar, ${id}!${a ? ` ${a}!` : ''}`, `Yes, ${en}!`, { dua: soal.selaluId, sEn: a && modus() === 'en' ? `Yes, ${en}! ${ae}!` : `Yes, ${en}!` });
+      nantiBicara(a ? 2.4 : 1.7, () => { keadaan = 'siap'; tombolGas(true); const r = rin().jenisR; pesan(...(r === 'teman' ? [`Tarik ${MOBIL3D[T[1].id].sebut[0]} dengan ${sakti.nama[0]}!`, `Pull ${MOBIL3D[T[1].id].sebut[1]} out with ${sakti.nama[1]}!`] : r === 'tembok' ? [`Hancurkan ${opsi.namaTembok?.[0] || 'temboknya'} dengan ${sakti.nama[0]}!`, `Smash the ${opsi.namaTembok?.[1] || 'wall'} with ${sakti.nama[1]}!`] : [`Jalan terbuka! Tahan tombol ${sakti.nama[0]}!`, `The way is open! Hold ${sakti.nama[1]}!`])); });
     } else {
       keadaan = 'salah'; meleset++; bantu = true; rin().salah(soal, i, T); nada(196, .25); T[0].m.hentak(-1.4); pesan('Boing! Ayo, coba lagi!', 'Boing! You can do it!');
-      nanti(1.7, () => { keadaan = 'tanya'; if (meleset === 1) aktif = aktif.filter(k => k !== i); if (meleset === 2 && aktif.length > 2) aktif = [soal.benar, aktif.find(k => k !== soal.benar)].sort(); if (!aktif.includes(soal.benar)) aktif.push(soal.benar); tampilPilihan(); if (meleset > 2) bacakan(`Aku bantu: ${soal.jawab[0]}. `, `It is ${soal.jawab[1]}. `); else bacakan(); });
+      nanti(1.7, () => { keadaan = 'tanya'; if (soal.aturan) rin().papan.bantu(); if (meleset === 1) aktif = aktif.filter(k => k !== i); if (meleset === 2 && aktif.length > 2) aktif = [soal.benar, aktif.find(k => k !== soal.benar)].sort(); if (!aktif.includes(soal.benar)) aktif.push(soal.benar); tampilPilihan(); if (meleset > 2) bacakan(`Aku bantu: ${soal.jawab[0]}. `, `It is ${soal.jawab[1]}. `); else bacakan(); });
     }
   }
   const main = { ditolong() { const [id, en] = MOBIL3D[T[1].id].sebut; T[1].lepas = true; pesan(`${id} bebas! Terima kasih, teman!`, `${en} is free! Thank you, friend!`); } };
