@@ -250,6 +250,8 @@ Bila belum dijawab, tahap 1 memakai asumsi: usia 4–5 tahun, baru mengenal sedi
 
 ## 15. Garasi Kilat (contoh awal)
 
+> **Pembaruan 24 Desember 2026:** garasi 2D dan Garasi Mainanku dihapus. Garasi 3D menjadi halaman utama. Kode lama tersimpan di riwayat Git.
+
 Mobil dibuat dulu karena sedang disukai anak. Enam mobil digambar dari nol: Si Durian, Becak Turbo, Kapal Roda, Kumbang Lampu, Bambu Balap, dan Gajah Gas.
 
 | Temuan | Dampak |

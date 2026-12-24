@@ -1,10 +1,11 @@
 // Bagian bersama permainan khusus: pemandangan, kamera, konfeti, pesan, tombol, dan tingkat.
 import * as THREE from 'three';
 import { buatStudio, CAT } from './studio3d.js';
-import { nada, ucap, ubahSuara, suaraNyala } from './suara3d.js';
+import { nada, ubahSuara, suaraNyala } from './suara3d.js';
+import { pesan, ulangi as ucapLagi } from './bahasa3d.js';
 
 export const $ = id => document.getElementById(id);
-export const KATA = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'];
+export { KATA, WORD } from './bahasa3d.js';
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const S = (color, roughness = .7, lain) => new THREE.MeshStandardMaterial({ color, roughness, ...lain });
 export const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -85,8 +86,7 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
   }
 
   // Pesan, tombol, dan ketukan di dalam arena.
-  let terakhir = '', jedaAngka;
-  const pesan = (t, suara = t) => { $('pesan').textContent = t; if (suara) { terakhir = suara; ucap(suara); } };
+  let jedaAngka;
   const angka = t => { $('hitung').textContent = t; clearTimeout(jedaAngka); jedaAngka = setTimeout(() => { $('hitung').textContent = ''; }, 1300); };
   // daftar: [isi, label, aksi, kelas]
   function tombol(daftar) {
@@ -114,10 +114,10 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
     $('kabar3d').hidden = true; $('main').hidden = false;
     // Suara di HP baru boleh menyala sesudah ketukan pertama.
     $('main').onclick = () => { $('main').hidden = true; $('alat3d').hidden = false; nada(520); mulaiMain(); };
-    $('ulang').onclick = () => { if (ulangi) ulangi(); else ucap(terakhir); };
+    $('ulang').onclick = () => { if (ulangi) ulangi(); else ucapLagi(); };
     const timer = new THREE.Timer(); timer.connect(document);
     renderer.setAnimationLoop(() => { timer.update(); const dt = Math.max(timer.getDelta(), 0); jagaKualitas(dt); langkah(Math.min(dt, .05)); renderer.render(scene, kamera); });
     return langkah;
   }
-  return { scene, kamera, renderer, lihat, bukit, taruh, sembur, rayakan, pesan, angka, tombol, kunciTombol, ketuk, jalankan };
+  return { scene, kamera, renderer, lihat, bukit, taruh, sembur, rayakan, pesan, ucapLagi, angka, tombol, kunciTombol, ketuk, jalankan };
 }

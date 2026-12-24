@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { buatStudio, CAT } from './studio3d.js';
 import { buatMobil } from './mobil3d.js';
-import { nada, ucap, ubahSuara, suaraNyala } from './suara3d.js';
+import { nada, ubahSuara, suaraNyala } from './suara3d.js';
+import { KATA, WORD, label, pesan, tampil, modus } from './bahasa3d.js';
 
 const $ = id => document.getElementById(id);
-const KATA = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'];
 const JALAN = { aspal: ['🛣️ Halus', 3, 0x6d6a80], rumput: ['🌿 Rumput', 2, 0x3d7a30] };
-const AJAK = 'Mobilnya sampai bendera berapa? Tebak, yuk!';
+const AJAK = ['Mobilnya sampai bendera berapa? Tebak, yuk!', 'How far will it go? Guess!'];
 const PANJANG = 6, LANGKAH = 1.5, AWAL = -4.9, SKALA = .5, NAIK = 1.2;
 const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -144,18 +144,17 @@ function mulai() {
     matJalan.color.set(JALAN[alas][2]); helai.visible = alas === 'rumput';
     document.querySelectorAll('.kendali3d button').forEach(b => { b.disabled = keadaan === 'melaju'; });
     $('jalan').disabled = keadaan === 'melaju' || !tebakan;
-    $('jalan').textContent = keadaan === 'selesai' ? 'Lagi! 🔁' : 'Luncurkan!';
+    $('jalan').innerHTML = keadaan === 'selesai' ? label('Lagi! 🔁', 'Again!') : label('Luncurkan!', 'Go!');
   }
   function keAwal() { keadaan = 'pilih'; x = AWAL; lewat = 0; konfeti.visible = false; $('hitung').textContent = ''; taruhMobil(); }
-  function pesan(t, suara = t) { $('pesan').textContent = t; if (suara) ucap(suara); }
-  function tebak(n) { if (keadaan === 'melaju') return; keAwal(); tebakan = n; segarkan(); nada(500); pesan(`Tebakanmu: ${n}`, KATA[n]); }
-  function luncurkan() { if (keadaan === 'melaju' || !tebakan) return; keAwal(); keadaan = 'melaju'; segarkan(); pesan('Wuuusss!', ''); nada(220, .4); }
+  function tebak(n) { if (keadaan === 'melaju') return; keAwal(); tebakan = n; segarkan(); nada(500); pesan(`Tebakanmu: ${n}`, `Your guess: ${n}`, { sId: KATA[n], sEn: WORD[n] }); }
+  function luncurkan() { if (keadaan === 'melaju' || !tebakan) return; keAwal(); keadaan = 'melaju'; segarkan(); pesan('Wuuusss!', 'Whoosh!', { sId: '', sEn: '' }); nada(220, .4); }
   function selesai() {
     keadaan = 'selesai'; model.hentak?.(-1.6);
     const n = berhenti(), beda = Math.abs(n - tebakan);
     segarkan();
-    if (beda) return pesan(`Mobil sampai di ${KATA[n]}. Tebakanmu ${KATA[tebakan]}, selisihnya ${KATA[beda]}. Coba lagi, yuk!`);
-    pesan(`Tepat! Mobil sampai di ${KATA[n]}!`);
+    if (beda) return pesan(`Mobil sampai di ${KATA[n]}. Tebakanmu ${KATA[tebakan]}, selisihnya ${KATA[beda]}. Coba lagi, yuk!`, `It went to ${WORD[n]}. Try again!`);
+    pesan(`Tepat! Mobil sampai di ${KATA[n]}!`, `Yes! Number ${WORD[n]}!`);
     [523, 659, 784].forEach((f, i) => nada(f, .3, i * .13));
     butir.length = 0;
     for (let i = 0; i < 90; i++) butir.push({ p: V(x, 1.2, 0), v: V(Math.cos(i * 2.4) * (1 + i % 5 * .5), 3.5 + i % 7 * .5, Math.sin(i * 2.4) * (1 + i % 5 * .5)), a: i, s: 4 + i % 5 });
@@ -168,8 +167,8 @@ function mulai() {
   };
   isi('angka', KATA.slice(1).map((k, i) => [i + 1, 'Tebak ' + k, i + 1]), v => tebak(+v));
   isi('tinggi', [1, 2, 3].map(h => [h, 'Papan tinggi ' + KATA[h], `<svg width="44" height="44" viewBox="0 0 48 48"><path d="M4 44V${44 - h * 13}Q18 44 44 44Z" fill="#16b8a6" stroke="#2b2350" stroke-width="3" stroke-linejoin="round"/></svg>`]),
-    v => { keAwal(); tinggi = +v; tebakan = 0; segarkan(); nada(300 + v * 100); pesan(AJAK); });
-  isi('alas', Object.entries(JALAN).map(([id, j]) => [id, j[0].slice(j[0].indexOf(' ') + 1), j[0]]), v => { keAwal(); alas = v; tebakan = 0; segarkan(); nada(400); pesan(AJAK); });
+    v => { keAwal(); tinggi = +v; tebakan = 0; segarkan(); nada(300 + v * 100); pesan(...AJAK); });
+  isi('alas', Object.entries(JALAN).map(([id, j]) => [id, j[0].slice(j[0].indexOf(' ') + 1), j[0]]), v => { keAwal(); alas = v; tebakan = 0; segarkan(); nada(400); pesan(...AJAK); });
   $('jalan').onclick = luncurkan;
   const tandaSuara = () => { $('suara').textContent = suaraNyala() ? '🔊' : '🔇'; $('suara').setAttribute('aria-pressed', suaraNyala()); };
   $('suara').onclick = () => { ubahSuara(); tandaSuara(); }; tandaSuara();
@@ -182,7 +181,7 @@ function mulai() {
     if (kena) tebak(kena.object.userData.n);
   };
 
-  segarkan(); $('pesan').textContent = AJAK;
+  segarkan(); tampil(AJAK[modus() === 'en' ? 1 : 0], modus() === 'dua' ? AJAK[1] : '');
   $('kabar3d').hidden = true; $('alat3d').hidden = false;
   const timer = new THREE.Timer(); timer.connect(document);
   renderer.setAnimationLoop(() => {
@@ -195,5 +194,5 @@ function mulai() {
 
 try { mulai(); } catch (e) {
   console.error(e);
-  $('kabar3d').innerHTML = 'Perangkat ini belum bisa menampilkan 3D.<br><a href="index.html">Mainkan versi biasa, ya!</a>';
+  $('kabar3d').innerHTML = 'Perangkat ini belum bisa menampilkan 3D.<br>Coba perangkat atau browser lain, ya!';
 }

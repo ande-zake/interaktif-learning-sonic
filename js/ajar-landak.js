@@ -1,10 +1,11 @@
 // Hitung Daun: ambil daun sebanyak angka yang diminta, lalu periksa sendiri.
 import * as THREE from 'three';
-import { $, V, S, KATA, tenang, buatArena, buatTingkat } from './arena3d.js';
+import { $, V, S, KATA, WORD, tenang, buatArena, buatTingkat } from './arena3d.js';
 import { buatMobil } from './mobil3d.js';
 import { nada } from './suara3d.js';
+import { label } from './bahasa3d.js';
 
-const RENTANG = [[1, 3], [2, 5], [4, 8], [6, 10]], JUMLAH = 12;
+const daunEn = n => `${n} ${n === 1 ? 'leaf' : 'leaves'}`, RENTANG = [[1, 3], [2, 5], [4, 8], [6, 10]], JUMLAH = 12;
 
 export function mulai() {
   const arena = buatArena(), { scene, taruh, pesan } = arena, tingkat = buatTingkat('landak', RENTANG.length - 1);
@@ -31,16 +32,16 @@ export function mulai() {
   const jumlah = () => daun.filter(d => d.di >= 0).length;
   function pindah(d) {
     if (d.di >= 0) d.di = -1;
-    else { const pakai = daun.map(x => x.di), k = tempat.findIndex((_, i) => !pakai.includes(i)); if (k < 0) return pesan('Durinya sudah penuh!'); d.di = k; }
-    const n = jumlah(); nada(330 + n * 45); arena.angka(n); pesan(`${n} daun`, KATA[n]); truk.hentak(-.7);
+    else { const pakai = daun.map(x => x.di), k = tempat.findIndex((_, i) => !pakai.includes(i)); if (k < 0) return pesan('Durinya sudah penuh!', 'The spines are full!'); d.di = k; }
+    const n = jumlah(); nada(330 + n * 45); arena.angka(n); pesan(`${n} daun`, daunEn(n), { sId: KATA[n], sEn: WORD[n] }); truk.hentak(-.7);
   }
   const boleh = () => keadaan === 'main';
-  const ajak = () => pesan(`Taruh ${target} daun di duri Landak!`, `Taruh ${KATA[target]} daun di duri Landak!`);
+  const ajak = () => pesan(`Taruh ${target} daun di duri Landak!`, `Put ${daunEn(target)} on Hedgehog!`);
   function tampilSoal() { $('soal').hidden = false; $('soal').innerHTML = `<b>${target}</b>${meleset > 1 ? `<span aria-label="${KATA[target]} titik">${'<i></i>'.repeat(target)}</span>` : ''}`; }
   const alat = () => arena.tombol([
     ['➖ 🍃', 'Kembalikan satu daun', () => { const d = daun.findLast(d => d.di >= 0); if (boleh() && d) pindah(d); }],
     ['➕ 🍃', 'Ambil satu daun', () => { const d = daun.find(d => d.di < 0); if (boleh() && d) pindah(d); }],
-    ['Sudah! ✋', '', periksa, 'utama']]);
+    [label('Sudah! ✋', 'Done!'), '', periksa, 'utama']]);
   function soalBaru() {
     const [a, b] = RENTANG[tingkat.nilai()], dulu = target;
     do target = a + Math.floor(Math.random() * (b - a + 1)); while (target === dulu);
@@ -51,14 +52,14 @@ export function mulai() {
     const n = jumlah(), beda = Math.abs(n - target);
     if (!beda) {
       keadaan = 'selesai'; tingkat.catat(!meleset); senang = 1.6; truk.hentak(2); arena.rayakan(V(0, 3, .6));
-      pesan(`Pas! Ada ${KATA[n]} daun. Kamu menghitung dengan teliti!`);
-      return arena.tombol([['Lagi! ➡️', '', soalBaru, 'utama']]);
+      pesan(`Pas! Ada ${KATA[n]} daun. Kamu menghitung dengan teliti!`, `Yes! ${daunEn(n)}. Great counting!`);
+      return arena.tombol([[label('Lagi! ➡️', 'Again!'), '', soalBaru, 'utama']]);
     }
     meleset++; nada(260, .25); tampilSoal();
     const arah = n < target ? 'tambah' : 'kurangi';
-    if (meleset === 1) pesan(`Landak perlu ${KATA[target]}. Di duri ada ${KATA[n]}. Coba ${arah}, ya!`);
-    else if (meleset === 2) pesan(`Di duri ada ${KATA[n]}. Coba ${arah} ${KATA[beda]} lagi!`);
-    else { keadaan = 'contoh'; arena.kunciTombol(true); daun.forEach(d => { d.di = -1; }); contoh = { n: 0, t: -2.4 }; pesan('Lihat, aku beri contoh dulu.'); }
+    if (meleset === 1) pesan(`Landak perlu ${KATA[target]}. Di duri ada ${KATA[n]}. Coba ${arah}, ya!`, `We need ${WORD[target]}. ${n < target ? 'Add more!' : 'Take some off!'}`);
+    else if (meleset === 2) pesan(`Di duri ada ${KATA[n]}. Coba ${arah} ${KATA[beda]} lagi!`, n < target ? `Add ${WORD[beda]} more!` : `Take ${WORD[beda]} off!`);
+    else { keadaan = 'contoh'; arena.kunciTombol(true); daun.forEach(d => { d.di = -1; }); contoh = { n: 0, t: -2.4 }; pesan('Lihat, aku beri contoh dulu.', 'Watch me first.'); }
   }
   arena.ketuk(daun.map(d => d.sentuh), o => { if (boleh()) pindah(daun[o.userData.i]); });
 
@@ -66,8 +67,8 @@ export function mulai() {
   const langkah = arena.jalankan((dt, t) => {
     if (contoh) {
       contoh.t += dt;
-      if (contoh.t > .95 && contoh.n < target) { contoh.t = 0; daun[contoh.n].di = contoh.n++; nada(330 + contoh.n * 45); arena.angka(contoh.n); pesan(`${contoh.n} daun`, KATA[contoh.n]); }
-      else if (contoh.t > 2) { contoh = null; keadaan = 'main'; meleset = 2; daun.forEach(d => { d.di = -1; }); arena.kunciTombol(false); pesan(`Itu tadi ${KATA[target]} daun. Sekarang giliranmu!`); }
+      if (contoh.t > .95 && contoh.n < target) { contoh.t = 0; daun[contoh.n].di = contoh.n++; nada(330 + contoh.n * 45); arena.angka(contoh.n); pesan(`${contoh.n} daun`, daunEn(contoh.n), { sId: KATA[contoh.n], sEn: '' }); }
+      else if (contoh.t > 2) { contoh = null; keadaan = 'main'; meleset = 2; daun.forEach(d => { d.di = -1; }); arena.kunciTombol(false); pesan(`Itu tadi ${KATA[target]} daun. Sekarang giliranmu!`, `That was ${WORD[target]}. Your turn!`); }
     }
     senang = Math.max(0, senang - dt); truk.gerak(dt, senang && !tenang ? 6 : 0, t);
     truk.mobil.updateWorldMatrix(true, true);

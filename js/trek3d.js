@@ -1,14 +1,15 @@
 // Trek Lumpur: tahan Gas, lompati gundukan, dan kumpulkan sepuluh bintang. Tanpa waktu dan tanpa kalah.
 import * as THREE from 'three';
-import { $, V, S, KATA, tenang, buatArena } from './arena3d.js';
+import { $, V, S, KATA, WORD, tenang, buatArena } from './arena3d.js';
 import { buatMobil, mobilDipilih } from './mobil3d.js';
 import { nada } from './suara3d.js';
+import { label } from './bahasa3d.js';
 
 const SK = .5, AKHIR = 92, G = 13;
 // [tengah, setengah lebar, tinggi]
 const GUNDUK = [[9, 2.6, .7], [17, 2.2, .85], [27, 3.4, 1.35], [34.5, 1.4, .35], [37.3, 1.4, .35], [40.1, 1.4, .35], [51, 3.2, 1.3], [58.5, 2.4, .8], [70, 3.6, 1.6], [78, 1.5, .4], [81, 1.5, .4]];
 const LUMPUR = [[20.5, 23], [43, 47], [62, 65.5], [84, 87]];
-const AJAK = 'Tahan tombol Gas! Ambil semua bintang.';
+const AJAK = ['Tahan tombol Gas! Ambil semua bintang.', 'Hold Go! Get all the stars!'];
 const BINTANG = [5, 13, 20, 28.5, 37.3, 45, 52.5, 61, 71.5, 82.5];
 const tanah = x => GUNDUK.reduce((y, [c, w, h]) => y + (Math.abs(x - c) < w ? h * .5 * (1 + Math.cos(Math.PI * (x - c) / w)) : 0), .04);
 const berlumpur = x => LUMPUR.some(([a, b]) => x > a && x < b);
@@ -50,8 +51,8 @@ export function mulai() {
   function mulaiMain() {
     x = 0; v = vy = dorong = 0; y = bawah(0); gas = false; dapat = 0; keadaan = 'main';
     bintang.forEach(b => { b.ambil = 0; b.m.visible = true; b.m.scale.setScalar(1); });
-    pesan(AJAK);
-    arena.tombol([['Gas! 🚀', '', () => {}, 'utama gas']]);
+    pesan(...AJAK);
+    arena.tombol([[label('Gas! 🚀', 'Go!'), '', () => {}, 'utama gas']]);
     const t = $('jawab').firstChild;
     const nyala = e => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!gas) nada(180, .3); gas = true; dorong = .7; };
     const lepas = () => { gas = false; };
@@ -77,15 +78,15 @@ export function mulai() {
     truk.gerak(dt, tenang ? 0 : Math.abs(laju), t);
     if (lumpur && v > .6 && (cip += dt) > .09) { cip = 0; arena.sembur(V(x - SUMBU, dasar + .15, (dapat % 2 ? 1 : -1) * .5), 5, ['#4d2c17', '#6b4021'], .62); }
     for (const b of bintang) {
-      if (!b.ambil && x > b.x - .7) { b.ambil = 1; dapat++; nada(420 + dapat * 45, .25); arena.angka(dapat); pesan(`${dapat} bintang`, KATA[dapat]); }
+      if (!b.ambil && x > b.x - .7) { b.ambil = 1; dapat++; nada(420 + dapat * 45, .25); arena.angka(dapat); pesan(`${dapat} bintang`, `${dapat} ${dapat === 1 ? 'star' : 'stars'}`, { sId: KATA[dapat], sEn: WORD[dapat] }); }
       if (b.ambil && b.m.visible) { b.ambil += dt * 2.4; b.m.position.lerp(kPos.set(x, y + 1.6, 0), 1 - Math.exp(-dt * 12)); b.m.scale.setScalar(Math.max(.01, 2 - b.ambil)); if (b.ambil > 2) b.m.visible = false; }
       if (!b.ambil) b.m.position.set(b.x, b.y + (tenang ? 0 : Math.sin(t * 2.5 + b.x) * .1), 0);
       b.m.rotation.y = tenang ? 0 : t * 1.6 + b.x;
     }
-    if (keadaan === 'main' && x > AKHIR) { keadaan = 'selesai'; arena.rayakan(V(x + 1, 2.6, 0)); pesan('Sampai! Kamu mengumpulkan sepuluh bintang!'); arena.tombol([['Lagi! 🔁', '', mulaiMain, 'utama']]); }
+    if (keadaan === 'main' && x > AKHIR) { keadaan = 'selesai'; arena.rayakan(V(x + 1, 2.6, 0)); pesan('Sampai! Kamu mengumpulkan sepuluh bintang!', 'You made it! Ten stars!'); arena.tombol([[label('Lagi! 🔁', 'Again!'), '', mulaiMain, 'utama']]); }
     if (keadaan === 'selesai') v *= 1 - Math.min(1, 2.2 * dt);
     lihat.incar.set(x + .9, .9 + y * .55, 0); arena.bukit.position.x = x * .85;
-  }, mulaiMain, () => pesan(keadaan === 'main' ? AJAK : 'Tekan Lagi untuk main sekali lagi!'));
+  }, mulaiMain, () => pesan(...(keadaan === 'main' ? AJAK : ['Tekan Lagi untuk main sekali lagi!', 'Tap Again to play again!'])));
   Object.assign(lihat, { incar: V(.9, 1, 0), arah: V(-.22, .3, 1), lebar: 7, tinggi: 5, cepat: 7 });
   window.arena3d = { langkah, ...arena, gas: g => { gas = g; }, info: () => ({ x, y, v, dapat, keadaan }) };
 }

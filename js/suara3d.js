@@ -1,4 +1,4 @@
-// Nada dan ucapan. Pilihan bisu dipakai bersama garasi 2D.
+// Nada dan ucapan.
 const KUNCI = 'garasi-kilat-v1';
 const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch { return {}; } };
 let nyala = baca().suara !== false, audio;
@@ -19,10 +19,15 @@ export function nada(f, lama = .15, jeda = 0) {
   g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + lama);
   o.connect(g).connect(audio.destination); o.start(t); o.stop(t + lama);
 }
-export function ucap(teks) {
+// Terima satu teks Indonesia, atau urutan [[teks, 'id' atau 'en'], ...].
+const SUARA = { id: [/^(id|in)\b/i], en: [/^en[-_]US/i, /^en\b/i] };
+export function ucap(ucapan) {
   if (!nyala || !window.speechSynthesis) return;
   speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(teks), v = speechSynthesis.getVoices().find(v => /^(id|in)\b/i.test(v.lang));
-  u.lang = 'id-ID'; u.rate = .9; if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  const suara = speechSynthesis.getVoices();
+  for (const [teks, bhs] of typeof ucapan === 'string' ? [[ucapan, 'id']] : ucapan) {
+    const u = new SpeechSynthesisUtterance(teks), v = SUARA[bhs].map(p => suara.find(s => p.test(s.lang))).find(Boolean);
+    u.lang = bhs === 'en' ? 'en-US' : 'id-ID'; u.rate = bhs === 'en' ? .8 : .9; if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  }
 }

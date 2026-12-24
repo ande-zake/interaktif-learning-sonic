@@ -4,79 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Garasi Kilat</title>
-<link rel="stylesheet" href="css/garasi.css">
+<link rel="stylesheet" href="css/garasi.css?v=bb693c8d">
+<link rel="stylesheet" href="css/3d.css?v=bb693c8d">
+<style>#kanvas{touch-action:none;cursor:grab}#kanvas:active{cursor:grabbing}</style>
+<script type="importmap">
+{
+"imports": {
+"three": "./vendor/three/three.module.js",
+"three/addons/": "./vendor/three/addons/",
+"./js/ajar-baca.js": "./js/ajar-baca.js?v=bb693c8d",
+"./js/ajar-inggris.js": "./js/ajar-inggris.js?v=bb693c8d",
+"./js/ajar-komodo.js": "./js/ajar-komodo.js?v=bb693c8d",
+"./js/ajar-landak.js": "./js/ajar-landak.js?v=bb693c8d",
+"./js/ajar-paus.js": "./js/ajar-paus.js?v=bb693c8d",
+"./js/arena3d.js": "./js/arena3d.js?v=bb693c8d",
+"./js/bahasa3d.js": "./js/bahasa3d.js?v=bb693c8d",
+"./js/durian3d.js": "./js/durian3d.js?v=bb693c8d",
+"./js/garasi3d.js": "./js/garasi3d.js?v=bb693c8d",
+"./js/luncur3d.js": "./js/luncur3d.js?v=bb693c8d",
+"./js/main3d.js": "./js/main3d.js?v=bb693c8d",
+"./js/mobil3d.js": "./js/mobil3d.js?v=bb693c8d",
+"./js/monster3d.js": "./js/monster3d.js?v=bb693c8d",
+"./js/studio3d.js": "./js/studio3d.js?v=bb693c8d",
+"./js/suara3d.js": "./js/suara3d.js?v=bb693c8d",
+"./js/trek3d.js": "./js/trek3d.js?v=bb693c8d"
+}
+}
+</script>
 </head>
-<body>
-<header>
-  <h1>Garasi Kilat</h1>
-  <nav aria-label="Halaman">
-    <button id="tabGarasi" aria-pressed="true">🔧 Garasi</button>
-    <button id="tabLuncur" aria-pressed="false">🏁 Luncur</button>
-  </nav>
-  <button id="suara" aria-label="Suara" aria-pressed="true">🔊</button>
-</header>
-
-<main>
-  <section id="garasi" aria-label="Garasi">
-    <div class="panggung">
-      <svg id="mobilBesar" viewBox="0 0 320 180" role="img"></svg>
-      <div class="lantai"></div>
-      <p id="namaMobil"></p>
-    </div>
-    <div class="alat">
-      <div id="warna" class="baris" role="group" aria-label="Warna cat"></div>
-      <div id="roda" class="baris" role="group" aria-label="Jenis roda"></div>
-      <button id="hapusFoto" hidden>🗑️ Hapus mobil ini</button>
-      <a id="ke3d" href="3d.html">✨ Garasi 3D</a>
-      <button id="keLuncur" class="utama">Ayo meluncur! 🏁</button>
-    </div>
-    <div id="pilihan" role="group" aria-label="Pilih mobil"></div>
-    <p id="kabar" role="status"></p>
-  </section>
-
-  <section id="luncur" aria-label="Lintasan luncur" hidden>
-    <svg id="arena" viewBox="0 0 1000 470" aria-label="Papan luncur dan sepuluh bendera"></svg>
-    <div id="angka" role="group" aria-label="Tebak bendera"></div>
-    <div class="kendali">
-      <div id="tinggi" class="baris" role="group" aria-label="Tinggi papan"></div>
-      <div id="alas" class="baris" role="group" aria-label="Permukaan jalan"></div>
-      <button id="jalan" class="utama" disabled>Luncurkan!</button>
-    </div>
-    <p id="pesan" aria-live="polite"></p>
-  </section>
-</main>
-
-<dialog id="jendelaFoto" aria-labelledby="judulFoto">
-  <h2 id="judulFoto">Garasi Mainanku</h2>
-  <div id="pilihFoto">
-    <div class="baris tengah">
-      <button id="kamera" class="besar"><span>📷</span>Potret mainan</button>
-      <button id="galeri" class="besar"><span>🖼️</span>Pilih gambar</button>
-    </div>
-    <p>Untuk orang tua: letakkan mainan atau gambar di atas alas polos, lalu foto dari samping. Foto hanya disimpan di perangkat ini.</p>
-  </div>
-  <div id="aturFoto" hidden>
-    <svg id="lihatFoto" viewBox="0 0 320 180" role="img" aria-label="Pratinjau mobil"></svg>
-    <label>Hapus latar <input id="latar" type="range" min="0" max="160" step="5" value="45"></label>
-    <div class="baris tengah">
-      <button id="balikFoto" aria-pressed="false">↔️ Balik arah</button>
-      <button id="rodaFoto" aria-pressed="false">🛞 Tambah roda</button>
-    </div>
-    <label>Nama mobil <input id="namaFoto" type="text" maxlength="20" placeholder="Mobilku" autocomplete="off"></label>
-    <button id="simpanFoto" class="utama" disabled>Masukkan ke garasi</button>
-  </div>
-  <p id="pesanFoto" role="status"></p>
-  <button id="batalFoto">Tutup</button>
-  <input id="berkasKamera" type="file" accept="image/*" capture="environment" hidden>
-  <input id="berkasGaleri" type="file" accept="image/*" hidden>
-</dialog>
-
-<dialog id="jendelaHapus" aria-labelledby="tanyaHapus">
-  <h2 id="tanyaHapus"></h2>
-  <div class="baris tengah"><button id="tidakHapus" class="utama">Jangan</button><button id="yaHapus">Ya, hapus</button></div>
-</dialog>
-<script src="js/mobil.js"></script>
-<script src="js/garasi.js"></script>
-<script src="js/mainanku.js"></script>
+<body class="pamer">
+<header><h1 id="judul">Garasi 3D</h1><button id="bahasa"></button><button id="suara" aria-label="Suara">🔊</button></header>
+<div class="ruang">
+  <canvas id="kanvas" aria-label="Mobil 3D. Geser untuk memutar."></canvas>
+  <p id="kabar3d" role="status">Menyiapkan mobil...</p>
+</div>
+<div id="alat3d" hidden>
+  <div id="pilihan3d" class="baris" role="group" aria-label="Pilih mobil"></div>
+  <div id="warna" class="baris" role="group" aria-label="Warna cat"></div>
+  <div class="baris kelompok"><button id="ngebut">Ngebut! 💨</button><a class="utama" href="luncur3d.html" style="color:#fff;background:var(--toska)">Meluncur! 🏁</a></div>
+  <div id="khusus" class="baris kelompok"><a id="ajar" href="main3d.html"></a><a href="main3d.html?main=inggris">🎈 English</a><a id="trek" href="main3d.html?main=trek">⛰️ Trek</a></div>
+</div>
+<script>
+  if (location.protocol === 'file:') document.getElementById('kabar3d').textContent = 'Versi 3D perlu dibuka lewat server lokal atau GitHub Pages.';
+</script>
+<script type="module" src="js/garasi3d.js?v=bb693c8d"></script>
 </body>
 </html>

@@ -2,6 +2,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { buatStudio } from './studio3d.js';
 import { MOBIL3D, mobilDipilih, catDipilih, pilihMobil, pilihCat, buatMobil, buang } from './mobil3d.js';
+import { ubahSuara, suaraNyala } from './suara3d.js';
+import { modus, gantiModus, sebut, LABEL } from './bahasa3d.js';
+
+const EN = { hijau: 'green', merah: 'red', jingga: 'orange', kuning: 'yellow', biru: 'blue', ungu: 'purple', cokelat: 'brown', bata: 'brick red', lumut: 'moss green', madu: 'honey yellow', abu: 'gray', anggur: 'wine red', toska: 'teal', nila: 'indigo', 'merah muda': 'pink', pasir: 'sand' };
 
 const $ = id => document.getElementById(id);
 const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -77,7 +81,7 @@ function mulai() {
 
   function tampilkan() {
     $('judul').textContent = info.nama;
-    $('khusus').hidden = !info.ajar; $('ajar').textContent = info.ajar || ''; $('ajar').href = 'main3d.html?main=' + mobilDipilih();
+    $('trek').hidden = mobilDipilih() === 'durian'; $('ajar').textContent = info.ajar; $('ajar').href = 'main3d.html?main=' + mobilDipilih();
     $('pilihan3d').innerHTML = Object.entries(MOBIL3D).map(([id, m]) => `<button data-id="${id}" aria-label="${m.nama}" aria-pressed="${id === mobilDipilih()}">${m.ikon}</button>`).join('');
     $('warna').innerHTML = info.cat.map(([n, c], i) => `<button data-i="${i}" aria-label="Cat ${n}" aria-pressed="${i === catDipilih()}" style="background:${c}">${i === catDipilih() ? '✓' : ''}</button>`).join('');
   }
@@ -86,13 +90,18 @@ function mulai() {
     pilihMobil(b.dataset.id); buang(kini.mobil);
     kini = buatMobil(); info = MOBIL3D[mobilDipilih()]; laju = gas = 0;
     scene.add(kini.mobil); kendali.target.y = info.target; ukuran(); tampilkan();
-    kini.hentak?.(-2.4);
+    kini.hentak?.(-2.4); sebut(...info.sebut);
   };
   $('warna').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     pilihCat(b.dataset.i); kini.ubahWarna(info.cat[b.dataset.i][1]); tampilkan();
+    const n = info.cat[b.dataset.i][0]; sebut(n, EN[n]);
   };
   $('ngebut').onclick = () => { gas = 2.5; kini.hentak?.(1.6); };
+  const tandaSuara = () => { $('suara').textContent = suaraNyala() ? '🔊' : '🔇'; $('suara').setAttribute('aria-pressed', suaraNyala()); };
+  $('suara').onclick = () => { ubahSuara(); tandaSuara(); }; tandaSuara();
+  const tandaBahasa = () => { $('bahasa').textContent = '🗣️ ' + LABEL[modus()]; $('bahasa').setAttribute('aria-label', 'Bahasa: ' + LABEL[modus()]); };
+  $('bahasa').onclick = () => { gantiModus(); tandaBahasa(); sebut('Halo!', 'Hello!'); }; tandaBahasa();
   tampilkan();
   window.garasi3d = { scene, kamera, kendali, renderer, mobil: () => kini }; // untuk pemeriksaan di konsol
   $('kabar3d').hidden = true; $('alat3d').hidden = false;
@@ -100,5 +109,5 @@ function mulai() {
 
 try { mulai(); } catch (e) {
   console.error(e);
-  $('kabar3d').textContent = 'Perangkat ini belum bisa menampilkan 3D. Mainkan versi biasa, ya!';
+  $('kabar3d').textContent = 'Perangkat ini belum bisa menampilkan 3D. Coba perangkat atau browser lain, ya!';
 }
