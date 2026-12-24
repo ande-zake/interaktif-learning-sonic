@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { buatStudio, bacaCat, CAT } from './studio3d.js';
-import { buatDurian } from './durian3d.js';
+import { buatStudio, CAT } from './studio3d.js';
+import { buatMobil } from './mobil3d.js';
 import { nada, ucap, ubahSuara, suaraNyala } from './suara3d.js';
 
 const $ = id => document.getElementById(id);
 const KATA = ['nol', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'delapan', 'sembilan', 'sepuluh'];
 const JALAN = { aspal: ['🛣️ Halus', 3, 0x6d6a80], rumput: ['🌿 Rumput', 2, 0x3d7a30] };
 const AJAK = 'Mobilnya sampai bendera berapa? Tebak, yuk!';
-const PANJANG = 6, LANGKAH = 1.5, AWAL = -4.9, SKALA = .5, SUMBU = 1.3 * SKALA, NAIK = 1.2;
+const PANJANG = 6, LANGKAH = 1.5, AWAL = -4.9, SKALA = .5, NAIK = 1.2;
 const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -72,13 +72,13 @@ function mulai() {
   });
 
   /* ---------- mobil dan konfeti ---------- */
-  const durian = buatDurian(CAT[bacaCat()][1]), mobil = new THREE.Group();
-  durian.mobil.scale.setScalar(SKALA); mobil.add(durian.mobil); scene.add(mobil);
+  const model = buatMobil(), SUMBU = model.sumbu * SKALA, besar = model.gerak ? 1 : 0, mobil = new THREE.Group();
+  model.mobil.scale.setScalar(SKALA); mobil.add(model.mobil); scene.add(mobil);
   const konfeti = new THREE.InstancedMesh(new THREE.BoxGeometry(.12, .12, .02), new THREE.MeshStandardMaterial({ roughness: .5 }), 90), butir = [];
   for (let i = 0; i < 90; i++) konfeti.setColorAt(i, new THREE.Color(CAT[i % 6][1]));
   konfeti.visible = false; konfeti.frustumCulled = false; scene.add(konfeti);
 
-  let alas = 'aspal', tebakan = 0, x = AWAL, keadaan = 'pilih', lewat = 0, waktu = 0;
+  let alas = 'aspal', tebakan = 0, x = AWAL, keadaan = 'pilih', lewat = 0, waktu = 0, laju = 0;
   const berhenti = () => tinggi * JALAN[alas][1];
   function taruhMobil() {
     const a = yJalan(x - SUMBU), b = yJalan(x + SUMBU);
@@ -90,8 +90,8 @@ function mulai() {
   function tujuanKamera() {
     const tegak = kamera.aspect < 1;
     if (keadaan === 'pilih') { const sempit = kamera.aspect < 1.6; kPos.set(sempit ? -14 : -9.5, (sempit ? 7.4 : 5.2) + H * .5, sempit ? 6.4 : 7.6); kIncar.set(sempit ? -.9 : 2.2, .5, sempit ? .2 : -.6); }
-    else if (keadaan === 'melaju') { const j = tegak ? 1.35 : 1; kPos.set(x - 4.4 * j, mobil.position.y + 2.3 * j, 4.6 * j); kIncar.set(x + 1.4, mobil.position.y + .5, -.4); }
-    else { const j = tegak ? 1.5 : 1; kPos.set(x + 1.6 * j, 1.9 * j, 5.4 * j); kIncar.set(x, .9, -.8); }
+    else if (keadaan === 'melaju') { const j = tegak ? 1.35 : 1; kPos.set(x - 4.4 * j, mobil.position.y + (2.3 + besar * .8) * j, 4.6 * j); kIncar.set(x + 1.4, mobil.position.y + .5, -.4); }
+    else { const j = tegak ? 1.5 : 1; kPos.set(x + 1.6 * j, (1.9 + besar * .9) * j, (5.4 + besar * .5) * j); kIncar.set(x, .9, -.8); }
   }
   function ukuran() {
     const w = kanvas.clientWidth, h = kanvas.clientHeight;
@@ -111,12 +111,15 @@ function mulai() {
       const akhir = berhenti() * LANGKAH, rem = 12 / JALAN[alas][1], puncak = Math.sqrt(2 * rem * akhir), y0 = yJalan(AWAL);
       const v = x < 0 ? puncak * Math.sqrt(Math.max(0, y0 - yJalan(x)) / (y0 - .015)) : Math.sqrt(2 * rem * Math.max(0, akhir - x));
       const maju = Math.min(Math.max(v, .7) * dt, akhir - x);
-      x += maju; taruhMobil();
-      durian.roda.forEach(r => { r.rotation.z -= r.userData.arah * maju / (.4 * SKALA); });
+      if (x < 0 && x + maju >= 0) model.hentak?.(-2.6);
+      laju = maju / Math.max(dt, .001) / SKALA; x += maju; taruhMobil();
+      model.roda.forEach(r => { r.rotation.z -= r.userData.arah * maju / (model.jari * SKALA); });
       const n = Math.floor(x / LANGKAH + .001);
       if (n > lewat) { lewat = n; bendera[n - 1].loncat = 1; $('hitung').textContent = n; nada(330 + n * 55); }
       if (akhir - x < 1e-4) selesai();
     }
+    if (keadaan !== 'melaju') laju = 0;
+    model.gerak?.(dt, tenang ? 0 : laju, waktu);
     bendera.forEach(b => { b.loncat = Math.max(0, b.loncat - dt * 2.2); b.g.position.y = tenang ? 0 : Math.sin(b.loncat * Math.PI) * .45; });
     if (konfeti.visible) {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), satu = V(1, 1, 1);
@@ -148,7 +151,7 @@ function mulai() {
   function tebak(n) { if (keadaan === 'melaju') return; keAwal(); tebakan = n; segarkan(); nada(500); pesan(`Tebakanmu: ${n}`, KATA[n]); }
   function luncurkan() { if (keadaan === 'melaju' || !tebakan) return; keAwal(); keadaan = 'melaju'; segarkan(); pesan('Wuuusss!', ''); nada(220, .4); }
   function selesai() {
-    keadaan = 'selesai';
+    keadaan = 'selesai'; model.hentak?.(-1.6);
     const n = berhenti(), beda = Math.abs(n - tebakan);
     segarkan();
     if (beda) return pesan(`Mobil sampai di ${KATA[n]}. Tebakanmu ${KATA[tebakan]}, selisihnya ${KATA[beda]}. Coba lagi, yuk!`);

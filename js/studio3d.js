@@ -3,10 +3,6 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 export const CAT = [['hijau', '#3fa535'], ['merah', '#d9202e'], ['jingga', '#f26a12'], ['kuning', '#f2b50c'], ['biru', '#1a78d6'], ['ungu', '#7446d8']];
-const KUNCI = 'garasi-kilat-cat3d';
-export function bacaCat() { try { const i = +localStorage.getItem(KUNCI); return CAT[i] ? i : 0; } catch { return 0; } }
-export function simpanCat(i) { try { localStorage.setItem(KUNCI, i); } catch { /* tetap bisa main */ } }
-
 export function buatStudio(kanvas, { luas = 3.6, bayangan = 2048 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));

@@ -2,14 +2,14 @@
 import * as THREE from 'three';
 
 const { sign, abs, pow, sin, cos, PI, min, max } = Math;
-const mulus = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const mulus = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 const RODA = { x: 1.3, y: .4, z: .8, r: .4, ruang: .475 };
 
 /* ---------- permukaan lengkung ----------
    Bentuk membulat (superelips) di sepanjang x dan di setiap potongannya. */
-function permukaan({ x0, panjang, bawah, atas, lebar, p, n }) {
+export function permukaan({ x0, panjang, bawah, atas, lebar, p, n }) {
   const tengah = x => (atas(x) + bawah) / 2, H = x => (atas(x) - bawah) / 2;
   const titik = (a, b) => {
     const s = sin(a), f = pow(max(0, cos(a)), 2 / p), x = x0 + panjang * sign(s) * pow(abs(s), 2 / p);
@@ -52,14 +52,14 @@ const ATAP = permukaan(KABIN);
 const KACA = permukaan({ ...KABIN, panjang: 1.5, atas: () => 1.755, lebar: () => .77 });
 
 /* ---------- cat, dengan lubang roda dan jendela dipotong di shader ---------- */
-const kotak = (x, y, a, b, r) => { const p = abs(x) - a + r, q = abs(y) - b + r; return Math.hypot(max(p, 0), max(q, 0)) + min(max(p, q), 0) - r; };
+export const kotak = (x, y, a, b, r) => { const p = abs(x) - a + r, q = abs(y) - b + r; return Math.hypot(max(p, 0), max(q, 0)) + min(max(p, q), 0) - r; };
 const jendela = (x, y, z) => min(
   max(kotak(x - .17, y - 1.33, .45, .185, .09), (x + .8 * (y - 1.33) - .42) / 1.28), max(kotak(x + .83, y - 1.33, .45, .185, .09), (.6 * (y - 1.33) - x - 1.1) / 1.17),
   max(kotak(z, y - 1.33, .52, .2, .1), .38 - x), max(kotak(z, y - 1.36, .4, .15, .09), x + 1.35));
 
 const KOTAK = 'float kotak(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}\n'
   + 'float gabung(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return max(a,b)+h*h*k*.25;}\n';
-function berlubang(mat, nama, kode) {
+export function berlubang(mat, nama, kode) {
   mat.alphaToCoverage = true; // tepi potongan tetap halus
   mat.customProgramCacheKey = () => nama;
   mat.onBeforeCompile = s => {
@@ -87,7 +87,7 @@ const POTONG_KABIN = `
   lubang=min(min(a,b),min(c,d));
   diffuseColor.rgb=mix(karet,diffuseColor.rgb,smoothstep(.022,.03,lubang));`;
 
-const cat = w => new THREE.MeshPhysicalMaterial({ color: w, metalness: .3, roughness: .36, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide });
+export const cat = w => new THREE.MeshPhysicalMaterial({ color: w, metalness: .3, roughness: .36, clearcoat: 1, clearcoatRoughness: .04, side: THREE.DoubleSide });
 
 function buatRoda(m) {
   const g = new THREE.Group(), tambah = (geo, mat) => { const x = new THREE.Mesh(geo, mat); x.castShadow = true; g.add(x); return x; };
@@ -102,6 +102,15 @@ function buatRoda(m) {
   s.closePath();
   tambah(new THREE.ExtrudeGeometry(s, { depth: .03, bevelThickness: .018, bevelSize: .014, bevelSegments: 5 }).translate(0, 0, .075), m.emas);
   tambah(new THREE.SphereGeometry(.05, 24, 16).scale(1, 1, .6).translate(0, 0, .125), m.krom);
+  return g;
+}
+
+// Duri dengan ujung berwarna: warna cat dikalikan `ujung` di pucuknya.
+export function geometriDuri(ujung, ruas = 14, sisi = 16) {
+  const profil = [[.0, -.05], [.125, -.05], [.1, .0], [.066, .05], [.04, .11], [.024, .165], [.012, .188], [.0, .194]].map(([r, y]) => new THREE.Vector2(r, y));
+  const g = new THREE.LatheGeometry(new THREE.SplineCurve(profil).getPoints(ruas), sisi), warna = [];
+  for (let i = 0, a = g.attributes.position; i < a.count; i++) { const k = mulus(.03, .19, a.getY(i)); warna.push(...ujung.map(u => 1 + (u - 1) * k)); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(warna, 3));
   return g;
 }
 
@@ -171,10 +180,7 @@ export function buatDurian(warna) {
   taruh(new THREE.TorusGeometry(.13, .02, 10, 32).rotateY(PI / 2).rotateZ(-.4).translate(.3, 1.2, .32), m.gelap);
 
   // Duri: melebar di pangkal, membulat di ujung, lebih kuning di ujungnya.
-  const profil = [[.0, -.05], [.125, -.05], [.1, .0], [.066, .05], [.04, .11], [.024, .165], [.012, .188], [.0, .194]].map(([r, y]) => new THREE.Vector2(r, y));
-  const bentuk = new THREE.LatheGeometry(new THREE.SplineCurve(profil).getPoints(14), 16), warnaDuri = [];
-  for (let i = 0, a = bentuk.attributes.position; i < a.count; i++) { const k = mulus(.03, .19, a.getY(i)); warnaDuri.push(1 + 5 * k, 1 + .9 * k, 1 + .2 * k); }
-  bentuk.setAttribute('color', new THREE.Float32BufferAttribute(warnaDuri, 3));
+  const bentuk = geometriDuri([1 + 5, 1 + .9, 1 + .2]);
   const letak = [], pasang = (q, n, s) => letak.push(new THREE.Matrix4().compose(q, new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), n), V(s * 1.3, s, s * 1.3)));
   for (let i = 0; i < 12; i++) {
     const x = -1.74 + i * .2, geser = i % 2 ? .115 : 0;
@@ -200,5 +206,5 @@ export function buatDurian(warna) {
   daun.computeVertexNormals();
   taruh(daun.rotateZ(.25).translate(-.22, 2.02, .03), m.daun);
 
-  return { mobil, badan, roda, ubahWarna: w => [catBodi, catAtap, catDuri, m.bibir].forEach(c => c.color.set(w)) };
+  return { mobil, badan, roda, sumbu: RODA.x, jari: RODA.r, ubahWarna: w => [catBodi, catAtap, catDuri, m.bibir].forEach(c => c.color.set(w)) };
 }

@@ -3,7 +3,7 @@
 Game belajar berbasis web untuk anak 3–6 tahun: merakit mobil, menebak jarak luncur, dan mengenal angka.
 
 - `index.html`: garasi dan lintasan 2D, termasuk Garasi Mainanku (foto hanya disimpan di perangkat)
-- `3d.html`: Si Durian versi 3D
+- `3d.html`: garasi 3D berisi Si Durian, Landak Lumpur, Paus Gempa, dan Komodo Karang
 - `luncur3d.html`: lintasan luncur 3D dengan tebakan bendera 1–10
 - `docs/RANCANGAN.md`: riset dan rancangan
 

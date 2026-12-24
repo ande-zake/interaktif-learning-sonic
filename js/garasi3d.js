@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { buatStudio, bacaCat, simpanCat, CAT } from './studio3d.js';
-import { buatDurian } from './durian3d.js';
+import { buatStudio } from './studio3d.js';
+import { MOBIL3D, mobilDipilih, catDipilih, pilihMobil, pilihCat, buatMobil, buang } from './mobil3d.js';
 
 const $ = id => document.getElementById(id);
 const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function mulai() {
   const kanvas = $('kanvas');
-  const { renderer, scene, jagaKualitas } = buatStudio(kanvas);
+  const { renderer, scene, jagaKualitas } = buatStudio(kanvas, { luas: 4.4 });
 
   // Panggung putar dan lantai.
   const lantai = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .22 }));
@@ -29,12 +29,12 @@ function mulai() {
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
   teduh.position.y = .006; scene.add(teduh);
 
-  const durian = buatDurian(CAT[bacaCat()][1]);
-  scene.add(durian.mobil);
+  let kini = buatMobil(), info = MOBIL3D[mobilDipilih()];
+  scene.add(kini.mobil);
 
   const kamera = new THREE.PerspectiveCamera(32, 1, .1, 60);
   const kendali = new OrbitControls(kamera, kanvas);
-  kendali.target.set(0, .72, 0); kendali.enableDamping = true; kendali.enablePan = false;
+  kendali.target.set(0, info.target, 0); kendali.enableDamping = true; kendali.enablePan = false;
   kendali.minPolarAngle = .5; kendali.maxPolarAngle = 1.52; kendali.autoRotate = !tenang; kendali.autoRotateSpeed = 1.3;
   kamera.position.set(4.6, 2.5, 6.2);
   let jeda;
@@ -47,7 +47,7 @@ function mulai() {
     renderer.setSize(w, h, false);
     kamera.aspect = w / h; kamera.updateProjectionMatrix();
     // Mundurkan kamera di layar sempit supaya mobil tetap utuh.
-    const jarak = Math.max(8.2, 10.8 / kamera.aspect);
+    const jarak = Math.max(info.jarak, info.jarak * 1.32 / kamera.aspect);
     kendali.minDistance = jarak * .6; kendali.maxDistance = jarak * 1.25;
     kamera.position.sub(kendali.target).setLength(jarak).add(kendali.target);
   }
@@ -64,25 +64,36 @@ function mulai() {
     const dulu = laju;
     laju += ((gas > 0 ? 26 : 0) - laju) * (1 - Math.exp(-dt * (gas > 0 ? 2.2 : 1.3)));
     if (laju < .02) laju = 0;
-    durian.roda.forEach(r => { r.rotation.z -= r.userData.arah * laju * dt; });
+    kini.roda.forEach(r => { r.rotation.z -= r.userData.arah * laju * dt; });
+    kini.gerak?.(dt, tenang ? 0 : laju, waktu);
     if (!tenang) {
       const tarikan = dt ? (laju - dulu) / dt : 0, k = 1 - Math.exp(-dt * 8);
-      durian.badan.rotation.z += (THREE.MathUtils.clamp(tarikan * .0011, -.03, .045) - durian.badan.rotation.z) * k;
-      durian.badan.position.y = Math.sin(waktu * 34) * .0035 * laju / 26;
+      kini.badan.rotation.z += (THREE.MathUtils.clamp(tarikan * .0011, -.03, .045) - kini.badan.rotation.z) * k;
+      if (!kini.gerak) kini.badan.position.y = Math.sin(waktu * 34) * .0035 * laju / 26;
     }
     kendali.update(dt);
     renderer.render(scene, kamera);
   });
 
-  const pilih = bacaCat();
-  $('warna').innerHTML = CAT.map(([n, c], i) => `<button data-i="${i}" aria-label="Cat ${n}" aria-pressed="${i === pilih}" style="background:${c}">${i === pilih ? '✓' : ''}</button>`).join('');
+  function tampilkan() {
+    $('judul').textContent = info.nama;
+    $('pilihan3d').innerHTML = Object.entries(MOBIL3D).map(([id, m]) => `<button data-id="${id}" aria-label="${m.nama}" aria-pressed="${id === mobilDipilih()}">${m.ikon}</button>`).join('');
+    $('warna').innerHTML = info.cat.map(([n, c], i) => `<button data-i="${i}" aria-label="Cat ${n}" aria-pressed="${i === catDipilih()}" style="background:${c}">${i === catDipilih() ? '✓' : ''}</button>`).join('');
+  }
+  $('pilihan3d').onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.id === mobilDipilih()) return;
+    pilihMobil(b.dataset.id); buang(kini.mobil);
+    kini = buatMobil(); info = MOBIL3D[mobilDipilih()]; laju = gas = 0;
+    scene.add(kini.mobil); kendali.target.y = info.target; ukuran(); tampilkan();
+    kini.hentak?.(-2.4);
+  };
   $('warna').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    durian.ubahWarna(CAT[b.dataset.i][1]); simpanCat(b.dataset.i);
-    $('warna').querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', x === b); x.textContent = x === b ? '✓' : ''; });
+    pilihCat(b.dataset.i); kini.ubahWarna(info.cat[b.dataset.i][1]); tampilkan();
   };
-  $('ngebut').onclick = () => { gas = 2.5; };
-  window.garasi3d = { scene, kamera, kendali, renderer, durian }; // untuk pemeriksaan di konsol
+  $('ngebut').onclick = () => { gas = 2.5; kini.hentak?.(1.6); };
+  tampilkan();
+  window.garasi3d = { scene, kamera, kendali, renderer, mobil: () => kini }; // untuk pemeriksaan di konsol
   $('kabar3d').hidden = true; $('alat3d').hidden = false;
 }
 

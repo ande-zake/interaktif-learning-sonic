@@ -69,7 +69,7 @@ function segarkan() {
   $('namaMobil').textContent = MOBIL[st.mobil].nama;
   $('pilihan').querySelectorAll('button:not([data-v=tambah])').forEach(b => { b.firstChild.innerHTML = gambarMobil(b.dataset.v, st.cat[b.dataset.v], st.roda); });
   const foto = !!MOBIL[st.mobil].foto;
-  $('warna').hidden = foto; $('hapusFoto').hidden = !foto; $('ke3d').hidden = st.mobil !== 'durian'; $('roda').hidden = !MOBIL[st.mobil].roda.length;
+  $('warna').hidden = foto; $('hapusFoto').hidden = !foto; $('roda').hidden = !MOBIL[st.mobil].roda.length;
   tandai('pilihan', st.mobil); tandai('warna', warna); tandai('roda', st.roda);
   $('warna').querySelectorAll('button').forEach(b => { b.textContent = b.dataset.v === warna ? '✓' : ''; });
   simpan();

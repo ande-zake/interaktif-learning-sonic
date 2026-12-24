@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Si Durian 3D</title>
+<title>Garasi 3D - Garasi Kilat</title>
 <link rel="stylesheet" href="css/garasi.css">
 <link rel="stylesheet" href="css/3d.css">
 <style>#kanvas{touch-action:none;cursor:grab}#kanvas:active{cursor:grabbing}</style>
@@ -12,12 +12,13 @@
 </script>
 </head>
 <body>
-<header><h1>Si Durian 3D</h1><a href="index.html">🔧 Garasi</a></header>
+<header><h1 id="judul">Garasi 3D</h1><a href="index.html">🔧 Garasi</a></header>
 <div class="ruang">
-  <canvas id="kanvas" aria-label="Mobil Si Durian 3D. Geser untuk memutar."></canvas>
+  <canvas id="kanvas" aria-label="Mobil 3D. Geser untuk memutar."></canvas>
   <p id="kabar3d" role="status">Menyiapkan mobil...</p>
 </div>
 <div id="alat3d" hidden>
+  <div id="pilihan3d" class="baris" role="group" aria-label="Pilih mobil"></div>
   <div id="warna" class="baris" role="group" aria-label="Warna cat"></div>
   <div class="baris kelompok"><button id="ngebut">Ngebut! 💨</button><a class="utama" href="luncur3d.html" style="color:#fff;background:var(--toska)">Meluncur! 🏁</a></div>
 </div>

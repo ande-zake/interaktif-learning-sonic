@@ -6,7 +6,8 @@ header a,.kelompok a{display:grid;place-items:center;min-height:56px;padding:0 1
 #kanvas{position:absolute;inset:0;width:100%;height:100%}
 #kabar3d{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:24px;text-align:center;font-size:1.2rem;font-weight:700}
 #alat3d{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;padding:10px 14px 16px}
-#warna{justify-content:center}
+#warna,#pilihan3d{justify-content:center}
+#pilihan3d button{width:72px;height:72px;padding:0;font-size:2.3rem;line-height:1}
 .luar #kanvas{touch-action:manipulation}
 #hitung{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:5rem;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:3px var(--teks);pointer-events:none}
 .kendali3d{background:var(--kertas);border-top:4px solid var(--teks)}
