@@ -270,7 +270,11 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 
 **Peta Indonesia:** 12 kota, masing-masing dengan rintangan, soal, dan ikon sendiri: Medan, Palembang, Jakarta, Bandung, Yogyakarta, Surabaya, Denpasar, Labuan Bajo, Pontianak, Makassar, Ambon, dan Jayapura. Kota yang selesai mendapat stempel. Garis pantai disederhanakan.
 
-**Kekuatan:** tampilannya berbeda, tenaganya sama. Anak bebas memilih truk yang disukai.
+**Kota dengan jalan sendiri:** Surabaya (peti kemas di pelabuhan, menyambung kabel Jembatan Suramadu, melompat ke Madura, lalu balapan dengan karapan sapi) dan Makassar (lumpur, terjun ke laut dan mengapung, melengkapi tujuh layar pinisi, tebing karst, lalu melompati perahu). Sepuluh kota lain masih memakai susunan jalan yang sama. Rancangannya ada di `RISET-KOTA.md`.
+
+**Penonton:** bersorak saat NOS, lompatan, dan garis akhir. Mereka duduk dan diam saat soal muncul.
+
+**Kekuatan:** tampilan dan suaranya berbeda, tenaganya sama. Capung dan Naga bersayap, jadi lompatannya sekitar 1,5 dan 1,9 kali lebih jauh selama tombol ditahan. Paus paling cepat di air. Semua truk tetap bisa menyelesaikan semua kota.
 
 | Truk | Kekuatan | Nama Inggris |
 |---|---|---|

@@ -1,7 +1,7 @@
 // Kekuatan NOS khas setiap truk. Semua sama kuat, hanya bentuk, warna, dan suaranya yang berbeda.
 // Efek yang menempel di truk memakai satuan truk (tanah di y = 0). Batu dan kristal tumbuh di dunia.
 import * as THREE from 'three';
-import { hembus, nada, cebur } from './suara3d.js';
+import { buatSuaraKuasa } from './suara3d.js';
 
 const { PI, sin, cos, min, max, abs, exp, random } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), TAU = PI * 2;
 const acakTetap = (i, n) => { const s = sin(i * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -66,43 +66,43 @@ const CAKAR = () => gabung([1, -1].flatMap(s => [0, 1, 2].map(j => [lembar(34, 4
 /* ---------- sepuluh kekuatan ---------- */
 const api = (e, p, warna, n = 1) => { for (let i = 0; i < n; i++) e.gumpal(p, V((random() - .5) * 5 - 2, 1.5 + random() * 3, (random() - .5) * 5), warna[Math.floor(random() * warna.length)], .03 + random() * .05); };
 export const KUASA = {
-  durian: { nama: ['Hujan Duri', 'Spike Storm'], ikon: '🌵', suara: () => { hembus(2400, .5, .16, 500); [392, 494, 587].forEach((f, i) => nada(f, .14, i * .06)); },
+  durian: { nama: ['Hujan Duri', 'Spike Storm'], ikon: '🌵', 
     buat: () => [berputar(new THREE.ConeGeometry(.12, .46, 8), new THREE.MeshPhysicalMaterial({ roughness: .3, clearcoat: 1 }), 54, ['#8fd14a', '#d6e85a', '#5aa33a'], { r: 1.5, y: .95, putar: 6 }), pusaran('#8bd43a', '#fbffb0', { dari: -1.9, y: .75, besar: 1.05, kecil: .25, panjang: 4.2 })] },
-  landak: { nama: ['Badai Daun', 'Leaf Storm'], ikon: '🍃', suara: () => { hembus(3200, .9, .14, 900, 'bandpass'); nada(440, .2); nada(660, .25, .1); },
+  landak: { nama: ['Badai Daun', 'Leaf Storm'], ikon: '🍃', 
     buat: () => [berputar(daunG(), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: .6 }), 90, ['#7cc043', '#e8a52c', '#d9622b', '#a7d65a'], { besar: 1.25 }), pusaran('#b9e88a', '#ffffff', { besar: 1.7, kecil: .8, dari: .6, panjang: 6, arah: -1 })] },
-  paus: { nama: ['Ombak Raksasa', 'Giant Wave'], ikon: '🌊', suara: () => { cebur(3); hembus(500, 1.1, .2, 1600); }, percik: ['#9fe0ff', '#ffffff', '#5cbdf0'],
+  paus: { nama: ['Ombak Raksasa', 'Giant Wave'], ikon: '🌊', percik: ['#9fe0ff', '#ffffff', '#5cbdf0'],
     buat: () => [kulit(OMBAK(), bahan('#0f7fd0', '#6fd6ff', `float alur=sin(vU.x*46.-t*17.+vU.y*6.)*.5+.5, busa=smoothstep(.74,.92,vU.y+.07*sin(vU.x*52.-t*12.)+.05*sin(vU.x*23.-t*7.)); c=mix(c1,c2,alur*.4+.45*(1.-hadap)); c=mix(c,vec3(1.),max(busa,.6*smoothstep(.975,1.,alur))); a=(.82+.18*busa)*smoothstep(0.,.1,vU.x)*smoothstep(1.,.62,vU.x);`, 'p.y*=k*(1.+.06*sin(uv.x*14.-t*9.));', .93))] },
-  komodo: { nama: ['Duri Batu', 'Rock Spikes'], ikon: '🪨', suara: () => { hembus(320, .8, .34, 90); nada(82, .4); nada(65, .5, .1); }, guncang: .35, percik: ['#8d7a5c', '#b59a6d', '#5f8a45'],
+  komodo: { nama: ['Duri Batu', 'Rock Spikes'], ikon: '🪨', guncang: .35, percik: ['#8d7a5c', '#b59a6d', '#5f8a45'],
     buat: () => [tumbuh(batuG(), new THREE.MeshStandardMaterial({ roughness: .85, flatShading: true }), 34, ['#a48a62', '#8b7553', '#b99e74', '#6f8f4f'], { tinggi: 1.05 }), kulit(CINCIN(), bahan('#1fc45e', '#e6ff8a', 'a=sin(3.14159*vU.x)*.8; c=mix(c2,c1,vU.x);', 'float f=fract(t*1.1+fase); p=vec3(p.z*(1.+f*2.4)*1.2,.12,p.y*(1.+f*2.4)); vU.x=f;', .75))] },
-  macan: { nama: ['Cakar Api Biru', 'Blue Fire Claw'], ikon: '🐾', suara: () => { [0, .1, .2].forEach(j => setTimeout(() => hembus(4200, .16, .18, 900, 'bandpass'), j * 1000)); hembus(260, .7, .22, 120); },
+  macan: { nama: ['Cakar Api Biru', 'Blue Fire Claw'], ikon: '🐾', 
     buat: () => [kulit(CAKAR(), bahan('#1444ff', '#8ff0ff', 'float f=fract(t*1.25-vF)*1.85, e=smoothstep(f,f-.05,vU.x)*smoothstep(f-.8,f-.1,vU.x), tepi=1.-abs(vU.y*2.-1.); c=mix(c1,c2,smoothstep(.2,.7,tepi)); c=mix(c,vec3(1.),smoothstep(.6,1.,tepi)*e); a=e*smoothstep(0.,.35,tepi);', '', .8)), pusaran('#1a46ff', '#9af2ff', { besar: .95, panjang: 5 })] },
-  badak: { nama: ['Meteor Baja', 'Steel Meteor'], ikon: '☄️', suara: () => { hembus(900, 1, .3, 140); nada(98, .5); }, guncang: .3, percik: ['#ff8a1f', '#ffd75a', '#ff4a1a'],
+  badak: { nama: ['Meteor Baja', 'Steel Meteor'], ikon: '☄️', guncang: .3, percik: ['#ff8a1f', '#ffd75a', '#ff4a1a'],
     buat: () => [kulit(new THREE.SphereGeometry(1, 48, 32), bahan('#ff3a0a', '#ffd23a', 'float d=smoothstep(-.6,2.9,vP.x), alir=sin(atan(vP.y-1.8,vP.z)*9.+vP.x*4.+t*15.)*.5+.5; c=mix(c1,c2,pow(d,2.)+.3*alir*d); c=mix(c,vec3(1.,.97,.85),pow(d,9.)); a=(pow(1.-hadap,2.)*1.25+.42*smoothstep(.72,1.,alir)+.16*pow(d,7.))*d;', 'p=vec3(.2+p.x*(p.x>0.?2.95:3.6),1.8+p.y*1.85,p.z*1.7);', .7)), pusaran('#ff4a12', '#ffe07a', { besar: 1.2, kecil: .8, dari: -.8, panjang: 6 })] },
-  gajah: { nama: ['Raungan Gempa', 'Thunder Trumpet'], ikon: '🎺', guncang: .3, suara: () => { [233, 311, 392, 466].forEach((f, i) => nada(f, .5 - i * .05, i * .09)); hembus(700, .8, .16, 1500, 'bandpass'); },
+  gajah: { nama: ['Raungan Gempa', 'Thunder Trumpet'], ikon: '🎺', guncang: .3, 
     buat: () => [kulit(CINCIN(), bahan('#8a2cff', '#ffb8f4', 'a=pow(sin(3.14159*vU.x),.7); c=mix(c2,c1,vU.x*.9);', 'float f=fract(t*.95+fase), r=.3+f*1.75; p=vec3(3.+f*4.4,2.75-f*.7+p.y*r,p.z*r); vU.x=f;', .8)), pusaran('#a04cff', '#ffd2fa', { besar: 1.15 })] },
-  capung: { nama: ['Topan Api', 'Fire Tornado'], ikon: '🔥', angkat: .75, suara: () => { hembus(600, 1.2, .26, 3200, 'bandpass'); hembus(1400, .9, .2, 300); }, percik: ['#ff7a1a', '#ffd23f', '#ff3d12'],
+  capung: { nama: ['Topan Api', 'Fire Tornado'], ikon: '🔥', angkat: .75, percik: ['#ff7a1a', '#ffd23f', '#ff3d12'],
     buat: () => [pusaran('#ff3d0a', '#ffe14d', { dari: -2.4, panjang: 6.4, kecil: .25, besar: 1.5, y: 2, pekat: 1.7 }), pusaran('#ff7a12', '#ffd23a', { dari: -2.2, panjang: 5, kecil: .12, besar: .8, y: 2, pekat: 1.8 }), pusaran('#d6f7ff', '#ffffff', { dari: -1.4, panjang: 7.6, kecil: .9, besar: 2.1, y: 2, arah: -1, pekat: .45 }), berputar(new THREE.IcosahedronGeometry(.09, 0), new THREE.MeshBasicMaterial(), 40, ['#ff8a1a', '#ffd23f', '#ff4d14'], { r: 1.35, dari: -1.6, y: 2, putar: 8 })] },
-  naga: { nama: ['Badai Salju', 'Ice Blizzard'], ikon: '❄️', angkat: .4, suara: () => { hembus(5200, 1.1, .12, 1800, 'highpass'); [1175, 1568, 1976, 2349].forEach((f, i) => nada(f, .3, i * .07)); }, percik: ['#ffffff', '#c9f3ff', '#8fdcff'],
+  naga: { nama: ['Badai Salju', 'Ice Blizzard'], ikon: '❄️', angkat: .4, percik: ['#ffffff', '#c9f3ff', '#8fdcff'],
     buat: () => [tumbuh(new THREE.ConeGeometry(.2, 1.15, 5, 1).translate(0, .5, 0), KACA(0x8fe2ff, .18), 34, ['#ffffff', '#c8f4ff', '#8fdcff'], { tinggi: 1.05 }), berputar(new THREE.OctahedronGeometry(.12, 0).scale(.6, 1.3, .6), KACA(0xdff8ff, .35), 60, ['#ffffff', '#bdeeff'], { r: 1.75 }), pusaran('#6fd0ff', '#ffffff', { besar: 1.6, kecil: .5 })] },
-  kalajengking: { nama: ['Sengat Petir', 'Lightning Sting'], ikon: '⚡', suara: () => { [0, .09, .2].forEach(j => setTimeout(() => hembus(6000, .1, .14, 1500, 'highpass'), j * 1000)); nada(1318, .12); nada(880, .2, .08); }, percik: ['#e6c8ff', '#8ff6ff', '#ffffff'],
+  kalajengking: { nama: ['Sengat Petir', 'Lightning Sting'], ikon: '⚡', percik: ['#e6c8ff', '#8ff6ff', '#ffffff'],
     buat: () => [petir([[[-.35, 4, 0], [2.5, 2.1, 1.05]], [[-.35, 4, 0], [2.5, 2.1, -1.05]], [[-.35, 4, 0], [-1.9, 1.6, 1.2]], [[-.35, 4, 0], [-1.9, 1.6, -1.2]], [[2.6, 2, 1], [2.6, 2, -1]], [[-2.1, 1.5, .5], [-5, .4, .9]], [[-2.1, 1.5, -.5], [-5, .4, -.9]]], '#a64bff'), pusaran('#8a3cff', '#7ff4ff', { besar: 1.1 })] }
 };
 export const kuasa = id => KUASA[id] || KUASA.macan;
 
 // Pasang kekuatan pada truk. `d` di maju: { x, z, v, skala, tanah(x, z) }.
 export function pasangKuasa(id, truk, scene, { tenang = false, bersuara = true } = {}) {
-  const K = kuasa(id), g = new THREE.Group(), bagian = K.buat(); bagian.forEach(b => { if (b.benda) g.add(b.benda); if (b.dunia) scene.add(b.dunia); }); truk.mobil.add(g);
+  const K = kuasa(id), g = new THREE.Group(), bagian = K.buat(); bagian.forEach(b => { if (b.benda) g.add(b.benda); if (b.dunia) scene.add(b.dunia); }); truk.mobil.add(g); const bunyi = bersuara ? buatSuaraKuasa(id) : null;
   let hidup = 0, bingkai = 0, antre = 0, naik = 0, sesudah = 0;
   return {
     info: K,
     maju(dt, t, nos, d, efek, goncang) {
-      const mau = nos > .55 ? 1 : 0; if (mau && hidup < .05 && bersuara) { K.suara(); if (K.guncang) goncang?.(K.guncang); }
+      const mau = nos > .55 ? 1 : 0; if (mau && hidup < .05 && bersuara && K.guncang) goncang?.(K.guncang); bunyi?.maju(nos);
       hidup += (mau - hidup) * (1 - exp(-dt * (mau ? 9 : 5))); sesudah = mau ? 1.4 : max(0, sesudah - dt); bingkai++;
       naik += ((K.angkat && !tenang ? K.angkat * mau : 0) - naik) * (1 - exp(-dt * 4)); if (K.angkat) truk.mobil.position.y = naik * d.skala;
       // Dua bingkai pertama digambar tanpa terlihat supaya kartu grafis menyiapkan bahannya lebih awal.
       const tampak = !tenang && (hidup > .02 || bingkai < 3); g.visible = tampak; for (const b of bagian) { if (b.dunia) b.dunia.visible = !tenang && (sesudah > 0 || bingkai < 3); if (b.dunia ? b.dunia.visible : tampak) b.maju(dt, t, hidup, d); }
       if (mau && K.percik && !tenang && efek) { antre += dt * 26; while (antre > 1) { antre--; const a = random() * TAU; api(efek, V(d.x - 1.4 * d.skala + cos(a) * d.skala, d.tanah(d.x, d.z) + (.3 + random() * 1.6) * d.skala, d.z + sin(a) * 1.4 * d.skala), K.percik); } }
     },
-    lepas() { g.removeFromParent(); for (const b of bagian) { const o = b.benda || b.dunia; o.removeFromParent(); o.traverse(x => { if (x.isMesh) { if (x.geometry !== TABUNG) x.geometry.dispose(); x.material.dispose(); if (x.isInstancedMesh) x.dispose(); } }); } }
+    lepas() { bunyi?.tutup(); g.removeFromParent(); for (const b of bagian) { const o = b.benda || b.dunia; o.removeFromParent(); o.traverse(x => { if (x.isMesh) { if (x.geometry !== TABUNG) x.geometry.dispose(); x.material.dispose(); if (x.isInstancedMesh) x.dispose(); } }); } }
   };
 }

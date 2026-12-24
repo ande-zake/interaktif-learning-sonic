@@ -14,6 +14,7 @@ Game belajar berbasis web untuk anak 3–6 tahun: merakit mobil, menebak jarak l
 - `main3d.html?main=peta`: peta Indonesia 3D dengan 12 kota
 - `main3d.html?main=kota&kota=jakarta`: tantangan satu kota
 - `docs/RANCANGAN.md`: riset dan rancangan
+- `docs/RISET-KOTA.md`: riset ciri khas 12 kota, suara NOS, lompatan terbang, dan penonton
 - `docs/konsep-reli-lumpur.html`: konsep awal Reli Rawa dan NOS
 
 Semua tokoh, mobil, dan lintasan adalah karya orisinal. Tanpa iklan, akun, atau pelacak.
@@ -26,9 +27,9 @@ python -m http.server 8123 --bind 127.0.0.1
 
 Lalu buka `http://localhost:8123`.
 
-Sebelum commit, jalankan `sh alat/cek.sh` (periksa penulisan kode), lalu `python alat/versi.py` supaya browser mengambil file terbaru. `alat/uji-reli.js` memainkan satu reli otomatis dari konsol browser: `ujiReli()`.
+Sebelum commit, jalankan `sh alat/cek.sh` (periksa penulisan kode), lalu `python alat/versi.py` supaya browser mengambil file terbaru. Alat uji di konsol browser: `ujiReli()` (`alat/uji-reli.js`) memainkan satu reli, `ujiSemua([['kota','surabaya','naga',1]])` memainkan banyak kota dan truk, `foto(x)` (`alat/uji-sampai.js`) berhenti di satu titik, dan `ujiBerat()` mengukur lama menggambar satu bingkai.
 
-Menambah kota: tambah satu baris di `js/kota3d.js` dan satu gambar di `js/ikon3d.js`. Menambah kekuatan: tambah satu isi di `KUASA`, `js/kuasa3d.js`.
+Menambah kota: tambah satu baris di `js/kota3d.js` dan satu gambar di `js/ikon3d.js`. Susunan jalan sendiri memakai `jalur`, `laut`, `jembatan`, `rakit`, dan `hias` (contoh: Surabaya dan Makassar), dengan benda khas di `js/khas3d.js`. Menambah kekuatan: tambah satu isi di `KUASA`, `js/kuasa3d.js`, dan suaranya di `js/suara-kuasa3d.js`.
 
 Garis pantai di peta digambar sendiri dan disederhanakan, jadi bukan acuan geografi.
 

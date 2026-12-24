@@ -1,4 +1,5 @@
 // Nada dan ucapan.
+import { SUARA_KUASA, lapisan } from './suara-kuasa3d.js';
 const KUNCI = 'garasi-kilat-v1';
 const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch { return {}; } };
 let nyala = baca().suara !== false, audio;
@@ -32,6 +33,33 @@ export function hembus(f, lama = .2, keras = .2, sampai = f, jenis = 'lowpass') 
 export const letupan = () => { hembus(900, .09, .3, 200); nada(70, .1); };
 export const cebur = (k = 1) => hembus(700, .28 * k, .14 * k, 180);
 export const brak = () => { hembus(2600, .5, .3, 160); nada(90, .3); };
+// Semua bunyi yang bertahan lama lewat satu jalur dengan pembatas, supaya tidak pecah dan mengecil saat permainan berbicara.
+let jalur;
+function keluar() { if (!jalur) { const g = audio.createGain(), k = audio.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 6; g.connect(k).connect(audio.destination); jalur = g; } jalur.gain.setTargetAtTime(document.hidden || !nyala ? 0 : window.speechSynthesis?.speaking ? .4 : 1, audio.currentTime, .08); return jalur; }
+// Suara kekuatan satu truk: mulai, selama ditahan, lalu lepas.
+export function buatSuaraKuasa(id) {
+  const R = SUARA_KUASA[id] || SUARA_KUASA.macan; let L = null, ke = null;
+  const tutup = () => { if (L) { L.mati(); L = null; } };
+  return {
+    maju(nos) { // 0-1
+      const mau = nos > .55 && nyala && !document.hidden;
+      if (mau && !L && siap()) { const j = keluar(); if (!ke) { ke = audio.createGain(); ke.gain.value = R.kuat || 1; ke.connect(j); } const k = ke; R.mulai(audio, k, audio.currentTime + .01); L = lapisan(audio, k, R); L.atur(1); }
+      if (!L) return; if (!nyala || document.hidden) return tutup();
+      keluar(); if (mau) L.tabur(audio.currentTime + .12); else { R.lepas(audio, ke, audio.currentTime + .01); tutup(); }
+    }, tutup
+  };
+}
+// Penonton: gemuruh sorak dan tepuk tangan. atur(0) berarti diam.
+export function buatSorak() {
+  let m, tepuk = 0;
+  return {
+    atur(k, dt = .016) {
+      if (!m) { if (k < .05 || !siap()) return; const g = audio.createGain(); g.gain.value = 0; g.connect(keluar()); for (const [f, q, v, c] of [[620, 1.6, .5, 3.1], [1150, 2.2, .34, 4.3], [2300, 2.6, .12, 5.7]]) { const s = derau(), b = audio.createBiquadFilter(), a = audio.createGain(), l = audio.createOscillator(), lg = audio.createGain(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; a.gain.value = v; l.frequency.value = c; lg.gain.value = v * .35; l.connect(lg).connect(a.gain); l.start(); const w = audio.createOscillator(), wg = audio.createGain(); w.frequency.value = c * .23; wg.gain.value = f * .2; w.connect(wg).connect(b.frequency); w.start(); s.connect(b).connect(a).connect(g); s.start(0, Math.random()); } m = g; }
+      keluar(); m.gain.setTargetAtTime(nyala ? .3 * k * k : 0, audio.currentTime, k > .5 ? .15 : .3);
+      if (nyala && k > .35 && !document.hidden && (tepuk += dt * 22 * k) > 1) { tepuk = 0; hembus(1100 + Math.random() * 1500, .035, .05 * k, 900, 'bandpass'); }
+    }
+  };
+}
 // Mesin: dengung mengikuti putaran, siulan turbo, dan semburan NOS. Mengecil saat permainan sedang berbicara.
 export function buatMesin() {
   let m;
@@ -49,7 +77,7 @@ export function buatMesin() {
       set(m.u.gain, mati ? 0 : window.speechSynthesis?.speaking ? .35 : 1, .1);
       set(m.a.frequency, f); set(m.b.frequency, f * .502); set(m.k.frequency, 180 + putaran * 620 + nos * 500); set(m.g.gain, .035 + putaran * .035);
       set(m.w.frequency, 900 + putaran * 1500 + nos * 1500, .25); set(m.gw.gain, putaran > .15 ? .0025 + nos * .007 : 0, .2);
-      set(m.ks.frequency, 700 + nos * 900, .2); set(m.gs.gain, nos * .15, nos ? .05 : .12);
+      set(m.ks.frequency, 700 + nos * 900, .2); set(m.gs.gain, nos * .045, nos ? .05 : .12);
     },
     diam() { if (m) m.u.gain.setTargetAtTime(0, audio.currentTime, .2); }
   };

@@ -20,10 +20,10 @@ export function teksturButir() {
 }
 
 // tanah(x): tinggi dasar. kubang: [awal, akhir]. jurang: [awal, akhir, dalam]. lajur: posisi z tiap truk.
-export function buatMedan(scene, { tanah, mulai = -16, akhir = 160, setengah = 3.7, kubang = [], jurang = [], lajur = [0], roda = .49, warna = {} }) {
+export function buatMedan(scene, { tanah, mulai = -16, akhir = 160, setengah = 3.7, kubang = [], jurang = [], lajur = [0], roda = .49, warna = {}, pasir = null, luar = () => 0 }) {
   const w = { tanah: 0xb98354, gelap: 0x6b4024, tepi: 0x5f8f42, lumpur: 0x3b2110, ...warna };
   const LUAR = setengah + 1.5, NX = Math.ceil((akhir - mulai) / .24), NZ = 40, geo = new THREE.PlaneGeometry(akhir - mulai, LUAR * 2, NX, NZ).rotateX(-PI / 2).translate((akhir + mulai) / 2, 0, 0), p = geo.attributes.position, uv = geo.attributes.uv, warnaTitik = new Float32Array(p.count * 3);
-  const a = new THREE.Color(w.tanah), b = new THREE.Color(w.gelap), t = new THREE.Color(w.tepi), l = new THREE.Color(w.lumpur), c = new THREE.Color();
+  const a = new THREE.Color(w.tanah), b = new THREE.Color(w.gelap), t = new THREE.Color(w.tepi), l = new THREE.Color(w.lumpur), warnaPasir = new THREE.Color(w.pasir || 0xecd3a0), c = new THREE.Color();
   const didalam = (x, [u, v], r = .8) => halus(x, u - r * .4, u + r) * (1 - halus(x, v - r, v + r * .4));
   // Tinggi yang terlihat: bekas roda, tanggul, cekungan lumpur, dan kasar kecil.
   const tinggi = (x, z) => {
@@ -32,15 +32,22 @@ export function buatMedan(scene, { tanah, mulai = -16, akhir = 160, setengah = 3
     y += .24 * exp(-(((az - setengah) / .5) ** 2)) * (1 + n);
     for (const k of kubang) y -= didalam(x, k) * (.2 + n * .22) * (1 - halus(az + n * .9, setengah - 1.1, setengah - .1));
     for (const k of jurang) y -= didalam(x, k, .45) * k[2];
-    const turun = halus(az, setengah + .35, LUAR); return y * (1 - turun) - .08 * turun;
+    const turun = halus(az, setengah + .35, LUAR); return y * (1 - turun) + (luar(x) - .08) * turun;
   };
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), y = tinggi(x, z), n = derau2(x * .5, z * .5 + 9), az = abs(z); p.setY(i, y); uv.setXY(i, x / 3.2, z / 3.2);
     let basah = 0; for (const k of [...kubang, ...jurang]) basah = max(basah, didalam(x, [k[0] - 1, k[1] + 1], 1.6)); let bekas = 0; for (const q of lajur) for (const s of [1, -1]) bekas = max(bekas, exp(-(((z - q - s * roda) / .26) ** 2)));
-    c.copy(a).lerp(b, min(1, n * .55 + bekas * .4)).lerp(l, basah * .75).lerp(t, halus(az + (n - .5) * 1.1, setengah + .1, setengah + .75)); warnaTitik.set([c.r, c.g, c.b], i * 3);
+    c.copy(a).lerp(b, min(1, n * .55 + bekas * .4)).lerp(l, basah * .75).lerp(t, halus(az + (n - .5) * 1.1, setengah + .1, setengah + .75)); if (pasir) { const k = pasir(x + (n - .5) * 3); if (k > 0) c.lerp(warnaPasir, k * (.86 + n * .14) * (1 - bekas * .25)); } warnaTitik.set([c.r, c.g, c.b], i * 3);
   }
   geo.setAttribute('color', new THREE.BufferAttribute(warnaTitik, 3)); geo.computeVertexNormals();
-  const butir = teksturButir(), m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, map: butir, bumpMap: butir, bumpScale: 2.2, roughness: .93 })); m.receiveShadow = true; scene.add(m);
+  const butir = teksturButir(), bahanTanah = new THREE.MeshStandardMaterial({ vertexColors: true, map: butir, bumpMap: butir, bumpScale: 2.2, roughness: .93 });
+  // Potong per ruas dengan titik yang sama: tidak ada sambungan, dan ruas di luar layar tidak digambar.
+  const asli = geo.index.array, RUAS = Math.ceil((akhir - mulai) / 22), kolom = Math.ceil(NX / RUAS);
+  for (let r = 0; r < RUAS; r++) {
+    const i0 = r * kolom, i1 = min(NX, i0 + kolom); if (i0 >= i1) break; const idx = []; for (let j = 0; j < NZ; j++) for (let k = (j * NX + i0) * 6; k < (j * NX + i1) * 6; k++) idx.push(asli[k]);
+    const g = new THREE.BufferGeometry(); for (const n in geo.attributes) g.setAttribute(n, geo.attributes[n]); g.setIndex(idx); const lebar = (akhir - mulai) / NX; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(mulai + (i0 + i1) / 2 * lebar, 0, 0), Math.hypot((i1 - i0) / 2 * lebar, LUAR, 4)); g.boundingBox = new THREE.Box3(new THREE.Vector3(mulai + i0 * lebar, -5, -LUAR), new THREE.Vector3(mulai + i1 * lebar, 5, LUAR));
+    const m = new THREE.Mesh(g, bahanTanah); m.receiveShadow = true; scene.add(m);
+  }
 
   // Permukaan lumpur: gelap, basah, beriak pelan.
   const bahan = new THREE.MeshPhysicalMaterial({ color: w.lumpur, roughness: .3, envMapIntensity: .55, specularIntensity: .7, clearcoat: .55, clearcoatRoughness: .16, bumpMap: butir, bumpScale: .9 }), waktu = { value: 0 };

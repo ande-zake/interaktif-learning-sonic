@@ -43,7 +43,7 @@ function daunKelapa() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
-export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon = 2.3, kosong = [0, 0], jauhPohon = 6.5, celah = 0, polos = false, kelapa = false, warna: W = {} } = {}) {
+export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon = 2.3, kosong = [0, 0], jauhPohon = 6.5, celah = 0, polos = false, kelapa = false, laut = [], dasarLaut = () => 0, rentang = [-130, 210], warna: W = {} } = {}) {
   W = { rumput: 0x6fae55, bukit: [0x58924a, 0x4c8743, 0x5f9a4e, 0x538d47], kabut: 0xcdeefb, tajuk: 0x47a043, ...W };
   const kanvas = $('kanvas'), { renderer, scene, matahari, jagaKualitas } = buatStudio(kanvas, { luas, bayangan: 1024 });
   scene.fog = new THREE.Fog(W.kabut, 26, 66);
@@ -51,7 +51,13 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
   const petak = teksturButir().clone(); petak.repeat.set(70, 33); petak.needsUpdate = true;
   // `celah`: jalur kosong di tengah untuk medan trek yang punya cekungan sendiri.
   const matRumput = S(W.rumput, .95, { map: petak }), rumput = z => { const g = new THREE.PlaneGeometry(340, 80 - celah).rotateX(-Math.PI / 2).translate(40, -.02, z * (40 + celah / 2)), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) / 2); return g; };
-  if (!polos) for (const z of [1, -1]) taruh(rumput(z), matRumput, false);
+  if (!polos && !laut.length) for (const z of [1, -1]) taruh(rumput(z), matRumput, false);
+  // Bila ada laut, daratan dipotong dan tepinya melandai menjadi pantai berpasir.
+  if (!polos && laut.length) {
+    const xs = [rentang[0], ...laut.flatMap(([a, b]) => [a - 7, a - 4.5, a - 2.5, a - 1.2, a, a + 1, a + 2, a + 3.2, a + 5, NaN, b - 5, b - 3.2, b - 2, b - 1, b, b + 1.2, b + 2.5, b + 4.5, b + 7]), rentang[1]], pos = [], uv = [], col = [], idx = [], h = new THREE.Color(W.rumput), p = new THREE.Color(W.pasir || 0xecd3a0), c = new THREE.Color();
+    for (const z of [1, -1]) for (let i = 1; i < xs.length; i++) { const a = xs[i - 1], b = xs[i]; if (!(b > a)) continue; const o = pos.length / 3; for (const x of [a, b]) for (const w of [celah, 14, 80]) { pos.push(x, -.02 + dasarLaut(x), z * w); uv.push(x / 4.9, w / 4.9); c.copy(h).lerp(p, laut.reduce((k, [q, r]) => Math.max(k, THREE.MathUtils.smoothstep(x, q - 5, q - 2) * (1 - THREE.MathUtils.smoothstep(x, r + 2, r + 5))), 0)); col.push(c.r, c.g, c.b); } for (const k of [0, 1]) z > 0 ? idx.push(o + k, o + k + 1, o + k + 3, o + k + 1, o + k + 4, o + k + 3) : idx.push(o + k, o + k + 3, o + k + 1, o + k + 1, o + k + 3, o + k + 4); }
+    const g = new THREE.BufferGeometry(), t = petak.clone(); t.repeat.set(1, 1); t.needsUpdate = true; g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); taruh(g, S(0xffffff, .95, { map: t, vertexColors: true }), false);
+  }
   const bukit = new THREE.Group(); scene.add(bukit);
   if (polos) pohon = 0; else for (const [x, z, r, c] of [[-24, -28, 12, W.bukit[0]], [-6, -34, 15, W.bukit[1]], [14, -30, 12, W.bukit[2]], [30, -26, 13, W.bukit[3]]])
     taruh(new THREE.SphereGeometry(r, 40, 24).scale(1.3, .5, 1).translate(x, -1.5, z), S(c, 1), false, bukit);
@@ -65,6 +71,7 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
         const i = a + k, s = .85 + (i * 37 % 10) / 13, m = new THREE.Matrix4().makeRotationY(i * 1.9).scale(V(s, s * (.92 + i % 4 * .07), s)).setPosition(xPohon(i), 0, i % 3 ? -jauhPohon - (i * 53 % 7) : -jauhPohon - 3.5);
         batang.setMatrixAt(k, m); tajuk.setMatrixAt(k, m); tajuk.setColorAt(k, new THREE.Color().setHSL(0, 0, .82 + (i * 29 % 10) / 55));
       }
+      if (laut.length) { const mp = new THREE.Matrix4(), vp = V(0, 0, 0); for (let k = 0; k < n; k++) { batang.getMatrixAt(k, mp); vp.setFromMatrixPosition(mp); if (laut.some(([p, r]) => vp.x > p - 2.5 && vp.x < r + 2.5)) { batang.setMatrixAt(k, mp.makeScale(0, 0, 0)); tajuk.setMatrixAt(k, mp); } } }
       batang.castShadow = tajuk.castShadow = true; scene.add(batang, tajuk); daftarPohon.push(batang, tajuk);
     }
   }

@@ -20,7 +20,26 @@ function kelompok(g, e, n, cx, cy, lebar, u, mulai = 0, nyala = -1, tinggi = 430
 const pilihAngka = (n, banyak, maks) => { const s = new Set([n]); while (s.size < banyak) { const v = n + satu([-2, -1, 1, 2]); if (v > 0 && v <= maks) s.add(v); } return [...s].sort((a, b) => a - b); };
 const angkaTombol = n => [`<b class="besar">${n}</b>`, String(n)];
 
+// Layar kapal pinisi: tiga layar depan, dua layar besar, dua layar puncak.
+const LAYAR = [[[650, 372], [452, 118], [572, 368]], [[716, 352], [456, 84], [636, 354]], [[778, 332], [460, 52], [702, 340]], [[422, 366], [426, 150], [274, 112], [252, 360]], [[214, 366], [216, 176], [84, 138], [62, 354]], [[422, 138], [426, 30], [284, 98]], [[214, 164], [216, 56], [94, 122]]];
+function gambarPinisi(g, W, H, ada, nyala, tandai) {
+  g.save(); g.translate(W * .09, 0); g.fillStyle = '#bfe9f7'; g.fillRect(-W, H * .84, W * 3, H); g.lineJoin = 'round'; g.strokeStyle = TINTA; g.lineWidth = 9; g.beginPath(); g.moveTo(432, 390); g.lineTo(432, 22); g.moveTo(222, 390); g.lineTo(222, 48); g.moveTo(640, 388); g.lineTo(800, 326); g.stroke();
+  LAYAR.forEach((t, i) => { const isi = i < ada; if (!isi && !tandai) return; g.beginPath(); t.forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.lineWidth = i === nyala ? 11 : 6; if (isi) { g.fillStyle = i === nyala ? '#ffd23f' : ['#e83e52', '#f7bd1f', '#2f86d8', '#ff8a2a', '#46a552', '#8b5bd6', '#0d8f80'][i]; g.fill(); g.stroke(); } else { g.setLineDash([16, 12]); g.fillStyle = i === nyala ? '#ffe89a' : 'rgba(255,255,255,.8)'; g.fill(); g.stroke(); g.setLineDash([]); } });
+  g.fillStyle = '#8a5230'; g.beginPath(); g.moveTo(18, 372); g.quadraticCurveTo(340, 416, 690, 366); g.quadraticCurveTo(620, 476, 520, 480); g.lineTo(130, 480); g.quadraticCurveTo(44, 466, 18, 372); g.closePath(); g.fill(); g.lineWidth = 8; g.stroke(); g.restore();
+}
 const RESEP = {
+  // Kapal pinisi punya tujuh layar. Hitung layarnya, lalu cari berapa yang belum terpasang.
+  layar(t) {
+    const ada = t ? antara(t === 1 ? 4 : 2, 6) : antara(2, 5), jawab = t ? 7 - ada : ada, p = pilihAngka(jawab, 3, 7);
+    return { terpasang: ada, hitung: t < 2 ? jawab : 0, papan: jawab, gambar(g, W, H, { nyala = -1, terisi } = {}) { gambarPinisi(g, W, H, terisi && t ? 7 : ada, nyala < 0 ? -1 : t ? ada + nyala : nyala, t > 0 && t < 3); },
+      tanya: t ? ['Pinisi punya 7 layar. Kurang berapa?', 'It needs 7 sails. How many more?'] : ['Ada berapa layar?', 'How many sails?'], ucap: t ? [`Kapal pinisi punya tujuh layar. Baru ada ${KATA[ada]}. Kurang berapa?`, `It needs seven sails. It has ${WORD[ada]}. How many more?`] : undefined, pilihan: p.map(angkaTombol), benar: p.indexOf(jawab), jawab: [`${KATA[jawab]} layar`, `${WORD[jawab]} ${jawab === 1 ? 'sail' : 'sails'}`] };
+  },
+  // Kabel jembatan: bandingkan panjangnya.
+  kabel(t) {
+    const n = t > 2 ? 4 : t ? 3 : 2, pj = n === 2 ? [.42, 1] : n === 3 ? t > 1 ? [.55, .76, 1] : [.38, .68, 1] : [.4, .6, .8, 1], w = acak([0, 1, 2, 3]).slice(0, n), pendek = Math.random() < .5, pas = pendek ? 0 : n - 1, urut = acak(w.map((c, i) => i));
+    return { pas: BATU[w[pas]][1], gambar(g, W, H) { g.fillStyle = '#bfe9f7'; g.fillRect(0, H * .86, W, H); g.fillStyle = '#e3e0d6'; g.strokeStyle = TINTA; g.lineWidth = 7; g.fillRect(70, 24, 56, H * .82); g.strokeRect(70, 24, 56, H * .82); g.fillStyle = '#6b6f7a'; g.fillRect(0, H * .8, W, 34); g.strokeRect(-9, H * .8, W + 18, 34); pj.forEach((p, i) => { const x = 130 + p * 800, y = H * .72 - p * H * .6; g.lineCap = 'round'; g.lineWidth = 34; g.strokeStyle = TINTA; g.beginPath(); g.moveTo(126, y); g.lineTo(x, H * .79); g.stroke(); g.lineWidth = 22; g.strokeStyle = BATU[w[i]][1]; g.stroke(); }); },
+      tanya: pendek ? ['Mana kabel paling pendek?', 'Which cable is the shortest?'] : ['Mana kabel paling panjang?', 'Which cable is the longest?'], pilihan: urut.map(i => [gambarBatu([, BATU[w[i]][1], 'M0 0']), BATU[w[i]][0]]), benar: urut.indexOf(pas), jawab: [`kabel ${BATU[w[pas]][0]}`, `the ${BATU[w[pas]][4]} cable`] };
+  },
   pola(t, tema) {
     const bentuk = satu([['AB'], ['AAB', 'ABB'], ['ABC'], ['AAB', 'ABC', 'AB']][t]), n = 6, w = acak([0, 1, 2, 3]), isi = tema.simbol, urut = Array.from({ length: n }, (_, i) => w['ABC'.indexOf(bentuk[i % bentuk.length])]), lubang = t === 3 ? antara(2, 4) : n - 1;
     const pilih = acak([urut[lubang], ...acak(w.filter(x => x !== urut[lubang])).slice(0, t ? 2 : 1)]), nama = i => isi ? isi[i][1] : BATU[i][0], en = i => isi ? isi[i][2] : BATU[i][4];
@@ -70,7 +89,7 @@ const RESEP = {
   },
   ukuran(t, tema) {
     const [e, id, en] = tema.benda, n = t ? 3 : 2, s = acak(t > 2 ? [.62, .78, .94] : t > 1 ? [.5, .74, .96] : n === 2 ? [.45, .95] : [.38, .66, .96]), kecil = Math.random() < .5, benar = s.indexOf(kecil ? Math.min(...s) : Math.max(...s)), W3 = ['merah', 'biru', 'kuning'];
-    return { gambar(g, W, H) { s.forEach((k, i) => { const x = W * (i + .5) / n, u = Math.min(W / n * .86, 330) * k; g.fillStyle = BATU[i][1]; g.beginPath(); g.roundRect(x - W / n * .42, H * .83, W / n * .84, H * .14, 24); g.fill(); emoji(g, e, x, H * .82 - u * .52, u); }); }, tanya: [`Mana ${id} paling ${kecil ? 'kecil' : 'besar'}?`, `Which ${en} is the ${n === 2 ? kecil ? 'smaller' : 'bigger' : kecil ? 'smallest' : 'biggest'}${n === 2 ? ' one' : ''}?`], pilihan: s.map((_, i) => [gambarBatu([, BATU[i][1], 'M24 24h.1Z']), W3[i]]), benar, jawab: [`yang ${kecil ? 'kecil' : 'besar'}, warna ${W3[benar]}`, `the ${kecil ? 'small' : 'big'} one, ${BATU[benar][4]}`] };
+    return { gambar(g, W, H) { s.forEach((k, i) => { const x = W * (i + .5) / n, u = Math.min(W / n * .86, 330) * k; g.fillStyle = BATU[i][1]; g.beginPath(); g.roundRect(x - W / n * .42, H * .83, W / n * .84, H * .14, 24); g.fill(); emoji(g, e, x, H * .82 - u * .52, u); }); }, tanya: [`Mana ${id} paling ${kecil ? 'kecil' : 'besar'}?`, `Which ${en} is the ${n === 2 ? kecil ? 'smaller' : 'bigger' : kecil ? 'smallest' : 'biggest'}${n === 2 ? ' one' : ''}?`], pilihan: s.map((_, i) => [gambarBatu([, BATU[i][1], 'M0 0']), W3[i]]), benar, jawab: [`yang ${kecil ? 'kecil' : 'besar'}, warna ${W3[benar]}`, `the ${kecil ? 'small' : 'big'} one, ${BATU[benar][4]}`] };
   }
 };
 const tingkat = {}, sisa = new Map();
