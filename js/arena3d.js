@@ -83,8 +83,8 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
   // Kamera menghitung jaraknya sendiri supaya `lebar` dan `tinggi` selalu masuk layar.
   const kamera = new THREE.PerspectiveCamera(38, 1, .1, 140), incar = V(0, 1, 0), tuju = V(0, 0, 0), pos = V(0, 0, 0);
   const lihat = { incar: V(0, 1, 0), arah: V(0, .5, 1), lebar: 7, tinggi: 5, cepat: 3 };
-  // surya: 1 = matahari tepat di atas kepala. gelap: 1 = di dalam gua.
-  const suasana = { surya: 0, gelap: 0 }; let segera = true, trauma = 0, jam = 0;
+  // surya: 1 = matahari tepat di atas kepala. gelap: 1 = di dalam gua. z: pusat bayangan ke depan atau belakang.
+  const suasana = { surya: 0, gelap: 0, z: 0 }; let segera = true, trauma = 0, jam = 0;
   function kameraMaju(dt) {
     const t = Math.tan(kamera.fov * Math.PI / 360), d = Math.max(lihat.lebar / 2 / t / kamera.aspect, lihat.tinggi / 2 / t);
     tuju.copy(lihat.arah).setLength(d).add(lihat.incar);
@@ -93,7 +93,7 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
     // Guncangan mengecil dengan halus dan tidak pernah mengubah posisi asli kamera.
     trauma = Math.max(0, trauma - dt * 1.5); jam += dt * 30; const g = tenang ? 0 : trauma * trauma * .16;
     if (g) { kamera.position.x += g * Math.sin(jam * 1.7); kamera.position.y += g * Math.sin(jam * 2.3); kamera.rotation.z += g * .12 * Math.sin(jam * 1.1); }
-    const s = suasana.surya, terang = 1 - suasana.gelap; matahari.target.position.set(incar.x, 0, 0); matahari.position.set(incar.x + 3.5 - 3.4 * s, 9.5 + 2.5 * s, 6 - 5.9 * s);
+    const s = suasana.surya, terang = 1 - suasana.gelap; matahari.target.position.set(incar.x, 0, suasana.z); matahari.position.set(incar.x + 3.5 - 3.4 * s, 9.5 + 2.5 * s, 6 - 5.9 * s + suasana.z);
     matahari.intensity = 3.4 * (.16 + .84 * terang); scene.environmentIntensity = .55 * (.3 + .7 * terang);
   }
   function ukuran() {

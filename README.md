@@ -10,6 +10,8 @@ Game belajar berbasis web untuk anak 3–6 tahun: merakit mobil, menebak jarak l
 - `main3d.html?main=paus`: menebak benda terapung atau tenggelam bersama Paus
 - `main3d.html?main=komodo`: melengkapi pola batu bersama Komodo
 - `main3d.html?main=sirkuit`: pilih trek berputar (loop, angka delapan, menara spiral, bukit), dua putaran bersoal. Truk melaju sendiri dan anak menjawab tantangan rintangan dengan satu tombol: ketuk di lumpur, klakson untuk naga, tunggu lampu hijau di palu dan hiu, tahan untuk loop, lompat untuk api dan bintang. Ada juga Trek Buatanku: anak merangkai sampai delapan kepingan sendiri. `&trek=loop` langsung ke satu trek
+- `main3d.html?main=stadion`: Stadion Remuk. Truk mengikuti jari dan menghancurkan kotak, mobil tua, ban, dan kerucut. Kotak yang ditabrak adalah jawabannya: lanjutkan pola, hitung mobil, susun suku kata, perintah bahasa Inggris, urutkan menara, dan Tembok Raksasa. Penonton yang ramai membuka tombol jurus, yang keluar setelah kode polanya dilanjutkan. Empat stadion: tanah, salju, pantai, malam (`&stadion=salju`). Setiap ronde memberi satu mur emas
+- `main3d.html?main=bengkel`: Bengkel Hias. Mur emas membuka motif badan, velg, dan jejak ban. Motif kain daerah terbuka dari kota yang sudah selesai di peta. Di Bengkel Cat anak menyusun polanya sendiri dari 2 sampai 4 stempel, gratis
 - `main3d.html?main=trek`: trek lumpur dan gundukan untuk monster truck
 - `main3d.html?main=pola`: Bengkel Pola, tujuh permainan pola. Langsung ke satu permainan: `&pola=buatan`, `jejak`, `montir`, `konvoi`, `klakson`, `tumpukan`, atau `kembar`
 - `main3d.html?main=reli`: Reli Rawa, tiga rintangan lumpur dengan soal pola, penjumlahan, dan membaca
@@ -34,6 +36,8 @@ Sebelum commit, jalankan `sh alat/cek.sh` (periksa penulisan kode), lalu `python
 Menambah kota: tambah satu baris di `js/kota3d.js`, satu gambar di `js/ikon3d.js`, dan satu lagu di `js/musik3d.js`. Susunan jalan sendiri memakai `jalur`, `laut`, `jembatan`, `rakit`, dan `hias` ditambah `naik` (lereng), `perahuPijak`, `pantul`, `gua`, `surya`, `malam` (langit malam), `selam` (bawah laut), `apung` (jalan terapung), dan `belakang` (kamera di belakang truk). Pemandangan tiap kota ada di `js/dunia3d.js` dan `js/dunia-lanjut3d.js`, rintangan khas di `js/rintangan3d.js`, benda besar di `js/khas3d.js`, dan hewan serta perahu di `js/makhluk3d.js`. Menambah kekuatan: tambah satu isi di `KUASA`, `js/kuasa3d.js`, dan suaranya di `js/suara-kuasa3d.js`.
 
 Sirkuit: mesin jalan melengkung di `js/jalur3d.js`, rintangan di `js/rintang3d.js`, daftar trek di `js/sirkuit3d.js`, kepingan untuk Trek Buatanku di `js/rakit3d.js`, alur soal di `js/tanya3d.js`. Uji dengan `ujiSirkuit('loop', { salah: 1, cara: 'asal' })` atau `tertutup('menara')` dari `alat/uji-sirkuit.js`.
+
+Stadion: alur dan kemudi di `js/stadion3d.js`, isi misi di `js/misi3d.js`, aturan jurus di `js/jurus3d.js`, benda pecah di `js/remuk3d.js`, arena di `js/gelanggang3d.js`. Skin di `js/skin3d.js` (ditempel lewat `berlubang` di `js/durian3d.js`, jadi berlaku untuk semua truk), mur dan pilihan skin di `js/hadiah3d.js` (localStorage `garasi-kilat-hadiah`), lemarinya di `js/bengkel3d.js`. Uji dengan `ujiStadion('tanah', { cara: 'salah' })`, `ujiMisi('pola', 40, 2)`, `bebanStadion()`, dan `await ujiTrukStadion(['naga'])` dari `alat/uji-stadion.js` (muat `alat/uji-sirkuit.js` lebih dulu).
 
 Aturan pola (tanpa gambar) ada di `js/logika-pola3d.js`, ruang Bengkel Pola di `js/pola3d.js`, ketujuh permainannya di `js/pola-main3d.js`, dan salinan truk ringan untuk konvoi di `js/ringkas3d.js`.
 

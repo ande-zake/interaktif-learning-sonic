@@ -1,5 +1,6 @@
 // Daftar mobil 3D, catnya, dan pilihan terakhir pemain.
 import { CAT } from './studio3d.js';
+import { pakaikan } from './skin3d.js';
 import { buatDurian } from './durian3d.js';
 import { buatLandak, buatPaus, buatKomodo } from './monster3d.js';
 import { buatMacan, buatBadak, buatGajah } from './rimba3d.js';
@@ -31,8 +32,8 @@ export const mobilDipilih = () => st.mobil;
 export const catDipilih = () => st.cat[st.mobil] || 0;
 export function pilihMobil(id) { st.mobil = id; simpan(); }
 export function pilihCat(i) { st.cat[st.mobil] = +i; simpan(); }
-export const buatMobil = (id = st.mobil) => { const d = MOBIL3D[id]; return d.buat(d.cat[st.cat[id] || 0][1]); };
+export const buatMobil = (id = st.mobil) => { const d = MOBIL3D[id]; return pakaikan(d.buat(d.cat[st.cat[id] || 0][1]), id); };
 export function buang(mobil) {
   mobil.parent?.remove(mobil);
-  mobil.traverse(o => { o.geometry?.dispose(); [].concat(o.material || []).forEach(m => m.dispose()); if (o.isInstancedMesh) o.dispose(); });
+  mobil.traverse(o => { o.material?.userData?.gambar?.value?.dispose(); o.geometry?.dispose(); [].concat(o.material || []).forEach(m => m.dispose()); if (o.isInstancedMesh) o.dispose(); });
 }

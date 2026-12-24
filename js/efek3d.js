@@ -29,7 +29,7 @@ const bahanApi = (luar, tengah) => new THREE.ShaderMaterial({
 export function pasangNos(truk) {
   const bahan = bahanApi(...(truk.api || ['#1d4dff', '#7fe6ff'])), warnaAsap = new THREE.Color(0xf3f6fa);
   const api = (truk.knalpot || []).map(k => { const m = new THREE.Mesh(bentukApi, bahan); m.position.copy(k.p).addScaledVector(k.arah, -.12); m.quaternion.setFromUnitVectors(NAIK, k.arah); m.visible = false; m.renderOrder = 5; m.frustumCulled = false; m.userData.jari = k.jari; truk.badan.add(m); return m; });
-  let kini = 0, letup = 0, antre = 0;
+  let kini = 0, letup = 0, antre = 0, putaran = 0, tempuh = 0, ke = 0; const r0 = truk.roda[0], belakang = truk.roda.filter(r => r.position.x < 0);
   const p = V(0, 0, 0), a = V(0, 0, 0), q = new THREE.Quaternion();
   return {
     nilai: () => kini,
@@ -40,7 +40,10 @@ export function pasangNos(truk) {
       kini += (kuat - kini) * (1 - Math.exp(-dt * (kuat > kini ? 14 : 7))); letup = max(0, letup - dt * 7);
       const k = max(kini, letup * .42); bahan.uniforms.t.value = tenang ? 0 : t; bahan.uniforms.kuat.value = k;
       for (const m of api) { m.visible = k > .02; const j = m.userData.jari; m.scale.set(j * (1.05 + k * .75), .12 + k * 2.7, j * (1.05 + k * .75)); }
+      // Jejak ban dari skin: satu butir setiap roda menempuh jarak tertentu, warnanya bergiliran seperti pola.
+      const maju = min(1.2, Math.abs(r0.rotation.z - putaran) * truk.jari); putaran = r0.rotation.z;
       if (!efek || tenang) return;
+      if (truk.jejak && dt > 0) { const J = truk.jejak; tempuh += maju; for (let n = 0; tempuh > .42 && n < 3; n++) { tempuh -= .42; const r = belakang[ke % belakang.length], w = J.warna[(ke >> 1) % J.warna.length]; ke++; r.getWorldPosition(p); p.y -= truk.jari * skala * .8; if (J.jenis === 'asap') efek.asap(p, V((random() - .5) * .5, .5 + random() * .4, (random() - .5) * .5), .6 * skala, w, 1.15, .75); else efek.gumpal(p, V((random() - .5) * 2.6, 1.6 + random() * 2, (random() - .5) * 2.6), w, .11 * skala); } if (tempuh > 1) tempuh = 0; }
       antre += dt * (kini > .6 ? 46 : kini > .08 ? 14 : 0);
       while (antre > 1) {
         antre--; const i = Math.floor(random() * 2), { p, a } = this.ujung(i), nos = kini > .6;

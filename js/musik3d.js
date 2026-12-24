@@ -35,6 +35,8 @@ const GENDANG = {
 // bagian: [alat, keras, ketukan kecil per ketuk, lagu, lapis, giliran]. lapis 0 selalu bunyi, 1 saat melaju, 2 saat ramai. giliran '10' = hanya putaran ganjil.
 const SLENDRO = [0, 240, 480, 720, 960], PELOG = [0, 120, 270, 670, 785], SELISIR = [0, 136, 291, 670, 804], DEGUNG = [0, 400, 500, 700, 1100], LIMA = [0, 200, 400, 700, 900], MAYOR = [0, 200, 400, 500, 700, 900, 1100], MELAYU = [0, 200, 300, 500, 700, 800, 1100];
 export const LAGU = {
+  stadion: { kuat: 0.16, tempo: 124, dasar: 247, nada: LIMA, kit: 'gandrang', bagian: [
+    ['sape', .5, 2, '1.1. 3.4. 1.1. 5.4. 1.1. 3.4. 5.43 1...', 0], ['akordeon', .3, 2, 'a--- 5.a. b--- a--- 5--- 4.5. a--- ---- c--- b.a. 5--- 4--- 3-4- 5-3- 1--- ----', 1, '10'], ['gambang', .55, 4, 'a.a. 5.a. b.a. 5... 4.4. 3.4. 5.4. 3... c.b. a.5. b.a. 5.4. 3.4. 5.3. 1.1. 1...', 1, '01'], ['gong', .5, 1, 'A... D.A.', 0], ['kit', .62, 4, 'D.D. T..D D.D. T.TT', 1], ['kit', .38, 4, 'C.C. C.CC', 2]] },
   sirkuit: { kuat: 0.16, tempo: 138, dasar: 262, nada: MAYOR, kit: 'gandrang', bagian: [
     ['ukulele', .5, 2, '1.35 .531 4.6a .a64 5.72 .275 1.35 a...', 0], ['akordeon', .3, 2, '3-5- a--- 6-5- 4--- 4-6- a--- 7-6- 5--- 3-5- a-b- c-b- a--- 6-a- 7-5- a--- ----', 1, '10'], ['gambang', .55, 4, 'a.5. 3.5. a.b. a.5. 6.4. 2.4. 6.a. 6.4. 5.7. b.7. 5.4. 3.2. 1.3. 5.a. 5.3. 1...', 1, '01'], ['gong', .45, 1, 'A.E. D.A. E.E. A.E.', 0], ['kit', .6, 4, 'D.t. T.t. D.D. T.tt', 1], ['kit', .35, 4, 'C.CC C.CC', 2]] },
   rawa: { kuat: 0.23, tempo: 116, dasar: 262, nada: LIMA, kit: 'jawa', bagian: [

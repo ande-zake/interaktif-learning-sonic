@@ -1,5 +1,6 @@
 // Model 3D Si Durian, dibentuk seluruhnya lewat kode. Depan mobil ke arah +x, tanah di y = 0.
 import * as THREE from 'three';
+import { aturVelg } from './skin3d.js';
 
 const { sign, abs, pow, sin, cos, PI, min, max } = Math;
 export const mulus = (a, b, x) => { const t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -66,15 +67,18 @@ const LUMPUR = `uniform float uKotor;
   float acak3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
   float awan(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(acak3(i),acak3(i+vec3(1,0,0)),f.x),mix(acak3(i+vec3(0,1,0)),acak3(i+vec3(1,1,0)),f.x),f.y),mix(mix(acak3(i+vec3(0,0,1)),acak3(i+vec3(1,0,1)),f.x),mix(acak3(i+vec3(0,1,1)),acak3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
+// Motif skin ditempel dari samping, atas, dan depan menurut arah permukaannya. Sisi kiri dibalik supaya polanya terbaca searah.
+const MOTIF = `if(uPakai.x>0.){ vec3 nM=normalize(vArah), wM=pow(abs(nM),vec3(5.)); wM/=wM.x+wM.y+wM.z; vec4 gM=texture2D(uGambar,vec2(q.x*(nM.z<0.?-1.:1.),q.y)/uPakai.yz)*wM.z+texture2D(uGambar,vec2(q.x,-q.z)/uPakai.yz)*wM.y+texture2D(uGambar,vec2(q.z,q.y)/uPakai.yz)*wM.x; diffuseColor.rgb=diffuseColor.rgb*(1.-gM.a)+gM.rgb; }`;
 export function berlubang(mat, nama, kode) {
-  const kotor = mat.userData.kotor = { value: 0 };
+  const kotor = mat.userData.kotor = { value: 0 }, motif = !nama.startsWith('wajah');
+  if (motif) { mat.userData.gambar = { value: null }; mat.userData.pakai = { value: new THREE.Vector3(0, 1, 1) }; }
   mat.alphaToCoverage = true; // tepi potongan tetap halus
   mat.customProgramCacheKey = () => nama;
   mat.onBeforeCompile = s => {
-    s.uniforms.uKotor = kotor;
-    s.vertexShader = 'varying vec3 vMobil;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMobil=position;');
-    s.fragmentShader = 'varying vec3 vMobil;\n' + KOTAK + LUMPUR + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 q=vMobil; float lubang=1.; vec3 karet=vec3(.008,.008,.012); ${kode}
+    s.uniforms.uKotor = kotor; if (motif) { s.uniforms.uGambar = mat.userData.gambar; s.uniforms.uPakai = mat.userData.pakai; }
+    s.vertexShader = 'varying vec3 vMobil, vArah;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMobil=position; vArah=normal;');
+    s.fragmentShader = 'varying vec3 vMobil, vArah;\n' + (motif ? 'uniform sampler2D uGambar; uniform vec3 uPakai;\n' : '') + KOTAK + LUMPUR + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 q=vMobil; float lubang=1.; vec3 karet=vec3(.008,.008,.012); ${motif ? MOTIF : ''} ${kode}
       float lumpur=0.; if(uKotor>.01){float w=awan(q*3.1)*.65+awan(q*11.)*.35; lumpur=smoothstep(.0,.07,uKotor*1.25-(q.y-1.35)*.55-w*.9+.12); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.062,.028)*(.75+.5*w),lumpur);}
       float tepi=max(fwidth(lubang),1e-4);
       diffuseColor.a=smoothstep(-tepi,tepi,lubang);
@@ -141,7 +145,7 @@ export function buatDurian(warna) {
   const taruh = (geo, mat, bayang = true, induk = badan) => { const x = new THREE.Mesh(geo, mat); x.castShadow = bayang; x.receiveShadow = true; induk.add(x); return x; };
 
   const catBodi = berlubang(cat(warna), 'bodi', POTONG_BODI), catAtap = berlubang(cat(warna), 'kabin', POTONG_KABIN), catDuri = cat(warna);
-  catDuri.vertexColors = true;
+  catDuri.vertexColors = catDuri.userData.duri = true;
   taruh(BODI.geometri(), catBodi);
   taruh(ATAP.geometri(110, 80), catAtap);
   taruh(KACA.geometri(90, 72), m.kaca, false).renderOrder = 2;
@@ -220,5 +224,5 @@ export function buatDurian(warna) {
 
   // Sepasang knalpot krom di belakang.
   const knalpot = [.34, -.34].map(z => { taruh(new THREE.CylinderGeometry(.06, .05, .3, 20, 1, true).rotateZ(PI / 2).translate(-2.2, .3, z), Object.assign(m.krom.clone(), { side: THREE.DoubleSide })); return { p: V(-2.33, .3, z), arah: V(-1, .04, 0).normalize(), jari: .062 }; });
-  return { mobil, badan, roda, knalpot, api: ['#5bbf2a', '#f6ff9a'], sumbu: RODA.x, jari: RODA.r, ubahWarna: w => [catBodi, catAtap, catDuri, m.bibir].forEach(c => c.color.set(w)) };
+  return { mobil, badan, roda, knalpot, velg: aturVelg(m.emas), api: ['#5bbf2a', '#f6ff9a'], sumbu: RODA.x, jari: RODA.r, ubahWarna: w => [catBodi, catAtap, catDuri, m.bibir].forEach(c => c.color.set(w)) };
 }

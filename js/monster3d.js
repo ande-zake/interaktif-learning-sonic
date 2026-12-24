@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { V, mulus, permukaan, berlubang, cat, kotak, geometriDuri } from './durian3d.js';
 import { ringkas, adonan, pahat } from './pahat3d.js';
+import { aturVelg } from './skin3d.js';
 
 const { PI, sin, cos, abs, max, min } = Math;
 const SUMBU = 1.25, JARI = .78, LEBAR = .98;
@@ -119,7 +120,8 @@ export const matang = (r, daftar, gerak = () => {}, lain = {}) => {
   ringkas(r.mobil);
   const berlumpur = [], cokelat = new THREE.Color(0x4a2a16), asli = [r.m.ban, r.m.velg, r.m.hias, r.m.besi].map(m => [m, m.color.clone(), m.roughness]);
   r.mobil.traverse(o => { const k = o.material?.userData?.kotor; if (k && !berlumpur.includes(k)) berlumpur.push(k); });
-  return ({ knalpot: r.knalpot, api: ['#1d4dff', '#7fe6ff'], ...lain,
+  const velg = aturVelg(r.m.velg);
+  return ({ knalpot: r.knalpot, velg(o) { asli[1][1].copy(velg(o)); }, api: ['#1d4dff', '#7fe6ff'], ...lain,
   kotor(v) { berlumpur.forEach(k => { k.value = v; }); asli.forEach(([m, c, g], i) => { const a = min(1, v * 1.3) * (i ? .55 : .85); m.color.copy(c).lerp(cokelat, a); m.roughness = g + (.6 - g) * a; }); },
   mobil: r.mobil, badan: r.badan, roda: r.roda, sumbu: r.sumbu, jari: r.jari, hentak: r.hentak,
   ubahWarna: w => daftar.forEach(c => c.color.set(w)),
@@ -158,7 +160,7 @@ export function buatLandak(warna) {
   r.taruh(permukaan(glas(k, .025)).geometri(80, 60), r.m.kaca, r.badan, false).renderOrder = 2;
   kursi(r, -.35, 2.45);
 
-  const catDuri = cat(warna), letak = []; catDuri.vertexColors = true; Object.assign(catDuri, { metalness: .05, roughness: .5 });
+  const catDuri = cat(warna), letak = []; catDuri.vertexColors = catDuri.userData.duri = true; Object.assign(catDuri, { metalness: .05, roughness: .5 });
   for (let i = 0; i < 15; i++) {
     const a = -1.42 + i * .165, n = Math.round(3 + 10 * cos(a));
     for (let j = 0; j <= n; j++) {
