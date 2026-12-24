@@ -322,16 +322,39 @@ function kembar(A) {
     const pintu = new THREE.Group(); q.add(pintu); for (let k = 0; k < 5; k++) letak(A.kotakBulat(2.46, .42, .08, .06).translate(0, .24 + k * .44, .12), S(k % 2 ? 0xf6efe0 : 0xe4dac4, .6), true, pintu);
     const p = A.papan(3.1, .78, 0, 0xfffaf0); p.g.position.set(0, 3.0, .3); q.add(p.g); return { q, pintu, p, buka: 0, mau: 0, goyang: 0 };
   });
-  let q, w = [], kBuah, contoh = [], isi = [], bantu = false, kini = -1, jalan = null, macam = 2;
-  const xKe = i => (i - (macam - 1) / 2) * 3.9, gambar = () => contohPapan.isi((c, W, H) => barisPola(c, W, H, contoh, kBuah, { nyala: kini, bantu, unit: q.bentuk.length })), gambarPintu = (i, b) => garasi[i].p.isi((c, W, H) => barisPola(c, W, H, isi[i], perangkat(), { bantu: b, unit: q.pilihan[i].length }));
+  let q, w = [], kBuah, contoh = [], isi = [], bantu = false, kini = -1, jalan = null, macam = 2, buat = null;
+  const sentuh = garasi.map((h, i) => { const m = letak(new THREE.BoxGeometry(3.4, 3.6, 1).translate(0, 1.8, 0), new THREE.MeshBasicMaterial({ visible: false }), false, h.q); m.receiveShadow = false; m.userData.i = i; return m; });
+  const xKe = i => (i - (macam - 1) / 2) * 3.9, gambar = () => contohPapan.isi((c, W, H) => barisPola(c, W, H, contoh, kBuah, { nyala: kini, bantu, unit: q.bentuk.length })), gambarPintu = (i, b, nyala = -1) => garasi[i].p.isi((c, W, H) => barisPola(c, W, H, isi[i], perangkat(), { bantu: b, nyala, unit: q.pilihan[i].length }));
   // Truk berbelok ke pintu, lalu masuk atau kembali.
   function menuju(i, lalu) { jalan = { a: [P.x, P.z, P.sudut], b: [xKe(i), ZP + 2.3, PI / 2], u: 0, lama: 1.2, lalu }; }
+  // Setelah cocok, kedua papan menyala bersama supaya hubungannya terlihat: apel jadi merah, pisang jadi biru.
+  function masuk(i) {
+    const u = LP.unit(q.bentuk), ke = [...new Set(u)].map(x => u.indexOf(x)), pas = f => besarAwal(ke.map(k => f(contoh[k], isi[i][k])).join(', '));
+    bantu = true; gambar(); gambarPintu(i, true); A.catat(); A.pesan(`Aturannya sama! ${pas((a, b) => `${kBuah.nama(a)} jadi ${nama(b)}`)}.`, `Same rule! ${pas((a, b) => `${en(b)} for ${kBuah.en(a)}`)}.`);
+    menuju(i, () => A.baca(u.length * 2, k => {
+      kini = k; gambar(); gambarPintu(i, true, k); if (k >= 0) return nada(BATU[isi[i][k]][3], .25);
+      A.sesudahBicara(.2, () => { garasi[i].mau = 1; hembus(300, .8, .16, 900, 'bandpass'); A.nanti(.7, () => { jalan = { a: [P.x, P.z, P.sudut], b: [P.x, ZP - .55, PI / 2], u: 0, lama: 1.1, lalu: () => A.tuntas([`Aturannya sama: ${u.map(x => kBuah.nama(w[x])).join(', ')}, dan ${isi[i].slice(0, u.length).map(nama).join(', ')}`, `Same rule: ${u.map(x => kBuah.en(w[x])).join(', ')}, and ${isi[i].slice(0, u.length).map(en).join(', ')}`]) }; }); }, 4);
+    }));
+  }
+  /* Tingkat akhir: papan garasi kosong, dan anak membuat kembarannya sendiri. Pasangan warna apa pun boleh, asal aturannya sama. */
+  const boleh = v => LP.seaturan([...buat.isi, v], LP.unit(q.bentuk).slice(0, buat.isi.length + 1));
+  const tombolBuat = () => A.arena.tombol(buat.warna.map(v => [gambarBatu(BATU[v]), nama(v), () => pilih(v), buat.meleset > 2 && boleh(v) ? 'petunjuk' : '']));
+  function tanyaBuat() { A.pesan('Buat aturan yang sama dengan warna!', 'Make the same rule with colors!', { sId: `${LP.unit(q.bentuk).map(x => kBuah.nama(w[x])).join(', ')}. Buat aturan yang sama dengan warna!` }); A.baca(contoh.length, i => { kini = i; gambar(); if (i >= 0) nada(BATU[contoh[i]][3], .2); }); }
+  function isiPapan() { const n = q.bentuk.length; isi = [Array.from({ length: n * 2 }, (_, i) => buat.isi.length === n ? buat.isi[i % n] : buat.isi[i] ?? null)]; gambarPintu(0, bantu); }
+  function pilih(v) {
+    if (!buat || buat.beres) return; A.berhentiBaca(); const u = LP.unit(q.bentuk), i = buat.isi.length;
+    if (!boleh(v)) { const kembar = u.indexOf(u[i]) < i; buat.meleset++; A.bantu(); bantu = true; garasi[0].goyang = 1; nada(196, .25); gambar(); isiPapan(); A.pesan(kembar ? 'Hampir! Di contoh, gambarnya sama lagi.' : 'Hampir! Di contoh, gambarnya ganti.', kembar ? 'Almost! In the example, the picture repeats.' : 'Almost! In the example, the picture changes.'); return tombolBuat(); }
+    buat.isi.push(v); nada(BATU[v][3], .3); isiPapan(); if (buat.isi.length < u.length) { A.pesan(`${besarAwal(nama(v))}. Lalu?`, `${besarAwal(en(v))}. And then?`); return tombolBuat(); }
+    buat.beres = true; A.arena.tombol([]); [523, 659, 784].forEach((f, k) => nada(f, .22, .15 + k * .09)); A.nanti(.6, () => masuk(0));
+  }
   return {
     mulai(t) {
-      q = LP.kembar(t); macam = q.pilihan.length; w = acak([0, 1, 2, 3]); kBuah = perangkat({ simbol: acak(BUAH).slice(0, 4), polos: true }); contoh = LP.deret(q.bentuk, q.bentuk.length === 2 ? 8 : 9).map(x => w[x]); isi = q.pilihan.map(b => { const z = acak([0, 1, 2, 3]); return LP.deret(b, 6).map(x => z[x]); }); bantu = false; kini = -1; jalan = null; P.taruh({ x: 0, z: .4, sudut: PI / 2 });
-      garasi.forEach((h, i) => { h.q.visible = i < macam; h.buka = h.mau = h.goyang = 0; if (i < macam) { h.q.position.set(xKe(i), 0, ZP); gambarPintu(i); } }); gambar();
+      q = LP.kembar(t); buat = t > 2 && Math.random() < .5 ? { isi: [], meleset: 0, warna: acak([0, 1, 2, 3]).slice(0, 3) } : null; if (buat) Object.assign(q, { pilihan: [q.bentuk], benar: 0 }); macam = q.pilihan.length; w = acak([0, 1, 2, 3]); kBuah = perangkat({ simbol: acak(BUAH).slice(0, 4), polos: true }); contoh = LP.deret(q.bentuk, q.bentuk.length === 2 ? 8 : 9).map(x => w[x]); isi = q.pilihan.map(b => { const z = acak([0, 1, 2, 3]); return LP.deret(b, 6).map(x => z[x]); }); bantu = false; kini = -1; jalan = null; P.taruh({ x: 0, z: .4, sudut: PI / 2 });
+      if (buat) isi = [[]];
+      garasi.forEach((h, i) => { h.q.visible = i < macam; h.buka = h.mau = h.goyang = 0; if (i < macam) { h.q.position.set(xKe(i), 0, ZP); if (!buat) gambarPintu(i); } }); gambar(); if (buat) { isiPapan(); tombolBuat(); tanyaBuat(); return; }
+      A.arena.ketuk(sentuh.slice(0, macam), o => A.jawab(o.userData.i));
       A.ajukan({ pilihan: isi.map(u => [`<span class="deret">${u.map(v => gambarBatu(BATU[v], 26)).join('')}</span>`, u.map(nama).join(' ')]), benar: q.benar, tanya: ['Garasi mana yang aturannya sama?', 'Which garage has the same rule?'], jawab: [isi[q.benar].slice(0, q.bentuk.length).map(nama).join(', '), isi[q.benar].slice(0, q.bentuk.length).map(en).join(', ')], sebut: contoh.map(kBuah.nama).join(', '), n: contoh.length, sorot(i) { kini = i; gambar(); if (i >= 0) nada(BATU[contoh[i]][3], .2); },
-        saatBenar(i) { A.pesan('Ya! Gambarnya lain, aturannya sama!', 'Yes! Different pictures, same rule!'); bantu = true; gambar(); gambarPintu(i, true); A.catat(); menuju(i, () => { garasi[i].mau = 1; hembus(300, .8, .16, 900, 'bandpass'); A.nanti(.7, () => { jalan = { a: [P.x, P.z, P.sudut], b: [P.x, ZP - .55, PI / 2], u: 0, lama: 1.1, lalu: () => A.sesudahBicara(.2, () => A.tuntas([`Aturannya sama: ${LP.unit(q.bentuk).map(x => kBuah.nama(w[x])).join(', ')}, dan ${isi[i].slice(0, q.bentuk.length).map(nama).join(', ')}`, `Same rule: ${LP.unit(q.bentuk).map(x => kBuah.en(w[x])).join(', ')}, and ${isi[i].slice(0, q.bentuk.length).map(en).join(', ')}`]), 3) }; }); }); },
+        saatBenar: masuk,
         saatSalah(i, lanjut) { menuju(i, () => { garasi[i].goyang = 1; hembus(200, .3, .3, 90); P.truk.hentak(-1.4); bantu = true; gambar(); gambarPintu(i, true); A.pesan('Aturannya beda. Lihat kotak warnanya!', 'A different rule. Look at the groups!'); A.sesudahBicara(1.4, () => { jalan = { a: [P.x, P.z, P.sudut], b: [0, .4, PI / 2], u: 0, lama: .9, mundur: true, lalu: lanjut }; }, 5); }); } });
     },
     maju(dt, t) {
@@ -339,7 +362,8 @@ function kembar(A) {
       garasi.forEach(h => { h.buka = dekati(h.buka, h.mau, dt * 3.4); h.goyang = max(0, h.goyang - dt * 1.5); h.pintu.position.y = h.buka * 2.1; h.pintu.scale.y = max(.05, 1 - h.buka * .95); h.pintu.position.x = tenang ? 0 : sin(t * 40) * h.goyang * .04; });
       const l = A.lihat, tegak = A.tegak(); l.incar.set(0, 2.35, -3); l.arah.set(0, .24, 1); l.lebar = tegak ? max(9.6, macam * 3.9 + .4) : 14; l.tinggi = 7.2; l.cepat = 3;
     },
-    info: () => ({ bentuk: q?.bentuk, pilihan: q?.pilihan.join() })
+    ulangi() { if (!buat) return false; if (!buat.beres) tanyaBuat(); }, pilih,
+    info: () => ({ bentuk: q?.bentuk, pilihan: q?.pilihan.join(), ...(buat && { buat: !buat.beres, cocok: buat.beres ? [] : buat.warna.filter(boleh), lain: buat.beres ? [] : buat.warna.filter(v => !boleh(v)) }) })
   };
 }
 

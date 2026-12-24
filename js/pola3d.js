@@ -96,7 +96,7 @@ export function mulai() {
     if (kini) kini.maju(dt, t); else { lihat.incar.set(.2, .95, 0); lihat.arah.set(-.4, .32, 1); lihat.lebar = A.tegak() ? 4.6 : 8; lihat.tinggi = 4.4; lihat.cepat = 3; }
     gerakTruk(dt, t); medan.maju(dt); efek.maju(dt, () => .05, nos.nilai() > .6 && P.v > 6 ? 1 : 0, P.x);
     musik.maju(kini?.beres ? 2 : kini && !kini.ramai?.() ? 0 : 1, kini?.sunyi && !kini.beres ? 0 : soal ? .35 : .8); arena.bukit.position.x = lihat.incar.x * .85;
-  }, () => { const mau = new URLSearchParams(location.search).get('pola'); if (Object.hasOwn(PERMAINAN, mau)) buka(mau); else menu(); }, () => { if (kini?.ulangi && !kini.beres) kini.ulangi(); else if (soal && !soal.sibuk) bacakan(); else arena.ucapLagi(); });
+  }, () => { const mau = new URLSearchParams(location.search).get('pola'); if (Object.hasOwn(PERMAINAN, mau)) buka(mau); else menu(); }, () => { if (kini?.ulangi && !kini.beres && kini.ulangi() !== false) return; if (soal && !soal.sibuk) bacakan(); else arena.ucapLagi(); });
   addEventListener('pagehide', () => kuasa.lepas(), { once: true });
   P.taruh({ x: 0 }); Object.assign(lihat, { incar: V(.2, .95, 0), arah: V(-.4, .32, 1), lebar: 8, tinggi: 4.4 });
   window.arena3d = { uji, langkah, ...arena, P, buka, menu, jawab, kini: () => kini, info: () => ({ main: kini?.id, beres: !!kini?.beres, benar: soal?.benar, sibuk: soal?.sibuk, meleset: soal?.meleset, aktif: soal?.aktif, x: +P.x.toFixed(2), tingkat: uji.tingkat ?? kini?.tingkat.nilai(), ...kini?.info?.() }) };

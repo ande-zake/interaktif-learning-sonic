@@ -68,7 +68,13 @@ Urutan ini penilaian perancang dari sumber di bawah, bukan hasil uji pada anak.
 
 ## 5. Yang sudah dibuat
 
-- **Bengkel Pola** (`main3d.html?main=pola`) berisi ketujuh permainan. Anak memilih sendiri. Semua punya empat tingkat yang naik turun sendiri, kecuali Trek Buatanku karena di sana tidak ada jawaban yang meleset.
+- **Bengkel Pola** (`main3d.html?main=pola`) berisi ketujuh permainan. Anak memilih sendiri, dan semuanya punya empat tingkat yang naik turun sendiri. Bintang di menu menunjukkan tingkatnya.
+- **Trek Buatanku:** mulai tingkat 1, anak meneruskan putaran kedua sendiri. Trek terakhir disimpan di perangkat.
+- **Jejak Ban:** di tingkat akhir, gambar ban mulai dari tempat lain, jadi gambar pertama saja tidak cukup untuk menebak.
+- **Konvoi Truk:** polanya bisa berupa jenis, ukuran, atau warna truk. Truk berwarna membawa bendera bergambar.
+- **Montir Jalan:** kalau dua papan tertukar, anak mencari pasangannya.
+- **Kode Klakson dan Tumpukan Mobil:** alat bunyi dan tumpukan bisa disentuh langsung. Tumpukan yang diketuk dihitung satu per satu.
+- **Aturan Kembar:** setelah cocok, kedua papan menyala bersama (apel jadi merah, pisang jadi biru). Di tingkat akhir, anak kadang membuat kembarannya sendiri.
 - **Soal pola lama** kini menampilkan 7 sampai 9 gambar. Setelah meleset, satu putaran disorot dengan kotak warna. Setelah terjawab, aturannya disebut. AABB muncul di tingkat tertinggi.
 - **Reli dan kota:** Montir Jalan menjadi jembatan di Reli Rawa, Lampung, dan Manado. Konvoi Truk muncul di Reli Rawa dan Banda Aceh. Tumpukan Mobil dan Aturan Kembar muncul di Reli Rawa setelah anak lancar.
 - **Letak jawaban angka** dulu lebih sering di tengah. Sekarang tersebar.

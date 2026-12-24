@@ -37,6 +37,8 @@ export function kembar(t) {
   const isi = [['AB', 'AAB'], ['AAB', 'ABB'], ['AB', 'AAB', 'ABB'], ['AAB', 'ABB', 'ABC', 'ABA']][t], bentuk = satu(t === 0 ? ['AB'] : t === 3 ? ['AAB', 'ABB', 'ABC'] : isi), pilihan = acakUrut([bentuk, ...acakUrut(isi.filter(b => b !== bentuk)).slice(0, t > 1 ? 2 : 1)]);
   return { bentuk, pilihan, benar: pilihan.indexOf(bentuk) };
 }
+// Dua urutan punya aturan yang sama bila tempat gambar kembar dan gambar bedanya sama.
+export const seaturan = (a, b) => a.length === b.length && a.every((x, i) => a.every((y, j) => (x === y) === (b[i] === b[j])));
 // Jejak ban: satu putaran ban = satu bagian yang berulang.
 export function jejak(t) {
   const bentuk = satu(BENTUK[t]), u = unit(bentuk), kandidat = { AB: ['AAB', 'ABB', 'AC'], AAB: ['ABB', 'AB', 'AAC'], ABB: ['AAB', 'AB', 'ACC'], ABC: ['ACB', 'AB', 'ABB'], AABB: ['AAB', 'ABB', 'AB'] }[bentuk].map(unit).filter(k => !bergeser(k, u)), lain = t < 2 ? kandidat.slice(0, 2) : kandidat;
