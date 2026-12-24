@@ -1,19 +1,19 @@
-// Benda khas daerah untuk reli: laut, Jembatan Suramadu, kapal pinisi, tebing karst, karapan sapi, perahu, dan peti kemas.
+// Benda khas daerah untuk reli: laut, jalan di atas tiang, Jembatan Suramadu, kapal pinisi, tebing karst, karapan sapi, perahu, dan peti kemas.
 // Semua bentuk disederhanakan dan dibuat sendiri.
 import * as THREE from 'three';
 import { teksturButir, derau2 } from './medan3d.js';
 import { ringkas } from './pahat3d.js';
 
 const { sin, cos, abs, min, max, PI, exp, floor } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), halus = THREE.MathUtils.smoothstep;
-const S = (color, roughness = .7, lain) => new THREE.MeshStandardMaterial({ color, roughness, ...lain });
+export const S = (color, roughness = .7, lain) => new THREE.MeshStandardMaterial({ color, roughness, ...lain });
 const ATAS = V(0, 1, 0);
 
 /* ---------- laut ---------- */
 // Gelombang yang sama dipakai untuk gambar laut dan untuk mengapungkan truk.
 export const ombak = (x, z, t) => .085 * sin(x * .62 - t * 1.25) + .05 * sin(x * 1.35 + z * .5 + t * 1.8) + .035 * sin(z * .9 - t * 1.1);
 const OMBAK = 'float ombak(float x,float z,float t){ return .085*sin(x*.62-t*1.25)+.05*sin(x*1.35+z*.5+t*1.8)+.035*sin(z*.9-t*1.1); }';
-// Kedalaman dasar di sekitar laut [a, b]. Pantainya landai supaya truk bisa keluar masuk.
-export const cekung = (x, daftar, dalam = 3.4) => daftar.reduce((y, [a, b]) => y - dalam * halus(x, a - 1.5, a + 5) * (1 - halus(x, b - 5, b + 1.5)), 0);
+// Kedalaman dasar di sekitar laut [a, b, dalam]. Pantainya landai supaya truk bisa keluar masuk.
+export const cekung = (x, daftar, dalam = 3.4) => daftar.reduce((y, [a, b, d = dalam]) => y - d * halus(x, a - 1.5, a + 5) * (1 - halus(x, b - 5, b + 1.5)), 0);
 export function buatLaut(scene, daftar, muka, warna = [0x1787b8, 0x5fd3d6]) {
   const waktu = { value: 0 }, bahan = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .2, envMapIntensity: .8, bumpMap: teksturButir(), bumpScale: 1.4 }), dalam = { value: new THREE.Color(warna[0]) }, dangkal = { value: new THREE.Color(warna[1]) };
   bahan.onBeforeCompile = s => {
@@ -38,24 +38,42 @@ export function buatLaut(scene, daftar, muka, warna = [0x1787b8, 0x5fd3d6]) {
 
 /* ---------- alat bantu ---------- */
 // Gabungkan banyak balok atau tabung sewarna dalam satu gambar.
-function kawanan(induk, geo, mat, daftar, bayang = true) {
+export function kawanan(induk, geo, mat, daftar, bayang = true) {
   const m = new THREE.InstancedMesh(geo, mat, daftar.length), o = new THREE.Object3D(), c = new THREE.Color();
   daftar.forEach(({ p, s = [1, 1, 1], r = [0, 0, 0], q, w }, i) => { o.position.set(...p); o.scale.set(...s); if (q) o.quaternion.copy(q); else o.rotation.set(...r); o.updateMatrix(); m.setMatrixAt(i, o.matrix); if (w !== undefined) m.setColorAt(i, c.set(w)); });
   m.castShadow = bayang; m.receiveShadow = true; induk.add(m); return m;
 }
-const KOTAK = new THREE.BoxGeometry(1, 1, 1), TALI = new THREE.CylinderGeometry(1, 1, 1, 6, 1);
-const tali = (a, b, r) => { const d = V(0, 0, 0).subVectors(b, a), L = d.length(); return { p: a.clone().add(b).multiplyScalar(.5).toArray(), s: [r, L, r], q: new THREE.Quaternion().setFromUnitVectors(ATAS, d.divideScalar(L)) }; };
+export const KOTAK = new THREE.BoxGeometry(1, 1, 1), TALI = new THREE.CylinderGeometry(1, 1, 1, 6, 1);
+export const tali = (a, b, r) => { const d = V(0, 0, 0).subVectors(b, a), L = d.length(); return { p: a.clone().add(b).multiplyScalar(.5).toArray(), s: [r, L, r], q: new THREE.Quaternion().setFromUnitVectors(ATAS, d.divideScalar(L)) }; };
+
+/* ---------- jalan di atas tiang ---------- */
+const L = 4.35;
+// Lembar jalan yang mengikuti dek(x). gaya 'aspal' bergaris, 'papan' dari kayu.
+export function lembarDek(dek, a, b, geser = 0, gaya = 'aspal') {
+  const kayu = gaya === 'papan', pos = [], col = [], uv = [], idx = [], profil = [[-L, .16], [-L + .3, .16], [-L + .32, 0], [-2.55, 0], [-2.5, 0], [-2.45, 0], [.7, 0], [.74, 0], [.84, 0], [.88, 0], [L - .32, 0], [L - .3, .16], [L, .16], [L, -.34], [-L, -.34], [-L, .16]], n = max(2, Math.ceil((b - a) / (kayu ? .2 : .6))), W = profil.length;
+  for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; profil.forEach(([z, y], j) => { pos.push(x - geser, dek(x) + y, z); uv.push(x / 3, z / 3); if (kayu) { const k = (.74 + .26 * derau2(floor(x / .6) * 7.3, 3)) * (((x / .6) % 1 + 1) % 1 < .3 ? .55 : 1) * (j < 2 || j > 10 ? .8 : 1); col.push(.72 * k, .47 * k, .27 * k); } else { const garis = j === 4 || j === 7 || j === 8 ? floor(x / 1.6) % 2 === 0 || j === 4 : false, k = j < 2 || j > 10 ? .84 : garis ? .95 : .36; col.push(k, k, k * (garis ? .8 : 1.02)); } if (i && j) { const q = i * W + j; idx.push(q - W - 1, q - W, q - 1, q - W, q, q - 1); } }); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, map: teksturButir(), roughness: .85, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; return m;
+}
+// Jembatan atau jalan layang biasa: jalan, tiang, dan pagar. lengkung: [[awal, akhir, tinggi]] busur merah. celah: bagian yang diurus rintangan.
+export function buatDek(scene, { awal, akhir, dek, muka = 0, gaya = 'aspal', celah, lengkung = [], pagar: wPagar = 0xf4f1e8, tiang: wTiang = 0xe0dccf }) {
+  for (const [a, b] of celah ? [[awal, celah[0]], [celah[1], akhir]] : [[awal, akhir]]) scene.add(lembarDek(dek, a, b, 0, gaya));
+  const kosong = x => celah && x > celah[0] - .2 && x < celah[1] + .2, pagar = [], tiang = [], jarak = gaya === 'papan' ? 3.4 : 7.5;
+  for (let x = awal + 1; x < akhir - .5; x += 1.9) for (const z of [-L + .15, L - .15]) { if (!kosong(x)) pagar.push({ p: [x, dek(x) + .34, z], s: [.1, .46, .1] }); if (x + 1.9 < akhir - .3 && !kosong(x) && !kosong(x + 1.9) && !(celah && x < celah[0] && x + 1.9 > celah[1])) { const a = dek(x), b = dek(x + 1.9); pagar.push({ p: [x + .95, (a + b) / 2 + .55, z], s: [1.95, .08, .08], r: [0, 0, Math.atan2(b - a, 1.9)] }); } }
+  for (let x = awal + 3; x < akhir - 1; x += jarak) { const h = dek(x) - muka; if (h < .5 || kosong(x)) continue; if (gaya === 'papan') for (const z of [-3.4, 0, 3.4]) tiang.push({ p: [x, (dek(x) + muka) / 2 - .9, z], s: [.28, h + 1.4, .28] }); else { tiang.push({ p: [x, (dek(x) + muka) / 2 - 1.1, 0], s: [.95, h + 1.8, 2.2] }, { p: [x, dek(x) - .55, 0], s: [1.1, .45, 7.6] }); } }
+  kawanan(scene, KOTAK, S(wPagar, .5), pagar, false); if (tiang.length) kawanan(scene, KOTAK, S(gaya === 'papan' ? 0x7d5230 : wTiang, .8), tiang);
+  const gantung = []; for (const [a, b, h] of lengkung) for (const z of [-L - .1, L + .1]) {
+    const y = x => dek(x) + h * (1 - ((x - a) / (b - a) * 2 - 1) ** 2), p = Array.from({ length: 17 }, (_, i) => { const x = a + (b - a) * i / 16; return V(x, y(x) - (i % 16 ? 0 : .4), z); });
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 40, .24, 10), S(0xd3242c, .4)); m.castShadow = true; scene.add(m); for (let x = a + 1.4; x < b - 1; x += 1.4) gantung.push(tali(V(x, y(x), z), V(x, dek(x) + .1, z), .035));
+  }
+  for (const [a, b, h] of lengkung) { const palang = []; for (const u of [-.45, 0, .45]) { const x = (a + b) / 2 + u * (b - a) / 2; palang.push({ p: [x, dek(x) + h * (1 - u * u), 0], s: [.22, .22, L * 2] }); } kawanan(scene, KOTAK, S(0xd3242c, .4), palang); }
+  if (gantung.length) kawanan(scene, TALI, S(0xfffaf0, .45), gantung, false);
+}
 
 /* ---------- Jembatan Suramadu ---------- */
 // dek(x): tinggi jalan. celah: [awal, akhir] bagian tengah yang belum terpasang.
 export function buatSuramadu(scene, { awal, akhir, dek, celah, menara, muka }) {
-  const L = 4.35, butir = teksturButir(), aspal = new THREE.MeshStandardMaterial({ vertexColors: true, map: butir, roughness: .85 }), beton = S(0xe9e6dc, .7);
-  function lembar(a, b, geser = 0) {
-    const pos = [], col = [], uv = [], idx = [], profil = [[-L, .16], [-L + .3, .16], [-L + .32, 0], [-2.55, 0], [-2.5, 0], [-2.45, 0], [.7, 0], [.74, 0], [.84, 0], [.88, 0], [L - .32, 0], [L - .3, .16], [L, .16], [L, -.34], [-L, -.34], [-L, .16]], n = max(2, Math.ceil((b - a) / .6)), W = profil.length;
-    for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n; profil.forEach(([z, y], j) => { pos.push(x - geser, dek(x) + y, z); uv.push(x / 3, z / 3); const garis = j === 4 || j === 7 || j === 8 ? floor(x / 1.6) % 2 === 0 || j === 4 : false, k = j < 2 || j > 10 ? .84 : garis ? .95 : .36; col.push(k, k, k * (garis ? .8 : 1.02)); if (i && j) { const q = i * W + j; idx.push(q - W - 1, q - W, q - 1, q - W, q, q - 1); } }); }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-    const m = new THREE.Mesh(g, aspal); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; return m;
-  }
+  const beton = S(0xe9e6dc, .7), lembar = (a, b, geser) => lembarDek(dek, a, b, geser);
   scene.add(lembar(awal, celah[0]), lembar(celah[1], akhir));
   // Bagian tengah tergantung rendah sampai kabelnya tersambung.
   const tengah = new THREE.Group(), xt = (celah[0] + celah[1]) / 2; tengah.position.x = xt; tengah.add(lembar(celah[0] + .06, celah[1] - .06, xt)); scene.add(tengah);

@@ -8,11 +8,13 @@ import { label, modus, KATA } from './bahasa3d.js';
 import { buatEfek, pasangNos } from './efek3d.js';
 import { pasangKuasa } from './kuasa3d.js';
 import { buatMusik } from './musik3d.js';
-import { buatMedan, buatRumput } from './medan3d.js';
+import { buatMedan, buatRumput, teksturButir } from './medan3d.js';
 import { buatSoal, BATU } from './soal3d.js';
 import { buatIkon } from './ikon3d.js';
-import { buatLaut, cekung, ombak, buatSuramadu, buatPinisi, buatKarst, buatKarapan, buatPerahu, buatRakit, buatDerek, buatGedung, buatFeri, buatPelampung } from './khas3d.js';
+import { buatDek, buatLaut, cekung, ombak, buatSuramadu, buatPinisi, buatKarst, buatKarapan, buatPerahu, buatRakit, buatDerek, buatGedung, buatFeri, buatPelampung } from './khas3d.js';
 import { buatPenonton, buatTribun, kerumunan } from './penonton3d.js';
+import { DUNIA, batuan } from './dunia3d.js';
+import { buatRintanganKhas, tanjakBatu } from './rintangan3d.js';
 
 const SK = .5, G = 13, LAJUR = [1.75, -.25, -2.2], { min, max, abs, sin, cos, exp, PI } = Math, halus = THREE.MathUtils.smoothstep;
 // Susunan jalan bawaan: tiga rintangan, tempat berhenti untuk turbo, tanjakan, tumpukan ban, dan garis akhir. Kota boleh memakai susunannya sendiri lewat `jalur`.
@@ -33,27 +35,42 @@ export const RAWA = {
 export function mulai(opsi = RAWA) {
   const warna = opsi.warna || {}, daftarR = opsi.rintangan, { X, TURBO, LOMPAT, TUMPUK, AKHIR, UJUNG, GUNDUK, KUBANG } = { ...JALUR, ...opsi.jalur }, PUNCAK = LOMPAT[1] + 9;
   // laut: { muka, daftar: [[awal, akhir]] }. jembatan: { awal, akhir, celah, menara, tinggi }. rakit: [[awal, akhir, tinggi]].
+  // naik: [[awal, akhir, beda tinggi]] lereng atau undakan. perahuPijak: [[awal, akhir]]. pantul: [x] tifa di jalan. gua: [awal, akhir] gelap. surya: [awal, akhir] matahari di atas kepala.
+  const NAIK = opsi.naik || [], PIJAK = opsi.perahuPijak || [], pantul = (opsi.pantul || []).map((x, i) => ({ x, i, u: 0 })), BATUX = daftarR.map(([r], i) => r === 'batu' ? X[i] : null).filter(x => x !== null);
   const LT = opsi.laut?.daftar || [], MUKA = opsi.laut?.muka ?? -9, JB = opsi.jembatan, RAKIT = opsi.rakit || []; let jamLaut = 0;
   const diLaut = (x, r = 0) => LT.some(([a, b]) => x > a - r && x < b + r), diDek = x => !!JB && x >= JB.awal && x <= JB.akhir;
-  const arena = buatArena({ luas: 7.5, pohon: 78, awalPohon: -14, jarakPohon: 2.7, jauhPohon: 8.2, celah: 5.2, kelapa: opsi.kelapa, musik: true, warna, laut: LT, dasarLaut: x => cekung(x, LT), rentang: [-130, 250] }), { scene, taruh, pesan, lihat } = arena, efek = buatEfek(scene, arena.kamera, arena.renderer, tenang), mesin = buatMesin(), sorak = buatSorak(), musik = buatMusik(opsi.musik || opsi.id);
+  const lereng = x => NAIK.reduce((y, [a, b, h]) => y + h * halus(x, a, b), 0), luar = x => cekung(x, LT) + lereng(x);
+  // Tinggi tanah di samping jalan: lereng melandai ke rumput. Sawah dibuat berundak.
+  const samping = (x, z) => { const h = lereng(x), k = abs(z); if (h < .01) return 0; let y = h * (1 - halus(k, 5.4, z < 0 ? 19 : 12.5)); if (opsi.sawah) { const q = y / opsi.sawah, i = Math.floor(q + .001); y = (i + halus(q - i, .72, 1)) * opsi.sawah; } return y; };
+  const arena = buatArena({ luas: 7.5, pohon: 78, jarakPohon: max(2.3, (UJUNG + 30) / 78), pinus: opsi.pinus, kabut: opsi.kabut, pantai: opsi.laut?.pantai, awalPohon: -14, jarakPohon: 2.7, jauhPohon: 8.2, celah: 5.2, kelapa: opsi.kelapa, musik: true, warna, laut: LT, dasarLaut: x => cekung(x, LT), rentang: [-130, 280] }), { scene, taruh, pesan, lihat } = arena, efek = buatEfek(scene, arena.kamera, arena.renderer, tenang), mesin = buatMesin(), sorak = buatSorak(), musik = buatMusik(opsi.musik || opsi.id);
   const tema = { ...opsi.tema };
   const jurang = daftarR.map(([r], i) => r === 'jembatan' || r === 'angkat' ? [X[i] - 2.7, X[i] + 2.7, 1.5] : null).filter(Boolean), kubang = [...KUBANG, ...daftarR.map(([r], i) => r === 'teman' ? [X[i] - .4, X[i] + 5.2] : null).filter(Boolean)];
   const dasar = x => {
-    let y = GUNDUK.reduce((y, [c, w, h]) => y + (abs(x - c) < w ? h * .5 * (1 + cos(PI * (x - c) / w)) : 0), .04);
+    let y = GUNDUK.reduce((y, [c, w, h]) => y + (abs(x - c) < w ? h * .5 * (1 + cos(PI * (x - c) / w)) : 0), .04) + lereng(x);
     if (x > LOMPAT[0] && x < LOMPAT[1] + .5) { const t = (x - LOMPAT[0]) / (LOMPAT[1] - LOMPAT[0]); y += x < LOMPAT[1] ? 1.65 * t * t * (1.5 - .5 * t) : 1.65 * (1 - (x - LOMPAT[1]) / .5); }
     if (diDek(x)) y += JB.tinggi * halus(x, JB.awal + 1, JB.awal + 15) * (1 - halus(x, JB.akhir - 20, JB.akhir - 7)); return y;
   };
-  const darat = x => (diDek(x) && diLaut(x) ? .04 : diDek(x) ? min(dasar(x), .04) : dasar(x)) + cekung(x, LT);
-  const terapung = x => MUKA - .44 + ombak(x, 0, jamLaut), tinggiRakit = x => { for (const [a, b, h] of RAKIT) if (x > a && x < b) { const t = (x - a) / (b - a); return MUKA - .5 + (h + .5) * t * t * (1.5 - .5 * t) * 1; } return -99; };
+  const darat = x => (diDek(x) && diLaut(x) ? .04 : diDek(x) ? min(dasar(x), .04) - .1 * halus(x, JB.awal, JB.awal + 1.5) * (1 - halus(x, JB.akhir - 1.5, JB.akhir)) : dasar(x)) + cekung(x, LT);
+  const terapung = x => MUKA - .44 + ombak(x, 0, jamLaut), tinggiRakit = x => { for (const [a, b, h] of RAKIT) if (x > a && x < b) { const t = (x - a) / (b - a); return MUKA - .5 + (h + .5) * t * t * (1.5 - .5 * t) * 1; } return tinggiPijak(x); };
+  // Perahu lebar: lantainya sedikit menanjak supaya truk melompat ke perahu berikutnya.
+  function tinggiPijak(x) { for (const [a, b] of PIJAK) if (x > a && x < b) return MUKA + .62 + ombak((a + b) / 2, 0, jamLaut) * .6 + .55 * ((x - a) / (b - a)) ** 2; return -99; }
   const diAir = x => diLaut(x, 1) && !diDek(x) && darat(x) < terapung(x) && tinggiRakit(x) < terapung(x);
   const basah = x => kubang.some(([a, b]) => x > a && x < b), di = (x, a, b, r) => halus(x, a - r, a + r) * (1 - halus(x, b - r, b + r));
   // Tinggi yang diinjak roda: jembatan rata, kubangan sedikit tenggelam, tumpukan ban bisa dilindas.
-  const injak = x => { if (diDek(x)) return dasar(x); if (diLaut(x, 1.6)) return max(darat(x), terapung(x), tinggiRakit(x)); let y = dasar(x); for (const [a, b] of kubang) y -= .13 * di(x, a, b, .5); for (const [a, b] of jurang) y += .1 * di(x, a, b, .3); return y + (TUMPUK ? .72 * di(x, TUMPUK[0], TUMPUK[1], .5) : 0); };
+  const injak = x => { if (diDek(x)) return dasar(x); if (diLaut(x, 1.6)) return max(darat(x), terapung(x), tinggiRakit(x)); let y = dasar(x); for (const [a, b] of kubang) y -= .13 * di(x, a, b, .5); for (const [a, b] of jurang) y += .1 * di(x, a, b, .3); for (const c of BATUX) y += tanjakBatu(x, c); return y + (TUMPUK ? .72 * di(x, TUMPUK[0], TUMPUK[1], .5) : 0); };
   const ruas = []; { let a = -18; for (const [p, q] of LT) { ruas.push([a, p + 5]); a = q - 5; } ruas.push([a, UJUNG]); }
-  const isiRuas = d => ([a, b]) => d.filter(k => k[0] >= a - 1 && k[1] <= b + 1), pasirDi = LT.length ? x => LT.reduce((k, [a, b]) => max(k, halus(x, a - 6, a - 2) * (1 - halus(x, b + 2, b + 6))), 0) : null;
-  const medanRuas = ruas.map(r => buatMedan(scene, { tanah: LT.length ? darat : dasar, mulai: r[0], akhir: r[1], setengah: 3.9, kubang: isiRuas(kubang)(r), jurang: isiRuas(jurang)(r), lajur: LAJUR, warna, pasir: pasirDi, luar: x => cekung(x, LT) }));
+  const isiRuas = d => ([a, b]) => d.filter(k => k[0] >= a - 1 && k[1] <= b + 1), PT = opsi.laut?.pantai || 0, pasirDi = LT.length ? x => LT.reduce((k, [a, b]) => max(k, halus(x, a - 6, a - 2) * (1 - halus(x, b + 2 + PT, b + 6 + PT))), 0) : null;
+  const medanRuas = ruas.map(r => buatMedan(scene, { tanah: LT.length || JB ? darat : dasar, mulai: r[0], akhir: r[1], setengah: 3.9, kubang: isiRuas(kubang)(r), jurang: isiRuas(jurang)(r), lajur: LAJUR, warna, pasir: pasirDi, luar }));
   const medan = { maju(dt) { medanRuas.forEach(m => m.maju(dt)); }, tinggi(x, z) { if (diDek(x)) return dasar(x); const i = ruas.findIndex(([a, b]) => x >= a && x <= b), y = i < 0 ? -9 : medanRuas[i].tinggi(x, z); return diLaut(x, 1) ? max(y, MUKA) : y; } };
-  ruas.forEach(([a, b], i) => buatRumput(scene, { mulai: max(-14, a + (i ? 9 : 0)), akhir: b - (i < ruas.length - 1 ? 9 : 0), tepi: 5, n: Math.round(420 * (b - a) / (UJUNG + 18)), warna: warna.semak }));
+  ruas.forEach(([a, b], i) => buatRumput(scene, { mulai: max(-14, a + (i ? 9 : 0)), akhir: b - (i < ruas.length - 1 ? 9 : 0), tepi: 5, n: Math.round((opsi.rumput ?? 420) * (b - a) / (UJUNG + 18)), warna: warna.semak, dasar: samping }));
+  // Lereng di kiri dan kanan jalan, dan pohon yang ikut naik.
+  if (NAIK.length) {
+    const a = min(...NAIK.map(n => n[0])) - 1, b = max(...NAIK.map(n => n[1])) + 1, NX = Math.ceil((b - a) / .5), pos = [], uv = [], col = [], idx = [], c = new THREE.Color(), hijau = new THREE.Color(warna.rumput || 0x6fae55), tebing = new THREE.Color(opsi.sawah ? 0x8a6a3c : warna.rumput || 0x6fae55), muda = new THREE.Color(opsi.sawah ? 0xa9cf52 : warna.rumput || 0x6fae55);
+    for (const s of [-1, 1]) { const zs = Array.from({ length: 27 }, (_, j) => 5.1 + j / 26 * (s < 0 ? 14.4 : 7.8)), o = pos.length / 3, W = zs.length; for (let i = 0; i <= NX; i++) { const x = a + (b - a) * i / NX; zs.forEach((z, j) => { const y = samping(x, s * z), t = opsi.sawah ? min(1, (abs(samping(x + .3, s * z) - samping(x - .3, s * z)) + abs(samping(x, s * (z + .3)) - samping(x, s * (z - .3)))) * 2.4) : 0; pos.push(x, y - (j === W - 1 || lereng(x) < .01 ? .06 : 0) - (j ? 0 : .06), s * z); uv.push(x / 4.9, z / 4.9); c.copy(hijau).lerp(muda, .8).lerp(tebing, t).multiplyScalar(opsi.sawah ? 1 : .94 + .1 * sin(x * .7 + z)); col.push(c.r, c.g, c.b); if (i && j) { const q = o + i * W + j; s > 0 ? idx.push(q - W - 1, q - 1, q - W, q - W, q - 1, q) : idx.push(q - W - 1, q - W, q - 1, q - W, q, q - 1); } }); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); taruh(g, S(0xffffff, .95, { vertexColors: true, map: teksturButir(), side: THREE.DoubleSide }), false);
+    const m4 = new THREE.Matrix4(); for (const k of arena.pohon) for (let i = 0; i < k.count; i++) { k.getMatrixAt(i, m4); const y = samping(m4.elements[12], m4.elements[14]); if (y) { m4.elements[13] += y - .1; k.setMatrixAt(i, m4); } }
+  }
+  if (JB && !JB.menara) buatDek(scene, { ...JB, dek: dasar, muka: LT.length ? MUKA : 0 });
   const laut = LT.length ? buatLaut(scene, LT, MUKA, opsi.laut.warna) : null;
   RAKIT.forEach(([a, b]) => buatRakit(scene, a, b, tinggiRakit));
   const singkirkan = (x, r, zmin = -99) => { const m4 = new THREE.Matrix4(), v = V(0, 0, 0); for (const k of arena.pohon) for (let i = 0; i < k.count; i++) { k.getMatrixAt(i, m4); v.setFromMatrixPosition(m4); if (abs(v.x - x) < r && v.z > zmin && m4.elements[5]) k.setMatrixAt(i, m4.makeScale(0, 0, 0)); } };
@@ -62,7 +79,7 @@ export function mulai(opsi = RAWA) {
 
   /* ---------- hiasan trek ---------- */
   const ban = new THREE.LatheGeometry([[.2, -.13], [.25, -.17], [.34, -.17], [.4, -.11], [.41, 0], [.4, .11], [.34, .17], [.25, .17], [.2, .13], [.2, -.13]].map(([r, y]) => new THREE.Vector2(r, y)), 16), putih = new THREE.Color(0xf4efe4), merah = new THREE.Color(0xd8283c), hitam = new THREE.Color(0x26252c);
-  const letakBan = []; for (let i = 0; i < (UJUNG + 6) / 2; i++) { const x = -8 + (i >> 1) * 4; if (X.some(q => abs(x - q) < 6) || diLaut(x, 2) || diDek(x)) continue; letakBan.push([x, .16, i % 2 ? 4.55 : -4.55, 0, (i >> 1) % 2 ? putih : merah]); }
+  const letakBan = []; for (let i = 0; i < (UJUNG + 6) / 2; i++) { const x = -8 + (i >> 1) * 4; if (X.some(q => abs(x - q) < 6) || diLaut(x, 2) || diDek(x) || opsi.gua && x > opsi.gua[0] && x < opsi.gua[1]) continue; letakBan.push([x, .16, i % 2 ? 4.55 : -4.55, 0, (i >> 1) % 2 ? putih : merah]); }
   if (TUMPUK) for (let i = 0; i < 9; i++) for (let j = 0; j < 9; j++) letakBan.push([TUMPUK[0] + .3 + i * .86 + (j % 2) * .2, .22 + (i + j) % 2 * .3, -3.4 + j * .84, (i * 7 + j * 3) % 5 * .09, hitam]);
   const banyakBan = new THREE.InstancedMesh(ban, S(0xffffff, .75), letakBan.length), alat = new THREE.Object3D();
   letakBan.forEach(([x, y, z, m, c], i) => { alat.position.set(x, dasar(x) + y, z); alat.rotation.set(m, i, m); alat.updateMatrix(); banyakBan.setMatrixAt(i, alat.matrix); banyakBan.setColorAt(i, c); }); banyakBan.receiveShadow = true; scene.add(banyakBan);
@@ -82,6 +99,7 @@ export function mulai(opsi = RAWA) {
   if (H.perahu) { const p = buatPerahu(scene, H.perahu); hidupkan.push((dt, t) => p.maju(t, MUKA)); p.maju(0, MUKA); p.isi.forEach((b, i) => { for (let k = 0; k < 4; k++) orang.push({ x: b.x + (k - 1.5) * .62 * b.s * cos(b.r), y: 0, z: b.z - (k - 1.5) * .62 * b.s * sin(b.r), perahu: b, putar: (k - 1.5) * .12 }); }); }
   for (const x of [-1.5, AKHIR - 1.5]) { orang.push(...buatTribun(scene, x, H.karapan && x > 9 ? -10.4 : -6.7, 8, 3)); singkirkan(x, 5.4, -15); }
   for (const [x, n, lebar, z = -6.1] of opsi.kerumunan || [[17, 9, 7], [X[0] + 6.5, 8, 6], [X[1] + 9.5, 8, 6], [X[2] + 7, 8, 6], [LOMPAT[1] + 14, 12, 9]]) { orang.push(...kerumunan(x, z, n, lebar)); singkirkan(x, lebar / 2 + 1, -9); }
+  DUNIA[opsi.id]?.({ scene, MUKA, laut: LT, naik: NAIK, JB, X, LOMPAT, AKHIR, UJUNG, LAJUR, dasar, diDek, samping, singkirkan, efek, arena, pantul, gua: opsi.gua, perahuPijak: PIJAK, tinggiPijak, gerak: f => hidupkan.push(f) });
   const penonton = buatPenonton(scene, orang, tenang), karapan = H.karapan ? buatKarapan(scene, -6.5) : null; if (karapan) singkirkan((H.karapan + AKHIR) / 2 + 2, (AKHIR - H.karapan) / 2 + 9, -10.8);
   // Bintang di udara mengikuti jalur terbang truk pemain. Truk bersayap terbang lebih lama, jadi bintangnya lebih banyak.
   const gb = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .17 : .36, a = PI / 2 + i * PI / 5; gb[i ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r); } gb.closePath();
@@ -114,7 +132,7 @@ export function mulai(opsi = RAWA) {
         henti: x - 4.6, lewat: x + 3.4,
         pasang(s) { hilang = s.lubang !== undefined ? [s.lubang] : [2, 3]; coba = null; papan.forEach((p, i) => { p.m.material.color.set(s.warna ? s.warna[i] : i % 2 ? '#c08d57' : '#a97646'); p.ada = !hilang.includes(i); p.y = p.ada ? .06 : 9; p.v = 0; p.tenggelam = false; p.m.rotation.set(0, 0, 0); }); },
         nyala(i) { papan[i].goyang = 1; },
-        salah(s, j) { const p = papan[hilang[0]]; if (s.warna) p.m.material.color.set(BATU[s.urutPilihan[j]][1]); coba = p; p.y = 4; p.v = 0; p.tenggelam = true; },
+        salah(s, j) { const p = papan[hilang[0]]; if (s.warna) p.m.material.color.set(s.warnaPilihan[j]); coba = p; p.y = 4; p.v = 0; p.tenggelam = true; },
         benar(s) { hilang.forEach((i, k) => { const p = papan[i]; if (s.warna) p.m.material.color.set(s.warna[i]); p.ada = true; p.tenggelam = false; p.y = 4 + k * 1.2; p.v = 0; }); },
         maju(dt, t, truk) { papan.forEach((p, i) => { p.goyang = max(0, p.goyang - dt * 2.4); const batas = p.tenggelam ? -1.8 : .06; if (p.ada || p.tenggelam) { p.v -= 20 * dt; p.y += p.v * dt; if (p.tenggelam && p.y < -.55) { if (!p.basah) { p.basah = true; lumpurMuncrat(p.m.position.x, -.4, 1.5, 26, 1.1); cebur(1.2); } p.v *= .8; p.m.rotation.x += dt * .5; } else p.basah = false; if (p.y < batas) { if (p.v < -4 && !p.tenggelam) { arena.goncang(.3); nada(150, .2); hembus(500, .15, .2, 150); } p.y = batas; p.v *= p.tenggelam ? 0 : -.28; if (p.tenggelam) p.tenggelam = false; } }
           const beban = truk.reduce((a, q) => max(a, 1 - min(1, abs(q.x - p.m.position.x) / 1)), 0); p.m.position.y = p.y - beban * .05 + (tenang ? 0 : sin(p.goyang * PI) * .3); p.m.visible = p.y < 8 && p.y > -1.7; }); }
@@ -139,8 +157,8 @@ export function mulai(opsi = RAWA) {
         selalu: true, maju(dt, t) { if (pergi) { pergi += dt; const q = halus(pergi, .5, 2.5); p.z = -.3 - 9.4 * q; laju += ((pergi > .9 ? 3.4 : 0) - laju) * (1 - exp(-dt * 2)); if (p.x < x + 13) p.x += laju * dt; k.g.rotation.y = .5 * sin(q * PI); } k.g.position.set(p.x, MUKA + .32 + ombak(p.x, p.z, t), p.z); k.maju(dt, t, tenang); } };
     },
     tembok(x) {
-      const peti = opsi.peti, [NZ, NY, sy, sz, y0] = peti ? [4, 3, 1.06, 1.84, .55] : [8, 5, .64, .93, .4], n = NZ * NY * 2, kulit = peti && tekstur(128, 128, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); if (peti === 'kayu') { for (let i = 0; i < 4; i++) { g.fillStyle = ['#f4ead8', '#e6d5b8', '#fff6e6', '#ddc9a8'][i]; g.fillRect(0, i * 32, W, 29); g.fillStyle = '#7a5a38'; g.fillRect(0, i * 32 + 29, W, 3); } } else for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#c9c9c9' : '#ffffff'; g.fillRect(i * 16, 0, 16, H); } }).t; if (kulit) kulit.wrapS = kulit.wrapT = THREE.RepeatWrapping;
-      const m = new THREE.InstancedMesh(peti ? bulatKotak(.88, 1, 1.78, .05) : bulatKotak(.86, .6, .9, .12), S(0xffffff, .55, kulit ? { map: kulit } : {}), n), warnaB = (opsi.bata || ['#e83e52', '#f7bd1f', '#2f86d8', '#46a552']).map(c => new THREE.Color(c)), bata = [], o = new THREE.Object3D(); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
+      const peti = opsi.peti, [NZ, NY, sy, sz, y0] = { batu: [4, 3, .98, 1.84, .5], gelondong: [2, 4, .84, 3.66, .44], kristal: [5, 3, 1.1, 1.45, .55] }[peti] || (peti ? [4, 3, 1.06, 1.84, .55] : [8, 5, .64, .93, .4]), n = NZ * NY * 2, kulit = (peti === 'kontainer' || peti === 'kayu') && tekstur(128, 128, (g, W, H) => { g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); if (peti === 'kayu') { for (let i = 0; i < 4; i++) { g.fillStyle = ['#f4ead8', '#e6d5b8', '#fff6e6', '#ddc9a8'][i]; g.fillRect(0, i * 32, W, 29); g.fillStyle = '#7a5a38'; g.fillRect(0, i * 32 + 29, W, 3); } } else for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#c9c9c9' : '#ffffff'; g.fillRect(i * 16, 0, 16, H); } }).t; if (kulit) kulit.wrapS = kulit.wrapT = THREE.RepeatWrapping;
+      const m = new THREE.InstancedMesh(peti === 'batu' ? batuan().scale(.62, .74, 1.12) : peti === 'gelondong' ? new THREE.CylinderGeometry(.43, .43, 3.5, 20).rotateX(PI / 2) : peti === 'kristal' ? new THREE.OctahedronGeometry(1).scale(.56, .78, .72) : peti ? bulatKotak(.88, 1, 1.78, .05) : bulatKotak(.86, .6, .9, .12), S(0xffffff, peti === 'batu' ? .95 : peti === 'kristal' ? .12 : .55, kulit ? { map: kulit } : peti === 'kristal' ? { emissive: 0x5fb8d8, emissiveIntensity: .35, flatShading: true } : {}), n), warnaB = (opsi.bata || ['#e83e52', '#f7bd1f', '#2f86d8', '#46a552']).map(c => new THREE.Color(c)), bata = [], o = new THREE.Object3D(); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m);
       for (let i = 0; i < n; i++) { const k = i % 2, y = (i >> 1) % NY, z = Math.floor(i / 2 / NY); m.setColorAt(i, warnaB[(y + z + k) % warnaB.length]); bata.push({ awal: V(x + k * .92, y0 + y * sy, (z - (NZ - 1) / 2) * sz + (y % 2 ? .12 : -.12)), p: V(0, 0, 0), v: V(0, 0, 0), r: V(0, 0, 0), w: V(0, 0, 0) }); }
       let pecah = false, goyang = 0; const tulis = () => { bata.forEach((b, i) => { o.position.copy(b.p); o.rotation.set(b.r.x, b.r.y, b.r.z); if (!pecah) o.position.x += sin(goyang * 40) * goyang * .05 * (b.p.y); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.instanceMatrix.needsUpdate = true; };
       const susun = () => { pecah = false; goyang = 0; bata.forEach(b => { b.p.copy(b.awal); b.v.set(0, 0, 0); b.r.set(0, 0, 0); b.w.set(0, 0, 0); }); tulis(); }; susun();
@@ -149,7 +167,7 @@ export function mulai(opsi = RAWA) {
         tampil(v) { m.visible = v; }, maju(dt) { if (pecah) { for (const b of bata) { b.v.y -= 15 * dt; b.p.addScaledVector(b.v, dt); const y = dasar(b.p.x) + (peti ? .5 : .3); if (b.p.y < y) { b.p.y = y; b.v.y = abs(b.v.y) > 1.4 ? -b.v.y * .42 : 0; b.v.x *= .72; b.v.z *= .72; b.w.multiplyScalar(.6); } b.r.addScaledVector(b.w, dt); } tulis(); } else if (goyang) { goyang = max(0, goyang - dt * 1.5); tulis(); } } };
     },
     gapura(x) {
-      const batu = S(opsi.warnaGapura || 0xb5694a, .85), tepi = S(0xd9a066, .7), belah = [-1, 1].map(s => { const g = new THREE.Group(); scene.add(g); g.position.x = x; [[3.3, .7, 1.5], [2.7, .75, 1.3], [2.1, .75, 1.1], [1.5, .75, .9], [.9, .75, .7]].forEach(([w, h, d], i) => { taruh(new THREE.BoxGeometry(d, h, w).translate(0, .35 + i * .8, s * (w / 2 + .05)), batu, true, g); taruh(new THREE.BoxGeometry(d + .2, .12, w + .16).translate(0, .74 + i * .8, s * (w / 2 + .1)), tepi, true, g); }); return g; });
+      const batu = S(opsi.warnaGapura || 0xb5694a, .85), tepi = S(opsi.tepiGapura || 0xd9a066, .7), belah = [-1, 1].map(s => { const g = new THREE.Group(); scene.add(g); g.position.x = x; [[3.3, .7, 1.5], [2.7, .75, 1.3], [2.1, .75, 1.1], [1.5, .75, .9], [.9, .75, .7]].forEach(([w, h, d], i) => { taruh(new THREE.BoxGeometry(d, h, w).translate(0, .35 + i * .8, s * (w / 2 + .05)), batu, true, g); taruh(new THREE.BoxGeometry(d + .2, .12, w + .16).translate(0, .74 + i * .8, s * (w / 2 + .1)), tepi, true, g); }); return g; });
       let buka = 0, mau = 0, goyang = 0;
       return { henti: x - 4.4, lewat: x + 2.6, pasang() { buka = mau = 0; }, salah() { goyang = 1; hembus(260, .4, .2, 110); arena.goncang(.25); }, benar() { mau = 1; hembus(240, 1.3, .2, 120); arena.goncang(.35); },
         maju(dt) { goyang = max(0, goyang - dt * 1.6); buka += (mau - buka) * (1 - exp(-dt * 2.4)); belah.forEach((g, i) => { g.position.z = (i ? 1 : -1) * (buka * 4 + sin(goyang * 30) * goyang * .05); }); if (mau && buka < .8 && Math.random() < dt * 30) efek.asap(V(x, .3, (Math.random() - .5) * 7), V(0, .5, 0), .7, 0xd8c3a0, .9, .3); } };
@@ -167,7 +185,8 @@ export function mulai(opsi = RAWA) {
       return r;
     }
   };
-  const rintangan = daftarR.map(([r], i) => { const o = PEMBUAT[r](X[i]); o.jenisR = r; o.papan = papanSoal(r === 'teman' ? X[i] + 2.4 : r === 'jembatan' || r === 'angkat' ? X[i] : r === 'kabel' ? X[i] - 1.2 : X[i] - 2.4); return o; });
+  const nantiKhas = (d, f) => nanti(d, f), khas = buatRintanganKhas({ scene, taruh, arena, dasar, JB, MUKA, nanti: nantiKhas, LAJUR, efek, bulatKotak });
+  const rintangan = daftarR.map(([r], i) => { const o = (PEMBUAT[r] || khas[r])(X[i]); o.jenisR = r; o.papan = papanSoal(r === 'teman' ? X[i] + 2.4 : r === 'jembatan' || r === 'angkat' ? X[i] : r === 'ampera' ? X[i] - 6.9 : r === 'kabel' || r === 'ondel' ? X[i] - 1.2 : X[i] - 2.4); return o; });
 
   /* ---------- truk ---------- */
   const pilih = mobilDipilih() === 'durian' ? 'macan' : mobilDipilih(), teman = acak(TRUK.filter(k => k !== pilih)).slice(0, 2);
@@ -180,6 +199,9 @@ export function mulai(opsi = RAWA) {
     const yb = injak(q.x - q.sumbu), yd = injak(q.x + q.sumbu), alas = max((yb + yd) / 2, injak(q.x) - .12) - q.tenggelam, lereng = (yd - yb) / (2 * q.sumbu);
     q.vy -= G * dt; if (q.sayap && keadaan === 'lompat' && q.udara > .05 && q.x > LOMPAT[1]) { const turun = -q.sayap * (q.i || tekan ? 1 : 1.7); if (q.vy < turun) { q.vy += G * dt; q.vy += (turun - q.vy) * (1 - exp(-dt * 9)); } }
     q.y += q.vy * dt; q.alas = alas;
+    for (const p of pantul) if (abs(q.x - p.x) < .7 && q.x - q.v * dt < p.x && q.x >= p.x && q.y < alas + .25 && q.v > 2) { q.vy = 4.3; q.y = alas + .06; q.m.hentak(2.2); if (!q.i) { p.baru = 1; nada([262, 294, 349, 392, 440, 523][p.i % 6], .35); hembus(520, .12, .3, 120); arena.goncang(.12); } }
+    // Sungai dangkal: roda menyentuh dasar, air menyembur tinggi di kiri dan kanan.
+    const dangkal = !air && LT.length && diLaut(q.x) && !diDek(q.x) && q.y < MUKA + .1 && q.y <= alas + .1; if (dangkal && q.v > 1.5 && !q.libur) { q.kotor = max(0, q.kotor - dt * .2); if (!q.basahKaki && !q.i) { cebur(2.4); hembus(1500, .6, .22, 280); arena.goncang(.4); } q.basahKaki = true; q.semprot = (q.semprot || 0) + dt * q.v * (q.i ? 2 : 5.5); while (q.semprot > 1) { q.semprot--; for (const s of [1, -1]) { efek.gumpal(V(q.x + q.sumbu * .8, MUKA + .1, LAJUR[q.i] + s * .6), V(q.v * .35 - Math.random() * 1.5, 2.6 + q.v * .3 + Math.random() * 2.4, s * (1 + Math.random() * 2)), BUIH[Math.floor(Math.random() * 3)], .03 + Math.random() * .045); efek.asap(V(q.x + .4, MUKA + .15, LAJUR[q.i] + s * .6), V(q.v * .2, 1.6 + q.v * .16, s * 1.2), .5, 0xf0fbff, .8, .42); } } } else if (!dangkal) q.basahKaki = false;
     if (air && q.y < alas + .3) {
       // Mengapung: didorong ke atas oleh air, sambil bergoyang.
       if (!q.air) { const k = min(1.5, max(.5, -q.vy / 5)); q.air = true; efek.cebur(V(q.x + .3, MUKA + .1, LAJUR[q.i]), q.i ? 16 : 34, 1 + k * .8, BUIH); for (let i = 0; i < (q.i ? 4 : 10); i++) efek.asap(V(q.x + (i % 5 - 2) * .4, MUKA + .15, LAJUR[q.i] + (i % 3 - 1) * .6), V((i % 5 - 2) * .7, 1.5 + k, (i % 3 - 1)), .8, 0xe9fbff, 1, .5); if (!q.i) { cebur(2.2 + k); hembus(1600, .5, .22 * k, 300); arena.goncang(.3 + k * .25); if (keadaan === 'lompat' || k > .7) pesan('Byuuur! Trukmu bisa berenang!', 'Splash! Your truck can swim!'); } }
@@ -225,7 +247,7 @@ export function mulai(opsi = RAWA) {
     bintang.forEach(b => scene.remove(b.m)); const s = T[0].sayap, jejak = []; let x = LOMPAT[1], y = dasar(x - .01), v = 13.2, vy = v * .6; while (y > -.5 && x < AKHIR) { x += v / 60; vy -= G / 60; if (s && vy < -s) { vy += G / 60; vy += (-s - vy) * .14; } y += vy / 60; jejak.push([x, y]); if (jejak.length > 20 && y < (diLaut(x) ? MUKA : .1)) break; }
     const n = s ? 9 : 5; bintang = Array.from({ length: n }, (_, i) => { const [px, py] = jejak[Math.floor((i + 1) / (n + 1) * jejak.length)], m = taruh(gBintang, matBintang, false); m.position.set(px, py + .95, LAJUR[0]); return { m, x: px, y: py + .95, u: 0 }; });
   }
-  function siapkan() { rintangan.forEach((r, i) => { r.soal = buatSoal(jenisPilihan || daftarR[i][1], { ...tema, ...(daftarR[i][2] || {}) }); r.soal.urutPilihan = r.soal.warna ? r.soal.pilihan.map(p => r.soal.pilihan.indexOf(p)) : []; if (r.soal.warna) r.soal.urutPilihan = r.soal.pilihan.map(([, nama]) => { const k = r.soal.urut.find((u, a) => r.soal.bacaan[a] === nama); return k ?? BATU.findIndex(b => b[0] === nama); }).map(k => k < 0 ? 3 : k); r.papan.isi(r.soal.gambar); r.pasang(r.soal); r.selesai = r.hancurkan = false; }); }
+  function siapkan() { rintangan.forEach((r, i) => { r.soal = buatSoal(jenisPilihan || daftarR[i][1], { ...tema, ...(daftarR[i][2] || {}) }); r.papan.isi(r.soal.gambar); r.pasang(r.soal); r.selesai = r.hancurkan = false; }); }
   function mulaiMain(j) {
     jenisPilihan = j; aturUlang(); keadaan = 'hitung'; const n = [['tiga', 'three'], ['dua', 'two'], ['satu', 'one']];
     arena.tombol([[label('Siap-siap...', 'Get ready...'), '', () => {}, 'utama gas']]); arena.kunciTombol(true);
@@ -262,7 +284,8 @@ export function mulai(opsi = RAWA) {
   const langkah = arena.jalankan((dtAsli, t) => {
     jam += dtAsli; for (const j of janji.filter(j => j.t <= jam)) { janji.splice(janji.indexOf(j), 1); j.f(); }
     // Gerak lambat sebentar di puncak Lompatan Turbo.
-    const terbang = keadaan === 'lompat' && T[0].x > LOMPAT[1] && T[0].x < LOMPAT[1] + (T[0].sayap ? 20 : 9) && T[0].udara > .1; lambat += ((terbang && !tenang ? T[0].sayap ? .55 : .38 : 1) - lambat) * (1 - exp(-dtAsli * 7)); const dt = dtAsli * lambat, P = T[0]; jamLaut = t; laut?.maju(t); hidupkan.forEach(f => f(dtAsli, t));
+    const terbang = keadaan === 'lompat' && T[0].x > LOMPAT[1] && T[0].x < LOMPAT[1] + (T[0].sayap ? 20 : 9) && T[0].udara > .1; lambat += ((terbang && !tenang ? T[0].sayap ? .55 : .38 : 1) - lambat) * (1 - exp(-dtAsli * 7)); const dt = dtAsli * lambat, P = T[0]; jamLaut = t; laut?.maju(t); hidupkan.forEach(f => f(dtAsli, t, P.x, keadaan, P));
+    if (opsi.gua) arena.suasana.gelap = di(P.x, opsi.gua[0], opsi.gua[1], 4) * .8; if (opsi.surya) arena.suasana.surya = di(P.x, opsi.surya[0], opsi.surya[1], 5);
     if (hitungan && (hitungan.t += dtAsli) > (hitungan.pola ? .55 : .7)) { const h = hitungan; h.t = 0; if (h.i < h.n) { rin().papan.nyala(h.i); if (h.pola) { if (soal.bacaan[h.i]) { nada(soal.nada[h.i], .2); rin().nyala?.(h.i); } } else { arena.angka(h.i + 1); nada(392 + h.i * 40, .15); } h.i++; } else { rin().papan.nyala(-1); hitungan = null; } }
 
     /* pemain */
@@ -301,7 +324,7 @@ export function mulai(opsi = RAWA) {
 
     /* kamera */
     const tegak = arena.kamera.aspect < 1, tanya = ['tanya', 'salah', 'benar'].includes(keadaan), sampai = keadaan === 'selesai';
-    if (tanya) { const Q = rin(), xp = Q.papan.g.position.x + (tegak && Q.geser ? -.8 : Q.geser ?? (Q.macet ? 1.6 : 0)), yp = Q.papan.g.position.y; lihat.incar.set(tegak ? xp - (rin().macet ? 1 : .1) : xp - 1.6, (tegak ? 2.2 : 2.05) + yp * .85, -1); lihat.arah.set(.02, .2, 1); lihat.lebar = tegak ? 6.8 + (Q.geser ? .8 : 0) : Q.lebar || 12.4; lihat.tinggi = tegak ? 7 : Q.tinggi || 6.6; lihat.cepat = 3.2; }
+    if (tanya) { const Q = rin(), xp = Q.papan.g.position.x + (tegak && Q.tegak ? Q.tegak[0] : tegak && Q.geser ? -.8 : Q.geser ?? (Q.macet ? 1.6 : 0)), yp = Q.papan.g.position.y; lihat.incar.set(tegak ? xp - (rin().macet ? 1 : .1) : xp - 1.6, (tegak ? 2.2 : 2.05) + yp * .85, -1); lihat.arah.set(.02, .2, 1); lihat.lebar = tegak ? Q.tegak?.[1] || 6.8 + (Q.geser ? .8 : 0) : Q.lebar || 12.4; lihat.tinggi = tegak ? 7 : Q.tinggi || 6.6; lihat.cepat = 3.2; }
     else if (sampai) { lihat.incar.set(P.x + .2, 1.2, -.4); lihat.arah.set(.75, .32, 1); lihat.lebar = tegak ? 6.4 : 10; lihat.tinggi = 6.2; lihat.cepat = 2.4; }
     else { const cepat = nos > .6 ? 1 : 0; lihat.incar.set(P.x + (tegak ? .7 : 1.5) + P.v * .09, 1.05 + (P.y - .04) * .7, -.4); lihat.arah.set(-.46, .36, 1); lihat.lebar = (tegak ? 6.6 : 11.5) * (1 + cepat * .14); lihat.tinggi = 6.3 * (1 + cepat * .12); lihat.cepat = 6.5; for (const [a, b, f] of opsi.pandang || []) { const k = di(P.x, a, b, 5) * (f - 1); lihat.lebar *= 1 + k; lihat.tinggi *= 1 + k; lihat.incar.y += k * 2.2; lihat.cepat = 4; } }
     arena.bukit.position.x = P.x * .86; arena.bukit.position.y = -13 * LT.reduce((k, [a, b]) => b - a > 20 ? max(k, halus(P.x, a - 6, a + 10) * (1 - halus(P.x, b - 6, b + 10))) : k, 0);

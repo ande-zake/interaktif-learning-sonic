@@ -27,9 +27,9 @@ python -m http.server 8123 --bind 127.0.0.1
 
 Lalu buka `http://localhost:8123`.
 
-Sebelum commit, jalankan `sh alat/cek.sh` (periksa penulisan kode), lalu `python alat/versi.py` supaya browser mengambil file terbaru. Alat uji di konsol browser: `ujiReli()` (`alat/uji-reli.js`) memainkan satu reli, `ujiSemua([['kota','surabaya','naga',1]])` memainkan banyak kota dan truk, `foto(x)` (`alat/uji-sampai.js`) berhenti di satu titik, dan `ujiBerat()` mengukur lama menggambar satu bingkai.
+Sebelum commit, jalankan `sh alat/cek.sh` (periksa penulisan kode), lalu `python alat/versi.py` supaya browser mengambil file terbaru. Alat uji di konsol browser: `ujiReli()` (`alat/uji-reli.js`) memainkan satu reli, `ujiSemua([['kota','surabaya','naga',1]])` memainkan banyak kota dan truk, `foto(x)` (`alat/uji-sampai.js`) berhenti di satu titik, `tegak('medan', [[62, 'tanya']])` (`alat/uji-tegak.js`) menampilkan layar HP tegak, `ujiSoal()` (`alat/uji-soal.js`) memeriksa ratusan soal, dan `ujiBerat()` mengukur lama menggambar satu bingkai.
 
-Menambah kota: tambah satu baris di `js/kota3d.js` dan satu gambar di `js/ikon3d.js`. Susunan jalan sendiri memakai `jalur`, `laut`, `jembatan`, `rakit`, dan `hias` (contoh: Surabaya dan Makassar), dengan benda khas di `js/khas3d.js`. Menambah kekuatan: tambah satu isi di `KUASA`, `js/kuasa3d.js`, dan suaranya di `js/suara-kuasa3d.js`.
+Menambah kota: tambah satu baris di `js/kota3d.js` dan satu gambar di `js/ikon3d.js`. Susunan jalan sendiri memakai `jalur`, `laut`, `jembatan`, `rakit`, dan `hias` ditambah `naik` (lereng), `perahuPijak`, `pantul`, `gua`, dan `surya`. Pemandangan tiap kota ada di `js/dunia3d.js`, rintangan khas di `js/rintangan3d.js`, dan benda besar di `js/khas3d.js`. Menambah kekuatan: tambah satu isi di `KUASA`, `js/kuasa3d.js`, dan suaranya di `js/suara-kuasa3d.js`.
 
 Musik tiap kota ada di `js/musik3d.js`. Melodinya dikarang sendiri; yang meniru daerah hanya warna bunyi dan tangga nadanya. Tombol suara berputar: 🎵 musik dan suara, 🔊 suara saja, 🔇 diam.
 

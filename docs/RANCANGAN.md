@@ -270,7 +270,22 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 
 **Peta Indonesia:** 12 kota, masing-masing dengan rintangan, soal, dan ikon sendiri: Medan, Palembang, Jakarta, Bandung, Yogyakarta, Surabaya, Denpasar, Labuan Bajo, Pontianak, Makassar, Ambon, dan Jayapura. Kota yang selesai mendapat stempel. Garis pantai disederhanakan.
 
-**Kota dengan jalan sendiri:** Surabaya (peti kemas di pelabuhan, menyambung kabel Jembatan Suramadu, melompat ke Madura, lalu balapan dengan karapan sapi) dan Makassar (lumpur, terjun ke laut dan mengapung, melengkapi tujuh layar pinisi, tebing karst, lalu melompati perahu). Sepuluh kota lain masih memakai susunan jalan yang sama. Rancangannya ada di `RISET-KOTA.md`.
+**Jalan khas:** kedua belas kota punya susunan jalan, momen khas, dan lompatan akhir sendiri. Alasan dan catatan ketepatannya ada di `RISET-KOTA.md`.
+
+| Kota | Yang dilewati | Lompatan akhir |
+|---|---|---|
+| Medan | Lumpur, menyusun lompat batu Nias, rumah adat Batak | Dari susunan batu tinggi |
+| Palembang | Jembatan Ampera yang turun setelah pendayung bidar lengkap | Melompati perahu bidar |
+| Jakarta | Aspal, jalan layang bersama kereta MRT, pasangan ondel-ondel, palang | Di depan Monas |
+| Bandung | Hutan pinus, tanjakan kebun teh, turunan berlumpur | Dari bukit teh |
+| Yogyakarta | Batu Merapi, menerobos Kali Kuning, gapura berpola batik | Di depan candi |
+| Surabaya | Peti kemas, menyambung kabel Suramadu | Ke Madura, lalu karapan sapi |
+| Denpasar | Gapura, tangga sawah, istana pasir | Melompati ombak |
+| Labuan Bajo | Bukit savana, Gua Batu Cermin | Ke pantai merah muda |
+| Pontianak | Jalan papan di Kapuas, garis khatulistiwa | Diiringi meriam karbit |
+| Makassar | Lumpur, mengapung di laut, layar pinisi, tebing karst | Melompati perahu |
+| Ambon | Tifa yang berbunyi dan memantulkan truk | Dari tifa raksasa |
+| Jayapura | Perahu ke perahu di Danau Sentani, Jembatan Youtefa | Bersama cenderawasih |
 
 **Musik:** setiap kota punya lagu karangan sendiri dengan warna alat musik daerahnya, misalnya saron dan bonang di Surabaya, saronen setelah tiba di Madura, serta kecapi, gandrang, dan puik-puik di Makassar. Musik mengecil dan tanpa gendang saat soal muncul, mengecil saat permainan berbicara, dan ramai saat NOS. Tiruan alat musiknya dibuat dengan sintesis, jadi belum tentu persis seperti aslinya.
 

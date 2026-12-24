@@ -1,4 +1,4 @@
-// Bank soal untuk reli dan peta: pola, jumlah, kata, inggris, banding, ukuran. Setiap soal menggambar sendiri papannya.
+// Bank soal untuk reli dan peta: pola, jumlah, kata, inggris, banding, ukuran, layar, kabel, lengkap, pasangan, bayangan, cermin. Setiap soal menggambar sendiri papannya.
 import { buatTingkat, acak } from './arena3d.js';
 import { KATA, WORD } from './bahasa3d.js';
 
@@ -27,7 +27,80 @@ function gambarPinisi(g, W, H, ada, nyala, tandai) {
   LAYAR.forEach((t, i) => { const isi = i < ada; if (!isi && !tandai) return; g.beginPath(); t.forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.lineWidth = i === nyala ? 11 : 6; if (isi) { g.fillStyle = i === nyala ? '#ffd23f' : ['#e83e52', '#f7bd1f', '#2f86d8', '#ff8a2a', '#46a552', '#8b5bd6', '#0d8f80'][i]; g.fill(); g.stroke(); } else { g.setLineDash([16, 12]); g.fillStyle = i === nyala ? '#ffe89a' : 'rgba(255,255,255,.8)'; g.fill(); g.stroke(); g.setLineDash([]); } });
   g.fillStyle = '#8a5230'; g.beginPath(); g.moveTo(18, 372); g.quadraticCurveTo(340, 416, 690, 366); g.quadraticCurveTo(620, 476, 520, 480); g.lineTo(130, 480); g.quadraticCurveTo(44, 466, 18, 372); g.closePath(); g.fill(); g.lineWidth = 8; g.stroke(); g.restore();
 }
+// Gambar untuk tombol, digambar dengan cara yang sama seperti di papan. gambar(g, u) memakai kotak u x u.
+function gbrTombol(gambar, lebar = 72, tinggi = 72) { const c = document.createElement('canvas'), k = 2.5; c.width = lebar * k; c.height = tinggi * k; const g = c.getContext('2d'); g.scale(k, k); gambar(g, lebar, tinggi); return `<img src="${c.toDataURL()}" width="${lebar}" height="${tinggi}" alt="">`; }
+const garis = (g, w, l) => { g.lineWidth = l; g.strokeStyle = w; g.stroke(); };
+function bulat(g, x, y, r, w, rx = r) { g.beginPath(); g.ellipse(x, y, rx, r, 0, 0, 7); g.fillStyle = w; g.fill(); }
+
+// Motif: [nama, warna, gambar(g) di tengah kotak -24..24, nada, nama Inggris].
+const ubin = (g, m, x, y, u) => { g.save(); g.translate(x, y); g.scale(u / 48, u / 48); g.beginPath(); g.roundRect(-22.5, -22.5, 45, 45, 9); g.fillStyle = m[1]; g.fill(); g.save(); g.clip(); m[2](g); g.restore(); g.beginPath(); g.roundRect(-22.5, -22.5, 45, 45, 9); garis(g, TINTA, 3); g.restore(); };
+export const BATIK = [
+  ['kawung', '#5a3320', g => { for (let i = 0; i < 4; i++) { g.save(); g.rotate(Math.PI / 4 + i * Math.PI / 2); g.beginPath(); g.ellipse(11.5, 0, 9.5, 6.2, 0, 0, 7); g.fillStyle = '#f6e3b8'; g.fill(); bulat(g, 11.5, 0, 1.6, '#5a3320'); g.restore(); } bulat(g, 0, 0, 2.6, '#e2a13a'); }, 392, 'kawung'],
+  ['parang', '#f3dfb2', g => { g.rotate(-Math.PI / 4); for (let i = -2; i < 3; i++) { g.beginPath(); for (let x = -36; x <= 36; x += 2) g[x > -36 ? 'lineTo' : 'moveTo'](x, i * 15 + 2.6 * Math.sin(x * .42)); garis(g, '#6b3a1e', 6.5); } }, 494, 'parang'],
+  ['truntum', '#1f3f63', g => { for (const [x, y, s] of [[0, 0, 1], [-14, -14, .45], [14, -14, .45], [-14, 14, .45], [14, 14, .45]]) { for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 14 * s, y + Math.sin(a) * 14 * s); g.lineCap = 'round'; garis(g, '#fff3d6', 4 * s + .6); } bulat(g, x, y, 3.6 * s, '#f0b429'); } }, 587, 'truntum'],
+  ['ceplok', '#a8432c', g => { g.save(); g.rotate(Math.PI / 4); g.beginPath(); g.rect(-13, -13, 26, 26); g.fillStyle = '#f6e3b8'; g.fill(); g.beginPath(); g.rect(-7, -7, 14, 14); g.fillStyle = '#2c5a4a'; g.fill(); g.restore(); bulat(g, 0, 0, 4, '#f0b429'); }, 330, 'ceplok']
+];
+const bulu = (w, isi) => g => { g.save(); g.scale(1.15, 1.05); g.rotate(.5); g.beginPath(); g.moveTo(0, 20); g.quadraticCurveTo(-13, 4, 0, -20); g.quadraticCurveTo(13, 4, 0, 20); g.fillStyle = w; g.fill(); garis(g, TINTA, 2.4); isi(g); g.beginPath(); g.moveTo(0, 22); g.lineTo(0, -13); garis(g, TINTA, 2); g.restore(); };
+export const BULU = [
+  ['kuning', '#fff3cf', bulu('#f3b71d', () => {}), 587, 'yellow', '#f3b71d'], ['merah', '#ffe0dd', bulu('#dd3b3f', g => { for (const y of [-8, 0, 8]) bulat(g, 0, y, 2.4, '#fffaf0'); }), 392, 'red', '#dd3b3f'],
+  ['hijau', '#dff3e0', bulu('#2f9e55', g => { for (const y of [-6, 2, 10]) { g.beginPath(); g.moveTo(-5, y + 3); g.lineTo(0, y); g.lineTo(5, y + 3); garis(g, '#fffaf0', 2.2); } }), 330, 'green', '#2f9e55'], ['cokelat', '#f1e2d2', bulu('#8a5230', g => { bulat(g, 0, -7, 4.4, '#f3b71d', 3.4); }), 494, 'brown', '#8a5230']
+];
+
+// Perahu bidar: pendayung duduk berbaris. Susunan batu Nias: makin tinggi makin sempit.
+const LENGKAP = {
+  dayung(g, W, H, ada, nyala, tandai, n) {
+    g.fillStyle = '#a8dce8'; g.fillRect(0, H * .62, W, H); g.lineJoin = 'round'; const s = (W - 190) / n;
+    for (let i = 0; i < n; i++) { const x = 95 + s * (i + .5), isi = i < ada, b = i === nyala ? 1.16 : 1, r = Math.min(40, s * .38) * b; if (!isi && !tandai) continue; g.setLineDash(isi ? [] : [12, 9]); g.beginPath(); g.moveTo(x - s * .1, H * .5); g.lineTo(x - s * .46, H * .86); garis(g, isi ? '#7a4a28' : '#8a93a5', isi ? 13 : 6); g.beginPath(); g.roundRect(x - r * .95, H * .4, r * 1.9, H * .24, r * .5); g.fillStyle = isi ? i === nyala ? '#ffd23f' : BATU[i % 4][1] : '#fff'; g.fill(); garis(g, TINTA, 6); g.beginPath(); g.arc(x, H * .31, r, 0, 7); g.fillStyle = isi ? '#c98a5a' : '#fff'; g.fill(); garis(g, TINTA, 6); g.setLineDash([]); if (isi) { bulat(g, x - r * .34, H * .31, r * .13, TINTA); bulat(g, x + r * .34, H * .31, r * .13, TINTA); g.beginPath(); g.arc(x, H * .325, r * .42, .4, 2.74); garis(g, TINTA, 4); } }
+    g.beginPath(); g.moveTo(14, H * .5); g.quadraticCurveTo(70, H * .6, 120, H * .6); g.lineTo(W - 120, H * .6); g.quadraticCurveTo(W - 70, H * .6, W - 14, H * .5); g.quadraticCurveTo(W - 70, H * .8, W - 150, H * .8); g.lineTo(150, H * .8); g.quadraticCurveTo(70, H * .8, 14, H * .5); g.closePath(); g.fillStyle = '#d8283c'; g.fill(); garis(g, TINTA, 8);
+  },
+  batu(g, W, H, ada, nyala, tandai, n) {
+    g.fillStyle = '#b9d98a'; g.fillRect(0, H * .9, W, H); const t = H * .8 / n;
+    for (let i = 0; i < n; i++) { const isi = i < ada; if (!isi && !tandai) continue; const l = W * (.62 - .3 * i / n) * (i === nyala ? 1.07 : 1), y = H * .92 - t * (i + 1); g.setLineDash(isi ? [] : [14, 10]); g.beginPath(); g.roundRect(W / 2 - l / 2, y + 2, l, t - 4, Math.min(20, t * .35)); g.fillStyle = isi ? i === nyala ? '#ffd23f' : ['#9a978f', '#b1ada3', '#8b8880'][i % 3] : '#fff'; g.fill(); garis(g, TINTA, 6); } g.setLineDash([]);
+  }
+};
+// Ondel-ondel: wajah merah atau putih, baju bermotif, dan hiasan kembang kelapa di kepala.
+function ondel(g, x, y, u, [warna, motif, putih], bayang) {
+  g.save(); g.translate(x, y); g.scale(u / 100, u / 100); g.lineJoin = 'round'; g.lineCap = 'round';
+  for (let i = -4; i < 5; i++) { const a = i * .3; g.beginPath(); g.moveTo(Math.sin(a) * 12, -34); g.lineTo(Math.sin(a) * 27, -30 - Math.cos(a) * 18); garis(g, bayang ? '#c9c6d6' : ['#e0454f', '#f3b71d', '#46a552', '#3a86d8'][(i + 4) % 4], 4); }
+  g.beginPath(); g.moveTo(-15, -6); g.quadraticCurveTo(-32, 4, -30, 48); g.lineTo(30, 48); g.quadraticCurveTo(32, 4, 15, -6); g.closePath(); g.fillStyle = bayang ? '#e4e1ee' : warna; g.fill(); garis(g, TINTA, 3.4);
+  if (!bayang) { g.save(); g.clip(); g.fillStyle = '#fffaf0'; if (motif === 0) for (const [p, q] of [[-14, 12], [14, 12], [0, 24], [-14, 36], [14, 36]]) bulat(g, p, q, 4.6, '#fffaf0'); else if (motif === 1) for (const q of [10, 23, 36]) { g.beginPath(); g.moveTo(-40, q); g.lineTo(40, q); garis(g, '#fffaf0', 5.5); } else for (const p of [-20, -7, 6, 19]) { g.beginPath(); g.moveTo(p, -10); g.lineTo(p, 52); garis(g, '#fffaf0', 4.6); } g.restore(); }
+  g.beginPath(); g.ellipse(0, -20, 17, 18, 0, 0, 7); g.fillStyle = bayang ? '#f4f2fa' : putih ? '#fff4e6' : '#e2574c'; g.fill(); garis(g, TINTA, 3.4); if (bayang) { teks(g, '?', 0, -18, 26); teks(g, '?', 0, 26, 34); } else { for (const s of [-1, 1]) { bulat(g, s * 7, -23, 4.4, '#fff'); bulat(g, s * 7, -22.5, 2.2, TINTA); } g.beginPath(); g.arc(0, -15, 7, .3, 2.84); garis(g, TINTA, 2.8); if (!putih) { g.beginPath(); g.moveTo(-8, -14.5); g.quadraticCurveTo(-3, -18.5, 0, -15); g.quadraticCurveTo(3, -18.5, 8, -14.5); garis(g, TINTA, 2.6); } }
+  g.restore();
+}
+// Truk kecil dari samping untuk soal bayangan. arah: -1 bayangan di kiri, 0 di bawah, 1 di kanan.
+function trukBayang(g, x, y, u, arah) {
+  g.save(); g.translate(x, y); g.scale(u / 100, u / 100); g.fillStyle = '#eccf98'; g.fillRect(-50, 24, 100, 26); if (arah !== null) { g.fillStyle = 'rgba(43,35,80,.62)'; g.beginPath(); if (arah) { g.moveTo(-arah * 22, 30); g.lineTo(arah * 22, 27); g.lineTo(arah * 49, 33); g.lineTo(arah * 49, 42); g.lineTo(arah * 6, 41); } else g.ellipse(0, 33, 30, 5.5, 0, 0, 7); g.fill(); }
+  g.lineJoin = 'round'; g.beginPath(); g.moveTo(-28, 14); g.lineTo(-28, 0); g.lineTo(-10, -2); g.lineTo(-4, -16); g.lineTo(15, -16); g.lineTo(19, -2); g.lineTo(28, 1); g.lineTo(28, 14); g.closePath(); g.fillStyle = '#e83e52'; g.fill(); garis(g, TINTA, 3); g.beginPath(); g.roundRect(-1, -12, 13, 10, 2); g.fillStyle = '#bfe9f7'; g.fill(); garis(g, TINTA, 2.4); for (const s of [-16, 16]) { bulat(g, s, 19, 11, TINTA); bulat(g, s, 19, 4.6, '#ffd23f'); } g.restore();
+}
+const matahari = (g, x, y, r) => { for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; g.beginPath(); g.moveTo(x + Math.cos(a) * r * 1.25, y + Math.sin(a) * r * 1.25); g.lineTo(x + Math.cos(a) * r * 1.6, y + Math.sin(a) * r * 1.6); g.lineCap = 'round'; garis(g, '#ff9d1e', r * .22); } bulat(g, x, y, r, '#ffd23f'); garis(g, TINTA, r * .13); };
+const SISI = { '-1': ['di sebelah kiri', 'on the left'], 0: ['di bawah truk', 'under the truck'], 1: ['di sebelah kanan', 'on the right'] };
+// Gambar yang jelas punya arah, untuk soal cermin.
+const BERARAH = [['🐟', 'ikan', 'fish'], ['🐘', 'gajah', 'elephant'], ['🐎', 'kuda', 'horse'], ['🚗', 'mobil', 'car'], ['🦆', 'bebek', 'duck'], ['🐢', 'kura-kura', 'turtle']];
+const emojiArah = (g, e, x, y, u, a = 1, b = 1) => { g.save(); g.translate(x, y); g.scale(a, b); emoji(g, e, 0, 0, u); g.restore(); };
+
 const RESEP = {
+  // Susunan yang harus genap: pendayung perahu atau tumpukan batu.
+  lengkap(t, tema) {
+    const [bentuk, id, en, satu1, wadah, wadahEn, maks = 8] = tema.lengkap, n = t ? t === 1 ? 5 : t === 2 ? Math.min(7, maks) : maks : 6, ada = t ? antara(t === 1 ? 2 : 1, n - 1) : antara(2, 5), jawab = t ? n - ada : ada, p = pilihAngka(jawab, 3, 9);
+    return { terpasang: ada, total: n, hitung: t < 2 ? jawab : 0, papan: jawab, gambar(g, W, H, { nyala = -1, terisi } = {}) { LENGKAP[bentuk](g, W, H, terisi && t ? n : ada, nyala < 0 ? -1 : t ? ada + nyala : nyala, t > 0 && t < 3, n); },
+      tanya: t ? [`Perlu ${n} ${id}. Kurang berapa?`, `It needs ${n} ${en}. How many more?`] : [`Ada berapa ${id}?`, `How many ${en}?`], ucap: t ? [`${wadah} perlu ${KATA[n]} ${id}. Baru ada ${KATA[ada]}. Kurang berapa?`, `${wadahEn} needs ${WORD[n]} ${en}. It has ${WORD[ada]}. How many more?`] : undefined, pilihan: p.map(angkaTombol), benar: p.indexOf(jawab), jawab: [`${KATA[jawab]} ${id}`, `${WORD[jawab]} ${jawab === 1 ? satu1 : en}`] };
+  },
+  // Pasangan ondel-ondel: bajunya sama.
+  pasangan(t) {
+    const w = acak([0, 1, 2, 3]), m = acak([0, 1, 2]), pas = [w[0], m[0]], lain = t === 0 ? [[w[1], m[0]]] : t === 1 ? [[w[1], m[0]], [w[2], m[0]]] : t === 2 ? [[w[1], m[1]], [w[0], m[1]]] : [[w[0], m[1]], [w[1], m[0]]], p = acak([pas, ...lain]), putih = Math.random() < .5, MOTIF = ['bulat-bulat', 'garis tidur', 'garis berdiri'], EN = ['dots', 'stripes', 'lines'], sebut = ([a, b]) => `${BATU[a][0]} ${MOTIF[b]}`;
+    return { gambar(g, W, H, { terisi } = {}) { ondel(g, W * .28, H * .54, H * .92, [BATU[pas[0]][1], pas[1], putih]); ondel(g, W * .72, H * .54, H * .92, [BATU[pas[0]][1], pas[1], !putih], !terisi); }, tanya: ['Mana pasangannya?', 'Find the matching one!'], ucap: ['Ondel-ondel mencari pasangannya. Bajunya sama persis. Yang mana?', 'Find the one with the same clothes!'], pilihan: p.map(k => [gbrTombol((g, l, h) => ondel(g, l / 2, h * .54, h * .94, [BATU[k[0]][1], k[1], !putih])), 'baju ' + sebut(k)]), benar: p.indexOf(pas), jawab: [`baju ${sebut(pas)}`, `${BATU[pas[0]][4]} with ${EN[pas[1]]}`] };
+  },
+  // Bayangan selalu jatuh di seberang matahari. Saat matahari tepat di atas, bayangannya di bawah.
+  bayangan(t) {
+    const balik = t === 3 && Math.random() < .6, arah = satu(t ? [-1, 0, 1] : [-1, 0, 1, 0]), p = t || !arah ? [-1, 0, 1] : acak([arah, 0]), xM = (W, a) => W / 2 - a * W * .36;
+    if (balik) { const pj = [-1, 0, 1], mata = -arah; return { gambar(g, W, H, { terisi } = {}) { g.fillStyle = '#d3effa'; g.fillRect(0, 0, W, H); g.fillStyle = '#eccf98'; g.fillRect(0, H * .77, W, H); trukBayang(g, W / 2, H * .6, H * .72, arah); if (terisi) matahari(g, xM(W, arah), H * (arah ? .24 : .13), 42); }, tanya: ['Di mana mataharinya?', 'Where is the sun?'], ucap: ['Lihat bayangannya. Di mana mataharinya?', 'Look at the shadow. Where is the sun?'], pilihan: pj.map(a => [gbrTombol((g, l, h) => { g.fillStyle = '#d3effa'; g.fillRect(0, 0, l, h); matahari(g, l / 2 + a * l * .28, h * (a ? .34 : .24), 10); trukBayang(g, l / 2, h * .74, h * .5, null); }), ['kiri', 'atas', 'kanan'][a + 1]]), benar: pj.indexOf(mata), jawab: [['di sebelah kiri', 'tepat di atas', 'di sebelah kanan'][mata + 1], ['on the left', 'right above', 'on the right'][mata + 1]] }; }
+    return { gambar(g, W, H, { terisi } = {}) { g.fillStyle = '#d3effa'; g.fillRect(0, 0, W, H); g.fillStyle = '#eccf98'; g.fillRect(0, H * .77, W, H); matahari(g, xM(W, arah), H * (arah ? .24 : .13), 42); trukBayang(g, W / 2, H * .6, H * .72, terisi ? arah : null); if (!terisi) teks(g, '?', W * .5, H * .9, 70); }, tanya: ['Di mana bayangannya?', 'Where is the shadow?'], ucap: [`Mataharinya ${arah ? arah > 0 ? 'di sebelah kiri' : 'di sebelah kanan' : 'tepat di atas'}. Di mana bayangan truknya?`, `The sun is ${arah ? arah > 0 ? 'on the left' : 'on the right' : 'right above'}. Where is the shadow?`], pilihan: p.map(a => [gbrTombol((g, l, h) => { g.fillStyle = '#d3effa'; g.fillRect(0, 0, l, h); trukBayang(g, l / 2, h * .52, h, a); }), SISI[a][0]]), benar: p.indexOf(arah), jawab: SISI[arah] };
+  },
+  // Bayangan cermin menghadap ke arah sebaliknya.
+  cermin(t) {
+    const [e, id, en] = satu(BERARAH), lain = satu(BERARAH.filter(k => k[0] !== e)), p = acak(t === 0 ? [['pas', e, -1, 1], ['lain', lain[0], -1, 1]] : t === 1 ? [['pas', e, -1, 1], ['sama', e, 1, 1]] : [['pas', e, -1, 1], ['sama', e, 1, 1], t === 2 ? ['lain', lain[0], -1, 1] : ['balik', e, -1, -1]]);
+    return { gambar(g, W, H, { terisi } = {}) { g.fillStyle = '#e6f6ff'; g.fillRect(0, 0, W, H); const c = g.createLinearGradient(W / 2, 0, W, H); c.addColorStop(0, '#c9e8f5'); c.addColorStop(.5, '#eefaff'); c.addColorStop(1, '#b5dcee'); g.fillStyle = c; g.fillRect(W / 2, 0, W / 2, H); g.fillStyle = '#c08a2e'; g.fillRect(W / 2 - 13, 0, 26, H); emojiArah(g, e, W * .25, H / 2, 290); if (terisi) emojiArah(g, e, W * .75, H / 2, 290, -1); else tanya(g, W * .75, H / 2, 200); }, tanya: ['Mana bayangan cerminnya?', 'Find the mirror picture!'], ucap: [`Ada ${id} di depan cermin. Mana bayangannya di cermin?`, `The ${en} looks in the mirror. Find the mirror picture!`], pilihan: p.map(([k, s, a, b]) => [gbrTombol((g, l, h) => emojiArah(g, s, l / 2, h / 2 + 2, 54, a, b)), { pas: 'menghadap sebaliknya', sama: 'menghadap sama', lain: 'gambar lain', balik: 'terbalik ke bawah' }[k]]), benar: p.findIndex(k => k[0] === 'pas'), jawab: [`${id} yang menghadap sebaliknya`, `the ${en} facing the other way`] };
+  },
   // Kapal pinisi punya tujuh layar. Hitung layarnya, lalu cari berapa yang belum terpasang.
   layar(t) {
     const ada = t ? antara(t === 1 ? 4 : 2, 6) : antara(2, 5), jawab = t ? 7 - ada : ada, p = pilihAngka(jawab, 3, 7);
@@ -41,14 +114,14 @@ const RESEP = {
       tanya: pendek ? ['Mana kabel paling pendek?', 'Which cable is the shortest?'] : ['Mana kabel paling panjang?', 'Which cable is the longest?'], pilihan: urut.map(i => [gambarBatu([, BATU[w[i]][1], 'M0 0']), BATU[w[i]][0]]), benar: urut.indexOf(pas), jawab: [`kabel ${BATU[w[pas]][0]}`, `the ${BATU[w[pas]][4]} cable`] };
   },
   pola(t, tema) {
-    const bentuk = satu([['AB'], ['AAB', 'ABB'], ['ABC'], ['AAB', 'ABC', 'AB']][t]), n = 6, w = acak([0, 1, 2, 3]), isi = tema.simbol, urut = Array.from({ length: n }, (_, i) => w['ABC'.indexOf(bentuk[i % bentuk.length])]), lubang = t === 3 ? antara(2, 4) : n - 1;
-    const pilih = acak([urut[lubang], ...acak(w.filter(x => x !== urut[lubang])).slice(0, t ? 2 : 1)]), nama = i => isi ? isi[i][1] : BATU[i][0], en = i => isi ? isi[i][2] : BATU[i][4];
-    const lihat = urut.map((x, i) => i === lubang ? null : x);
+    const bentuk = satu([['AB'], ['AAB', 'ABB'], ['ABC'], ['AAB', 'ABC', 'AB']][t]), n = 6, w = acak([0, 1, 2, 3]), isi = tema.simbol, M = tema.motif || BATU, petak = tema.motif ? ubin : batu, urut = Array.from({ length: n }, (_, i) => w['ABC'.indexOf(bentuk[i % bentuk.length])]), lubang = t === 3 ? antara(2, 4) : n - 1;
+    const pilih = acak([urut[lubang], ...acak(w.filter(x => x !== urut[lubang])).slice(0, t ? 2 : 1)]), nama = i => isi ? isi[i][1] : M[i][0], en = i => isi ? isi[i][2] : M[i][4];
+    const papanW = i => isi ? BATU[i][1] : M[i][5] || M[i][1], lihat = urut.map((x, i) => i === lubang ? null : x);
     return {
-      urut, lubang, warna: urut.map(i => BATU[i][1]), nada: urut.map(i => BATU[i][3]),
-      gambar(g, W, H, { nyala = -1, terisi } = {}) { const u = W / n * .88; (terisi ? urut : lihat).forEach((x, i) => { const cx = W * (i + .5) / n, cy = H / 2, k = i === nyala ? 1.12 : 1; if (x === null) kotakTanya(g, cx, cy, u); else if (isi) { g.fillStyle = BATU[x][1]; g.beginPath(); g.roundRect(cx - u * k / 2, cy - u * k / 2, u * k, u * k, 30); g.fill(); g.lineWidth = 8; g.strokeStyle = TINTA; g.stroke(); emoji(g, isi[x][0], cx, cy + 4, u * .66 * k); } else batu(g, BATU[x], cx, cy, u * k); }); },
+      urut, lubang, warna: urut.map(papanW), warnaPilihan: pilih.map(papanW), nada: urut.map(i => BATU[i][3]),
+      gambar(g, W, H, { nyala = -1, terisi } = {}) { const u = W / n * .88; (terisi ? urut : lihat).forEach((x, i) => { const cx = W * (i + .5) / n, cy = H / 2, k = i === nyala ? 1.12 : 1; if (x === null) kotakTanya(g, cx, cy, u); else if (isi) { g.fillStyle = BATU[x][1]; g.beginPath(); g.roundRect(cx - u * k / 2, cy - u * k / 2, u * k, u * k, 30); g.fill(); g.lineWidth = 8; g.strokeStyle = TINTA; g.stroke(); emoji(g, isi[x][0], cx, cy + 4, u * .66 * k); } else petak(g, M[x], cx, cy, u * k); }); },
       tanya: t === 3 ? ['Mana yang hilang?', 'What is missing?'] : ['Apa berikutnya?', 'What comes next?'], bacaan: lihat.map(x => x === null ? null : nama(x)),
-      pilihan: pilih.map(i => [isi ? `<b class="besar">${isi[i][0]}</b>` : gambarBatu(BATU[i]), nama(i)]), benar: pilih.indexOf(urut[lubang]), jawab: [nama(urut[lubang]), en(urut[lubang])]
+      pilihan: pilih.map(i => [isi ? `<b class="besar">${isi[i][0]}</b>` : tema.motif ? gbrTombol((g, l) => ubin(g, M[i], l / 2, l / 2, l * .97), 64, 64) : gambarBatu(BATU[i]), nama(i)]), benar: pilih.indexOf(urut[lubang]), jawab: [nama(urut[lubang]), en(urut[lubang])]
     };
   },
   jumlah(t, tema) {
@@ -95,7 +168,7 @@ const RESEP = {
 const tingkat = {}, sisa = new Map();
 const sudah = daftar => { let s = sisa.get(daftar); if (!s?.length) sisa.set(daftar, s = acak(daftar)); return s.pop(); };
 export const tingkatSoal = jenis => tingkat[jenis] ||= buatTingkat('reli-' + jenis, 3);
-export function buatSoal(jenis, tema = {}) {
-  const s = RESEP[jenis](tingkatSoal(jenis).nilai(), { benda: ['🪵', 'kayu', 'logs'], lawan: [['🦈', 'hiu', 'sharks'], ['🐊', 'buaya', 'crocodiles']], ...tema, sudah });
+export function buatSoal(jenis, tema = {}, tingkat = tingkatSoal(jenis).nilai()) {
+  const s = RESEP[jenis](tingkat, { benda: ['🪵', 'kayu', 'logs'], lawan: [['🦈', 'hiu', 'sharks'], ['🐊', 'buaya', 'crocodiles']], ...tema, sudah });
   return Object.assign(s, { jenis, catat: mandiri => tingkatSoal(jenis).catat(mandiri) });
 }

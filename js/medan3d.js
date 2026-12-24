@@ -57,11 +57,11 @@ export function buatMedan(scene, { tanah, mulai = -16, akhir = 160, setengah = 3
 }
 
 // Rumput dan alang-alang di tepi trek.
-export function buatRumput(scene, { mulai = -12, akhir = 155, tepi = 4.6, n = 420, warna = [0x5f9d3c, 0x7bb04a, 0x4a8434], tinggi = 1 } = {}) {
+export function buatRumput(scene, { mulai = -12, akhir = 155, tepi = 4.6, n = 420, warna = [0x5f9d3c, 0x7bb04a, 0x4a8434], tinggi = 1, dasar = () => 0 } = {}) {
   const pos = [], nor = [], idx = [];
   for (let k = 0; k < 6; k++) { const a = k * 1.05, r = .05 + k % 2 * .05, dx = cos(a), dz = sin(a), h = .26 + k % 3 * .09, o = pos.length / 3; pos.push(dx * r - dz * .028, 0, dz * r + dx * .028, dx * r + dz * .028, 0, dz * r - dx * .028, dx * (r + .05) - dz * .018, h * .6, dz * (r + .05) + dx * .018, dx * (r + .05) + dz * .018, h * .6, dz * (r + .05) - dx * .018, dx * (r + .15), h, dz * (r + .15)); for (let j = 0; j < 5; j++) nor.push(dx * .3, 1, dz * .3); idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2, o + 2, o + 3, o + 4); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx);
   const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: .85, side: THREE.DoubleSide }), n), o = new THREE.Object3D(), c = new THREE.Color();
-  for (let i = 0; i < n; i++) { const depan = i % 3 === 0, s = (.8 + acak2(i, 4) * 1.1) * tinggi; o.position.set(mulai + acak2(i, 1) * (akhir - mulai), -.05, (depan ? 1 : -1) * (tepi + acak2(i, 2) ** 2 * (depan ? 2.4 : 6))); o.rotation.y = i; o.scale.set(s, s * (.8 + acak2(i, 5) * .8), s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.set(warna[i % warna.length])); }
+  for (let i = 0; i < n; i++) { const depan = i % 3 === 0, s = (.8 + acak2(i, 4) * 1.1) * tinggi; o.position.set(mulai + acak2(i, 1) * (akhir - mulai), -.05, (depan ? 1 : -1) * (tepi + acak2(i, 2) ** 2 * (depan ? 2.4 : 6))); o.position.y += dasar(o.position.x, o.position.z); o.rotation.y = i; o.scale.set(s, s * (.8 + acak2(i, 5) * .8), s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i, c.set(warna[i % warna.length])); }
   m.receiveShadow = true; scene.add(m); return m;
 }

@@ -1,0 +1,6 @@
+// Uji di konsol: `await lembar([[x, keadaan], ...])` memainkan reli dan menyusun beberapa bingkai menjadi satu lembar gambar. Muat uji-sampai.js dulu.
+window.lembar = async (daftar, kolom = 2, lebar = 700) => {
+  const a = arena3d, isi = []; document.getElementById('lembar')?.remove(); sampai(0); await new Promise(s => setTimeout(s, 400)); a.loncatKamera();
+  for (const [x, keadaan] of daftar) { const h = sampai(x, keadaan); if (keadaan === 'tanya') for (let i = 0; i < 110; i++) a.langkah(1 / 60); const k = a.renderer.domElement, c = document.createElement('canvas'); c.width = lebar; c.height = Math.round(lebar * k.height / k.width); const g = c.getContext('2d'); g.fillStyle = '#bfe6f8'; g.fillRect(0, 0, c.width, c.height); a.renderer.render(a.scene, a.kamera); g.drawImage(k, 0, 0, c.width, c.height); g.fillStyle = '#000'; g.font = '16px sans-serif'; g.fillText(`${h[0]} x${h[1]} ${Math.round(h[3] / 1000)}k ${h[4]}`, 8, 20); isi.push(c); }
+  const d = document.createElement('div'); d.id = 'lembar'; d.style.cssText = `position:fixed;inset:0;z-index:99;background:#fff;display:grid;grid-template-columns:repeat(${kolom},1fr);gap:3px;align-content:start`; isi.forEach(c => { c.style.width = '100%'; d.append(c); }); document.body.append(d); return isi.length;
+};

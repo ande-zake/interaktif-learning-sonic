@@ -1,8 +1,8 @@
 # Riset dan rancangan: tantangan khas 12 kota
 
-24 Desember 2026. Status: dasar, Surabaya, dan Makassar sudah dibuat. Sepuluh kota lain masih rancangan.
+24 Desember 2026. Status: kedua belas kota sudah dibuat. Belum dicoba di HP sungguhan.
 
-## 1. Mengapa kota sekarang terasa sama
+## 1. Mengapa kota dulu terasa sama
 
 | Yang diperiksa di kode | Akibatnya |
 |---|---|
@@ -21,7 +21,7 @@ Setiap kota mendapat susunan jalan sendiri, satu **momen khas** yang hanya ada d
 |---|---|---|---|---|
 | **Surabaya** | Jalan kota lalu naik ke laut | Melintasi **Jembatan Suramadu**: dua menara tinggi, kabel miring, kapal lewat di bawah | Mendarat di Madura, lalu adu cepat dengan **karapan sapi** | Urutkan kabel dari pendek ke panjang |
 | **Makassar** | Lumpur, lalu pantai | Truk **terjun ke laut dan mengapung**, melewati kapal pinisi dan tebing karst, lalu naik lagi ke pasir | Melompati perahu kecil | Hitung layar pinisi yang belum terpasang |
-| **Palembang** | Tepi Sungai Musi | **Jembatan Ampera**: bagian tengahnya terangkat, perahu bidar lewat di bawah | Melompati celah saat jembatan turun | Hitung pendayung bidar |
+| **Palembang** | Tepi Sungai Musi | **Jembatan Ampera**: bagian tengahnya terangkat, perahu bidar lewat di bawah | Melompati perahu bidar | Hitung pendayung bidar yang kurang |
 | **Medan** | Jalan tanah Sumatera Utara | **Lompat batu Nias**: susunan batu makin tinggi | Melompati susunan batu | Hitung batu: berapa lagi supaya pas |
 | **Jakarta** | Aspal, jalan layang, tanpa lumpur | Naik jalan layang dan **berpacu dengan kereta MRT** | Melompat di depan Monas dan air mancur | Cari pasangan ondel-ondel |
 | **Bandung** | Hutan pinus Cikole, kebun teh, kabut | Tanjakan dan **turunan curam berlumpur** | Lompatan dari bukit teh | Melengkapi pola barisan teh |
