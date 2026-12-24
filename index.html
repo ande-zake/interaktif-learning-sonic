@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garasi Kilat</title>
+<link rel="stylesheet" href="css/garasi.css">
+</head>
+<body>
+<header>
+  <h1>Garasi Kilat</h1>
+  <nav aria-label="Halaman">
+    <button id="tabGarasi" aria-pressed="true">🔧 Garasi</button>
+    <button id="tabLuncur" aria-pressed="false">🏁 Luncur</button>
+  </nav>
+  <button id="suara" aria-label="Suara" aria-pressed="true">🔊</button>
+</header>
+
+<main>
+  <section id="garasi" aria-label="Garasi">
+    <div class="panggung">
+      <svg id="mobilBesar" viewBox="0 0 320 180" role="img"></svg>
+      <div class="lantai"></div>
+      <p id="namaMobil"></p>
+    </div>
+    <div class="alat">
+      <div id="warna" class="baris" role="group" aria-label="Warna cat"></div>
+      <div id="roda" class="baris" role="group" aria-label="Jenis roda"></div>
+      <button id="hapusFoto" hidden>🗑️ Hapus mobil ini</button>
+      <a id="ke3d" href="3d.html">✨ Lihat Si Durian 3D</a>
+      <button id="keLuncur" class="utama">Ayo meluncur! 🏁</button>
+    </div>
+    <div id="pilihan" role="group" aria-label="Pilih mobil"></div>
+    <p id="kabar" role="status"></p>
+  </section>
+
+  <section id="luncur" aria-label="Lintasan luncur" hidden>
+    <svg id="arena" viewBox="0 0 1000 470" aria-label="Papan luncur dan sepuluh bendera"></svg>
+    <div id="angka" role="group" aria-label="Tebak bendera"></div>
+    <div class="kendali">
+      <div id="tinggi" class="baris" role="group" aria-label="Tinggi papan"></div>
+      <div id="alas" class="baris" role="group" aria-label="Permukaan jalan"></div>
+      <button id="jalan" class="utama" disabled>Luncurkan!</button>
+    </div>
+    <p id="pesan" aria-live="polite"></p>
+  </section>
+</main>
+
+<dialog id="jendelaFoto" aria-labelledby="judulFoto">
+  <h2 id="judulFoto">Garasi Mainanku</h2>
+  <div id="pilihFoto">
+    <div class="baris tengah">
+      <button id="kamera" class="besar"><span>📷</span>Potret mainan</button>
+      <button id="galeri" class="besar"><span>🖼️</span>Pilih gambar</button>
+    </div>
+    <p>Untuk orang tua: letakkan mainan atau gambar di atas alas polos, lalu foto dari samping. Foto hanya disimpan di perangkat ini.</p>
+  </div>
+  <div id="aturFoto" hidden>
+    <svg id="lihatFoto" viewBox="0 0 320 180" role="img" aria-label="Pratinjau mobil"></svg>
+    <label>Hapus latar <input id="latar" type="range" min="0" max="160" step="5" value="45"></label>
+    <div class="baris tengah">
+      <button id="balikFoto" aria-pressed="false">↔️ Balik arah</button>
+      <button id="rodaFoto" aria-pressed="false">🛞 Tambah roda</button>
+    </div>
+    <label>Nama mobil <input id="namaFoto" type="text" maxlength="20" placeholder="Mobilku" autocomplete="off"></label>
+    <button id="simpanFoto" class="utama" disabled>Masukkan ke garasi</button>
+  </div>
+  <p id="pesanFoto" role="status"></p>
+  <button id="batalFoto">Tutup</button>
+  <input id="berkasKamera" type="file" accept="image/*" capture="environment" hidden>
+  <input id="berkasGaleri" type="file" accept="image/*" hidden>
+</dialog>
+
+<dialog id="jendelaHapus" aria-labelledby="tanyaHapus">
+  <h2 id="tanyaHapus"></h2>
+  <div class="baris tengah"><button id="tidakHapus" class="utama">Jangan</button><button id="yaHapus">Ya, hapus</button></div>
+</dialog>
+<script src="js/mobil.js"></script>
+<script src="js/garasi.js"></script>
+<script src="js/mainanku.js"></script>
+</body>
+</html>
