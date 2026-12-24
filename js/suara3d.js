@@ -2,9 +2,10 @@
 import { SUARA_KUASA, lapisan } from './suara-kuasa3d.js';
 const KUNCI = 'garasi-kilat-v1';
 const baca = () => { try { return JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch { return {}; } };
-let nyala = baca().suara !== false, audio;
+let nyala = baca().suara !== false, musikNyala = baca().musik !== false, audio;
 
-export const suaraNyala = () => nyala;
+export const suaraNyala = () => nyala, adaMusik = () => musikNyala;
+export function ubahMusik(v) { musikNyala = v; try { localStorage.setItem(KUNCI, JSON.stringify({ ...baca(), musik: v })); } catch { /* abaikan */ } }
 export function ubahSuara() {
   nyala = !nyala;
   if (!nyala) window.speechSynthesis?.cancel();
@@ -36,6 +37,14 @@ export const brak = () => { hembus(2600, .5, .3, 160); nada(90, .3); };
 // Semua bunyi yang bertahan lama lewat satu jalur dengan pembatas, supaya tidak pecah dan mengecil saat permainan berbicara.
 let jalur;
 function keluar() { if (!jalur) { const g = audio.createGain(), k = audio.createDynamicsCompressor(); k.threshold.value = -16; k.ratio.value = 6; g.connect(k).connect(audio.destination); jalur = g; } jalur.gain.setTargetAtTime(document.hidden || !nyala ? 0 : window.speechSynthesis?.speaking ? .4 : 1, audio.currentTime, .08); return jalur; }
+// Jalur musik: mengecil saat permainan berbicara. Kosong bila suara atau musik dimatikan, atau halaman tersembunyi.
+let musikKe;
+addEventListener('visibilitychange', () => { if (document.hidden) for (const g of [musikKe, jalur]) g?.gain.setTargetAtTime(0, audio.currentTime, .05); });
+export function jalurMusik(volume) {
+  const mau = nyala && musikNyala && !document.hidden; if (!mau) { musikKe?.gain.setTargetAtTime(0, audio.currentTime, .1); return null; }
+  if (!siap() || audio.state !== 'running') return null; if (!musikKe) { musikKe = audio.createGain(); musikKe.gain.value = 0; const k = audio.createDynamicsCompressor(); k.threshold.value = -20; k.ratio.value = 4; musikKe.connect(k).connect(audio.destination); }
+  const bicara = window.speechSynthesis?.speaking; musikKe.gain.setTargetAtTime(volume * (bicara ? .3 : 1), audio.currentTime, bicara ? .08 : .4); return { audio, ke: musikKe };
+}
 // Suara kekuatan satu truk: mulai, selama ditahan, lalu lepas.
 export function buatSuaraKuasa(id) {
   const R = SUARA_KUASA[id] || SUARA_KUASA.macan; let L = null, ke = null;

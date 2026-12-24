@@ -1,7 +1,7 @@
 // Bagian bersama permainan khusus: pemandangan, kamera, konfeti, pesan, tombol, dan tingkat.
 import * as THREE from 'three';
 import { buatStudio, CAT } from './studio3d.js';
-import { nada, ubahSuara, suaraNyala } from './suara3d.js';
+import { nada, ubahSuara, adaMusik, ubahMusik, suaraNyala } from './suara3d.js';
 import { pesan, ulangi as ucapLagi } from './bahasa3d.js';
 import { telur, adonan, pahat } from './pahat3d.js';
 import { teksturButir } from './medan3d.js';
@@ -43,7 +43,7 @@ function daunKelapa() {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
-export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon = 2.3, kosong = [0, 0], jauhPohon = 6.5, celah = 0, polos = false, kelapa = false, laut = [], dasarLaut = () => 0, rentang = [-130, 210], warna: W = {} } = {}) {
+export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon = 2.3, kosong = [0, 0], jauhPohon = 6.5, celah = 0, polos = false, kelapa = false, musik = false, laut = [], dasarLaut = () => 0, rentang = [-130, 210], warna: W = {} } = {}) {
   W = { rumput: 0x6fae55, bukit: [0x58924a, 0x4c8743, 0x5f9a4e, 0x538d47], kabut: 0xcdeefb, tajuk: 0x47a043, ...W };
   const kanvas = $('kanvas'), { renderer, scene, matahari, jagaKualitas } = buatStudio(kanvas, { luas, bayangan: 1024 });
   scene.fog = new THREE.Fog(W.kabut, 26, 66);
@@ -140,8 +140,9 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
   }
   const rayakan = p => { [523, 659, 784].forEach((f, i) => nada(f, .3, i * .13)); sembur(p, 90, CAT.map(c => c[1])); };
 
-  const tandaSuara = () => { $('suara').textContent = suaraNyala() ? '🔊' : '🔇'; $('suara').setAttribute('aria-pressed', suaraNyala()); };
-  $('suara').onclick = () => { ubahSuara(); tandaSuara(); }; tandaSuara();
+  // Di halaman bermusik, tombol suara berputar: musik dan suara, suara saja, lalu diam.
+  const tandaSuara = () => { $('suara').textContent = !suaraNyala() ? '🔇' : musik && adaMusik() ? '🎵' : '🔊'; $('suara').setAttribute('aria-pressed', suaraNyala()); if (musik) $('suara').setAttribute('aria-label', !suaraNyala() ? 'Diam' : adaMusik() ? 'Musik dan suara' : 'Suara tanpa musik'); };
+  $('suara').onclick = () => { if (musik && suaraNyala() && adaMusik()) ubahMusik(false); else { ubahSuara(); if (musik && suaraNyala()) ubahMusik(true); } tandaSuara(); }; tandaSuara();
 
   function jalankan(langkahMain, mulaiMain, ulangi) {
     let waktu = 0;

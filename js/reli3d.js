@@ -7,6 +7,7 @@ import { nada, buatMesin, buatSorak, letupan, hembus, cebur, brak } from './suar
 import { label, modus, KATA } from './bahasa3d.js';
 import { buatEfek, pasangNos } from './efek3d.js';
 import { pasangKuasa } from './kuasa3d.js';
+import { buatMusik } from './musik3d.js';
 import { buatMedan, buatRumput } from './medan3d.js';
 import { buatSoal, BATU } from './soal3d.js';
 import { buatIkon } from './ikon3d.js';
@@ -34,7 +35,7 @@ export function mulai(opsi = RAWA) {
   // laut: { muka, daftar: [[awal, akhir]] }. jembatan: { awal, akhir, celah, menara, tinggi }. rakit: [[awal, akhir, tinggi]].
   const LT = opsi.laut?.daftar || [], MUKA = opsi.laut?.muka ?? -9, JB = opsi.jembatan, RAKIT = opsi.rakit || []; let jamLaut = 0;
   const diLaut = (x, r = 0) => LT.some(([a, b]) => x > a - r && x < b + r), diDek = x => !!JB && x >= JB.awal && x <= JB.akhir;
-  const arena = buatArena({ luas: 7.5, pohon: 78, awalPohon: -14, jarakPohon: 2.7, jauhPohon: 8.2, celah: 5.2, kelapa: opsi.kelapa, warna, laut: LT, dasarLaut: x => cekung(x, LT), rentang: [-130, 250] }), { scene, taruh, pesan, lihat } = arena, efek = buatEfek(scene, arena.kamera, arena.renderer, tenang), mesin = buatMesin(), sorak = buatSorak();
+  const arena = buatArena({ luas: 7.5, pohon: 78, awalPohon: -14, jarakPohon: 2.7, jauhPohon: 8.2, celah: 5.2, kelapa: opsi.kelapa, musik: true, warna, laut: LT, dasarLaut: x => cekung(x, LT), rentang: [-130, 250] }), { scene, taruh, pesan, lihat } = arena, efek = buatEfek(scene, arena.kamera, arena.renderer, tenang), mesin = buatMesin(), sorak = buatSorak(), musik = buatMusik(opsi.musik || opsi.id);
   const tema = { ...opsi.tema };
   const jurang = daftarR.map(([r], i) => r === 'jembatan' || r === 'angkat' ? [X[i] - 2.7, X[i] + 2.7, 1.5] : null).filter(Boolean), kubang = [...KUBANG, ...daftarR.map(([r], i) => r === 'teman' ? [X[i] - .4, X[i] + 5.2] : null).filter(Boolean)];
   const dasar = x => {
@@ -212,9 +213,9 @@ export function mulai(opsi = RAWA) {
     if (v && (keadaan === 'siap' || keadaan === 'turbo')) { hembus(5200, .4, .09, 2400, 'highpass'); if (!tenang) for (let i = 0; i < 10; i++) { const { p, a } = T[0].nos.ujung(i); efek.asap(p, a.clone().multiplyScalar(2 + i % 3).add(V(0, .4, (i % 5 - 2) * .3)), .3, 0xffffff, .6, .5); } }
     if (!v && sisaNos <= 0 && T[0].nos.nilai() > .25) letup = .45;
   }
-  let sudahSalam = false;
+  let sudahSalam = false, bunyiMulai = false;
   function mulaiPilih() {
-    keadaan = 'pilih'; aturUlang();
+    keadaan = 'pilih'; bunyiMulai = true; aturUlang();
     if (!opsi.pilihJenis) { if (!opsi.salam || sudahSalam) return mulaiMain(null); sudahSalam = true; pesan(...opsi.salam); return arena.tombol([[label('Mulai! 🏁', 'Start!'), '', () => mulaiMain(null), 'utama']]); }
     pesan('Mau tantangan apa?', 'Pick a challenge!');
     arena.tombol([['🎲', 'Campur', 'Mix', null], ['🧩', 'Pola', 'Patterns', 'pola'], ['➕', 'Jumlah', 'Adding', 'jumlah'], ['🔤', 'Kata', 'Words', 'kata']].map(([e, id, en, j]) => [`${e} ${label(id, en)}`, id, () => mulaiMain(j), 'tema']));
@@ -292,7 +293,9 @@ export function mulai(opsi = RAWA) {
     if (karapan) { const jalan = keadaan === 'lompat' && P.x > H.karapan - 12 || keadaan === 'selesai'; karapan.pasangan.forEach((p, i) => { const batasX = AKHIR + 7 - i * 1.6, m = jalan ? min(max(0, (batasX - p.x) * 1.4), THREE.MathUtils.clamp(7.6 + (P.x + (i ? 3.2 : 5.6) + sin(jam * 1.1 + i * 2) * 1.3 - p.x) * .8, 5.5, 12.5)) : 0; p.v += (m - p.v) * (1 - exp(-dt * 2.6)); p.x += p.v * dt; }); const tampak = P.x > H.karapan - 45; karapan.pasangan.forEach(p => { p.g.visible = tampak; }); if (tampak) karapan.maju(dt, t, karapan.pasangan[0].v, x => medan.tinggi(x, -6.6), efek); }
     for (const [i, [x, c]] of (opsi.cerita || []).entries()) if (!ceritaKe.has(i) && P.x > x && ['jalan', 'lompat'].includes(keadaan)) { ceritaKe.add(i); pesan(...c); }
     // Penonton duduk tenang saat soal muncul, lalu bersorak saat truk beraksi.
-    const diam = keadaan === 'tanya' || keadaan === 'pilih'; semangat = { hitung: .5, jalan: .38, tanya: 0, salah: .3, benar: .8, siap: .55, nos: 1, turbo: .6, lompat: 1, selesai: 1 }[keadaan] ?? .25; penonton.maju(dtAsli, t, semangat, diam, P.x); sorak.atur(keadaan === 'selesai' && P.x > AKHIR + 5.5 ? .45 : semangat, dtAsli);
+    const diam = keadaan === 'tanya' || keadaan === 'pilih'; semangat = { hitung: .5, jalan: .38, tanya: 0, salah: .3, benar: .8, siap: .55, nos: 1, turbo: .6, lompat: 1, selesai: 1 }[keadaan] ?? .25; penonton.maju(dtAsli, t, semangat, diam, P.x);
+    // Musik daerah: pelan dan tanpa gendang saat soal, ramai saat NOS, lompatan, dan garis akhir. musikLanjut: [x, lagu] setelah menyeberang.
+    if (opsi.musikLanjut) musik.ganti(P.x > opsi.musikLanjut[0] ? opsi.musikLanjut[1] : opsi.musik || opsi.id); if (bunyiMulai) musik.maju(['nos', 'lompat'].includes(keadaan) || keadaan === 'selesai' && P.x < AKHIR + 5.5 ? 2 : ['tanya', 'salah', 'pilih'].includes(keadaan) ? 0 : 1, keadaan === 'tanya' || keadaan === 'salah' ? .4 : 1); sorak.atur(keadaan === 'selesai' && P.x > AKHIR + 5.5 ? .45 : semangat, dtAsli);
     const nos = P.nos.nilai(); if (['jalan', 'siap', 'nos', 'turbo', 'lompat', 'hitung', 'tanya'].includes(keadaan)) mesin.atur(min(1, P.v / 12 + (P.gas ? .16 : .04)), nos > .6 ? 1 : 0);
     medan.maju(dt); efek.maju(dt, (x, z) => medan.tinggi(x, z), nos > .6 && P.v > 7 ? 1 : 0, P.x);
 

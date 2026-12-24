@@ -8,6 +8,7 @@ import { buatEfek, pasangNos } from './efek3d.js';
 import { teksturButir } from './medan3d.js';
 import { nada, hembus, letupan } from './suara3d.js';
 import { label } from './bahasa3d.js';
+import { buatMusik } from './musik3d.js';
 
 const K = 1.6, { sin, cos, max, min, exp, PI, hypot } = Math, tempat = (b, l) => [(b - 118) * K, -(l + 2.5) * K], DARAT = .42;
 // Garis pantai: bujur, lintang.
@@ -27,7 +28,7 @@ const KECIL = [[128.2, -3.78, .36, .2], [107.9, -2.85, .4, .35], [97.6, 1.1, .3,
 const TETANGGA = [[109.6, 2, 111.3, 2.35, 111.4, 2.9, 113, 3.2, 114, 4.6, 115.1, 5, 116.1, 6.2, 116.8, 7, 117.7, 6.4, 118.1, 5.8, 119.2, 5.2, 118.3, 4.5, 117.6, 4.15, 115.8, 4.2, 115.6, 3.3, 115, 2.5, 114.6, 1.5, 113.7, 1.3, 112.5, 1.55, 111.8, 1.05, 110.5, .9, 109.7, 1.5], [141, -2.6, 142.5, -3.2, 144.5, -3.85, 145.8, -5.2, 147.8, -6.1, 147, -6.8, 148.5, -8.6, 150.5, -10.5, 147.2, -9.5, 145, -7.7, 143.5, -8.5, 142.5, -9.3, 141, -9.1], [100.1, 6.5, 102.1, 6.2, 103.4, 4.8, 103.5, 2.7, 104.2, 1.4, 103.4, 1.4, 101.3, 2.9, 100.6, 4.2], [124.9, -8.95, 126.6, -8.5, 127.3, -8.4, 126.5, -8.95, 125.1, -9.4]];
 
 export function mulai() {
-  const arena = buatArena({ polos: true, luas: 11, warna: { kabut: 0xbfe9f7 } }), { scene, taruh, lihat, pesan } = arena, efek = buatEfek(scene, arena.kamera, arena.renderer, tenang); scene.fog.near = 60; scene.fog.far = 130;
+  const arena = buatArena({ polos: true, musik: true, luas: 11, warna: { kabut: 0xbfe9f7 } }), { scene, taruh, lihat, pesan } = arena, efek = buatEfek(scene, arena.kamera, arena.renderer, tenang); arena.kamera.far = 420; arena.kamera.updateProjectionMatrix();
   const titik = d => { const a = []; for (let i = 0; i < d.length; i += 2) { const [x, z] = tempat(d[i], d[i + 1]); a.push(new THREE.Vector2(x, -z)); } return a; };
   // Laut dengan alur ombak lembut, dangkal di dekat pantai.
   const waktu = { value: 0 }, laut = new THREE.MeshStandardMaterial({ color: 0x2f9fd0, roughness: .5 }); laut.onBeforeCompile = s => { s.uniforms.waktu = waktu; s.vertexShader = 'varying vec2 vL;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=position.xz;'); s.fragmentShader = 'uniform float waktu;varying vec2 vL;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec2 q=vL+vec2(sin(vL.y*.7+waktu*.3),cos(vL.x*.6-waktu*.25))*.6;float o=sin(q.x*1.7+sin(q.y*2.1+waktu*.5))*sin(q.y*2.3+sin(q.x*1.3-waktu*.4));float w=fwidth(o)*1.5;diffuseColor.rgb*=.94+.07*sin(vL.x*.21)*cos(vL.y*.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.62,.88,.96),smoothstep(.975-w,.985+w,o)*.4*smoothstep(.25,.6,sin(vL.x*.33+1.)*sin(vL.y*.41)+.35));'); };
@@ -62,16 +63,34 @@ export function mulai() {
 
   /* truk */
   const SK = .2, m = buatMobil(), truk = new THREE.Group(), nos = pasangNos(m); m.mobil.scale.setScalar(SK); truk.add(m.mobil); scene.add(truk);
+  const musik = buatMusik(kotaDipilih(), .7); let bunyiMulai = false;
+  // Peta bisa digeser dengan jari atau tetikus, dan didekatkan dengan cubitan atau roda. bebas: titik pandang selama digeser.
+  let bebas = null;
   let kini = kota.find(k => k.id === kotaDipilih()), jalan = null, semua = false, arah = 0, jam = 0; const parkir = k => V(k.x + .1, DARAT + .06, k.z + .78); truk.position.copy(parkir(kini));
-  const tombol = () => arena.tombol([['<b class="besar">◀</b>', 'Kota sebelumnya', () => geser(-1), 'panah'], [label(`▶ Main di ${kini.nama}!`, `Play in ${kini.nama}!`), '', main, 'utama kota'], ['<b class="besar">▶</b>', 'Kota berikutnya', () => geser(1), 'panah'], [semua ? '🔍' : '🗺️', semua ? 'Dekatkan peta' : 'Lihat semua kota', () => { semua = !semua; tombol(); }, 'panah']]);
+  const tombol = () => arena.tombol([['<b class="besar">◀</b>', 'Kota sebelumnya', () => geser(-1), 'panah'], [label(`▶ Main di ${kini.nama}!`, `Play in ${kini.nama}!`), '', main, 'utama kota'], ['<b class="besar">▶</b>', 'Kota berikutnya', () => geser(1), 'panah'], [semua || bebas ? '🔍' : '🗺️', semua || bebas ? 'Kembali ke truk' : 'Lihat semua kota', () => { semua = !semua && !bebas; bebas = null; tombol(); }, 'panah']]);
   const main = () => { simpanCatatan({ akhir: kini.id }); location.href = 'main3d.html?main=kota&kota=' + kini.id; };
   const geser = d => pergi(urut[(urut.indexOf(kini) + d + urut.length) % urut.length]);
   const cerita = () => pesan(`${kini.nama}, ${kini.id === 'labuanbajo' ? 'di Pulau Flores' : kini.id === 'denpasar' ? 'di Pulau Bali' : kini.id === 'ambon' ? 'di Kepulauan Maluku' : 'di Pulau ' + kini.pulau[0]}. ${kini.sapa[0]}`, `${kini.nama}, ${kini.pulau[1]}. ${kini.sapa[1]}`);
   function pergi(k) {
-    if (k === kini && !semua) return main(); if (k === kini) { semua = false; tombol(); return cerita(); }
-    const a = truk.position.clone(), b = parkir(k), d = a.distanceTo(b); jalan = { a, b, t: 0, lama: tenang ? .01 : min(1.9, .7 + d * .05), tinggi: 1.2 + d * .13 }; kini = k; semua = false; simpanCatatan({ akhir: k.id }); hembus(5200, .5, .08, 2400, 'highpass'); tombol(); cerita();
+    const jauh = semua || bebas; bebas = null; if (k === kini && !jauh) return main(); if (k === kini) { semua = false; tombol(); return cerita(); }
+    const a = truk.position.clone(), b = parkir(k), d = a.distanceTo(b); jalan = { a, b, t: 0, lama: tenang ? .01 : min(1.9, .7 + d * .05), tinggi: 1.2 + d * .13 }; kini = k; semua = false; musik.ganti(k.id); simpanCatatan({ akhir: k.id }); hembus(5200, .5, .08, 2400, 'highpass'); tombol(); cerita();
   }
   arena.ketuk(sentuh, o => pergi(o.userData.k));
+  const kanvas = arena.renderer.domElement, jari = new Map(), sinar = new THREE.Raycaster(), bidang = new THREE.Plane(V(0, 1, 0), -DARAT), batas = THREE.MathUtils.clamp; let digeser = false, cubit = 0, luncur = { x: 0, z: 0 }; kanvas.style.touchAction = 'none'; kanvas.style.cursor = 'grab';
+  // Mulai bebas dari yang sedang terlihat. Dari tampilan semua kota, peta mendekat ke tempat yang disentuh.
+  const lepaskan = e => { if (bebas) return; if (semua) { const r = kanvas.getBoundingClientRect(), p = V(0, 0, 0); sinar.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), arena.kamera); sinar.ray.intersectPlane(bidang, p); bebas = { x: batas(p.x, -36, 37), z: batas(p.z, -12, 11), zum: 2 }; semua = false; } else bebas = { x: lihat.incar.x, z: lihat.incar.z, zum: 1 }; tombol(); };
+  const zum = (k, e) => { lepaskan(e); bebas.zum = batas(bebas.zum * k, .75, 3.6); };
+  kanvas.addEventListener('pointerdown', e => { if (e.button) return; jari.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }); if (jari.size === 1) digeser = false; cubit = 0; luncur = { x: 0, z: 0 }; try { kanvas.setPointerCapture(e.pointerId); } catch { /* tidak wajib */ } });
+  kanvas.addEventListener('pointermove', e => {
+    const j = jari.get(e.pointerId); if (!j) return; const dx = e.clientX - j.x, dy = e.clientY - j.y; if (!digeser && jari.size === 1 && hypot(e.clientX - j.x0, e.clientY - j.y0) < 9) return;
+    j.x = e.clientX; j.y = e.clientY; digeser = true; kanvas.style.cursor = 'grabbing'; lepaskan(e);
+    if (jari.size > 1) { const [a, b] = [...jari.values()], l = hypot(a.x - b.x, a.y - b.y); if (cubit) zum(cubit / max(l, 1), e); cubit = l; }
+    const satuan = 2 * arena.kamera.position.distanceTo(lihat.incar) * Math.tan(arena.kamera.fov * PI / 360) / kanvas.clientHeight / jari.size, miring = lihat.arah.y / lihat.arah.length(); geserPandang(-dx * satuan, -dy * satuan / miring); const kini = performance.now(), lama = max(8, kini - (luncur.t || kini - 16)) / 1000; luncur = { x: batas(-dx * satuan / lama, -26, 26) * .4 + luncur.x * .6, z: batas(-dy * satuan / miring / lama, -26, 26) * .4 + luncur.z * .6, t: kini };
+  });
+  function geserPandang(x, z) { bebas.x = batas(bebas.x + x, -36, 37); bebas.z = batas(bebas.z + z, -12, 11); }
+  const angkat = e => { if (!jari.delete(e.pointerId)) return; cubit = 0; kanvas.style.cursor = 'grab'; if (performance.now() - (luncur.t || 0) > 90 || tenang) luncur = { x: 0, z: 0 }; }; kanvas.addEventListener('pointerup', angkat); kanvas.addEventListener('pointercancel', angkat);
+  kanvas.addEventListener('click', e => { if (digeser) { e.stopImmediatePropagation(); digeser = false; } }, true);
+  kanvas.addEventListener('wheel', e => { e.preventDefault(); zum(exp(batas(e.deltaY, -120, 120) * .0016), e); }, { passive: false });
 
   const langkah = arena.jalankan((dt, t) => {
     jam += dt; waktu.value = t; let laju = 0, api = 0;
@@ -82,8 +101,10 @@ export function mulai() {
     } else { const s = Math.atan2(sin(-arah), cos(-arah)); arah += s * (1 - exp(-dt * 4)); truk.rotation.set(0, arah, 0); }
     m.roda.forEach(r => { r.rotation.z -= r.userData.arah * laju * dt; }); m.gerak?.(dt, laju, t, nos.nilai()); nos.maju(dt, t, api, efek, SK, tenang); efek.maju(dt, () => 0);
     const tegak = arena.kamera.aspect < 1;
-    kota.forEach(k => { const p = k === kini; k.besar += ((p ? 1.12 : .8) - k.besar) * (1 - exp(-dt * 6)); k.loncat = max(0, (k.loncat || 0) - dt * 1.6); const l = 1 + (tenang ? 0 : sin(k.loncat * PI * 2) * k.loncat * .16); k.ikon3.scale.set(k.besar / l ** .5, k.besar * l, k.besar / l ** .5); const u = semua ? (tegak ? 1.5 : 1.15) : p ? .62 : .42; k.nama3.scale.set(k.nama3.userData.l * u, u, 1); k.nama3.position.set(0, k.besar * 1.8 + .35 + u * .3 + (p && !tenang ? sin(t * 2.4) * .05 : 0), 0); k.nama3.visible = !semua || !tegak || p; });
-    if (semua) { lihat.incar.set(.6, 0, .3); lihat.arah.set(0, 1.25, .75); lihat.lebar = 85; lihat.tinggi = 30; lihat.cepat = 2.4; } else { lihat.incar.set(truk.position.x, .75 + max(0, truk.position.y - .5) * .5, truk.position.z - .7); lihat.arah.set(0, .72, 1); lihat.lebar = tegak ? 6.6 : 14; lihat.tinggi = tegak ? 8 : 7.6; lihat.cepat = 3.4; }
-  }, () => { tombol(); const n = banyakStempel(); pesan(`Mau ke kota mana? ${n ? `Stempelmu ${n} dari ${kota.length}.` : ''}`.trim(), `Which city? ${n ? `${n} of ${kota.length} stamps.` : ''}`.trim()); }, cerita);
-  arena.loncatKamera(); window.arena3d = { langkah, ...arena, kota, pergi, geser, lihatSemua: v => { semua = v; tombol(); }, info: () => ({ kini: kini.id, jalan: !!jalan, semua }) };
+    kota.forEach(k => { const p = k === kini; k.besar += ((p ? 1.12 : .8) - k.besar) * (1 - exp(-dt * 6)); k.loncat = max(0, (k.loncat || 0) - dt * 1.6); const l = 1 + (tenang ? 0 : sin(k.loncat * PI * 2) * k.loncat * .16); k.ikon3.scale.set(k.besar / l ** .5, k.besar * l, k.besar / l ** .5); const u = semua ? (tegak ? 1.5 : 1.15) : (p ? .62 : .42) * (bebas ? max(1, bebas.zum * .75) : 1); k.nama3.scale.set(k.nama3.userData.l * u, u, 1); k.nama3.position.set(0, k.besar * 1.8 + .35 + u * .3 + (p && !tenang ? sin(t * 2.4) * .05 : 0), 0); k.nama3.visible = !semua || !tegak || p; });
+    { const d = arena.kamera.position.distanceTo(lihat.incar); scene.fog.near = max(60, d * 1.15); scene.fog.far = max(130, d * 1.9); }
+    if (bunyiMulai) musik.maju(1); if (bebas && !jari.size && hypot(luncur.x, luncur.z) > .05) { const k = exp(-dt * 6); geserPandang(luncur.x * dt, luncur.z * dt); luncur.x *= k; luncur.z *= k; }
+    if (bebas) { const b = bebas.zum; lihat.incar.set(bebas.x, .5, bebas.z); lihat.arah.set(0, .72 + min(.5, (b - 1) * .16), 1); lihat.lebar = (tegak ? 6.6 : 14) * b; lihat.tinggi = (tegak ? 8 : 7.6) * b; lihat.cepat = jari.size ? 18 : 6; } else if (semua) { lihat.incar.set(.6, 0, .3); lihat.arah.set(0, 1.25, .75); lihat.lebar = 85; lihat.tinggi = 30; lihat.cepat = 2.4; } else { lihat.incar.set(truk.position.x, .75 + max(0, truk.position.y - .5) * .5, truk.position.z - .7); lihat.arah.set(0, .72, 1); lihat.lebar = tegak ? 6.6 : 14; lihat.tinggi = tegak ? 8 : 7.6; lihat.cepat = 3.4; }
+  }, () => { bunyiMulai = true; tombol(); const n = banyakStempel(); pesan(`Geser petanya, lalu pilih kota! ${n ? `Stempelmu ${n} dari ${kota.length}.` : ''}`.trim(), `Drag the map and pick a city! ${n ? `${n} of ${kota.length} stamps.` : ''}`.trim()); }, cerita);
+  arena.loncatKamera(); window.arena3d = { langkah, ...arena, kota, pergi, geser, lihatSemua: v => { semua = v; tombol(); }, info: () => ({ kini: kini.id, jalan: !!jalan, semua, bebas: bebas && { ...bebas } }) };
 }

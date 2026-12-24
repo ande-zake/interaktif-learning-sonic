@@ -272,6 +272,8 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 
 **Kota dengan jalan sendiri:** Surabaya (peti kemas di pelabuhan, menyambung kabel Jembatan Suramadu, melompat ke Madura, lalu balapan dengan karapan sapi) dan Makassar (lumpur, terjun ke laut dan mengapung, melengkapi tujuh layar pinisi, tebing karst, lalu melompati perahu). Sepuluh kota lain masih memakai susunan jalan yang sama. Rancangannya ada di `RISET-KOTA.md`.
 
+**Musik:** setiap kota punya lagu karangan sendiri dengan warna alat musik daerahnya, misalnya saron dan bonang di Surabaya, saronen setelah tiba di Madura, serta kecapi, gandrang, dan puik-puik di Makassar. Musik mengecil dan tanpa gendang saat soal muncul, mengecil saat permainan berbicara, dan ramai saat NOS. Tiruan alat musiknya dibuat dengan sintesis, jadi belum tentu persis seperti aslinya.
+
 **Penonton:** bersorak saat NOS, lompatan, dan garis akhir. Mereka duduk dan diam saat soal muncul.
 
 **Kekuatan:** tampilan dan suaranya berbeda, tenaganya sama. Capung dan Naga bersayap, jadi lompatannya sekitar 1,5 dan 1,9 kali lebih jauh selama tombol ditahan. Paus paling cepat di air. Semua truk tetap bisa menyelesaikan semua kota.
