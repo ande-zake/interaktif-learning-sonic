@@ -1,8 +1,11 @@
-// Trek Lumpur: tahan Gas, lompati gundukan, dan kumpulkan sepuluh bintang. Tanpa waktu dan tanpa kalah.
+// Trek Lumpur: tahan Gas, lompati gundukan, dan kumpulkan sepuluh bintang. Setiap tiga bintang, kekuatan truk menyala sebentar. Tanpa waktu dan tanpa kalah.
 import * as THREE from 'three';
 import { $, V, S, KATA, WORD, tenang, buatArena } from './arena3d.js';
 import { buatMobil, mobilDipilih } from './mobil3d.js';
-import { nada } from './suara3d.js';
+import { nada, buatMesin, cebur, letupan } from './suara3d.js';
+import { buatEfek, pasangNos } from './efek3d.js';
+import { pasangKuasa } from './kuasa3d.js';
+import { buatMedan, buatRumput } from './medan3d.js';
 import { label } from './bahasa3d.js';
 
 const SK = .5, AKHIR = 92, G = 13;
@@ -15,25 +18,13 @@ const tanah = x => GUNDUK.reduce((y, [c, w, h]) => y + (Math.abs(x - c) < w ? h 
 const berlumpur = x => LUMPUR.some(([a, b]) => x > a && x < b);
 
 export function mulai() {
-  const arena = buatArena({ pohon: 48, awalPohon: -12 }), { scene, taruh, pesan, lihat } = arena;
+  const arena = buatArena({ pohon: 48, awalPohon: -12, celah: 3.4 }), { scene, taruh, pesan, lihat } = arena;
   const id = mobilDipilih() === 'durian' ? 'landak' : mobilDipilih();
 
-  const s = new THREE.Shape(); s.moveTo(-14, -.3);
-  for (let x = -14; x <= AKHIR + 16; x += .2) s.lineTo(x, tanah(x));
-  s.lineTo(AKHIR + 16, -.3); s.closePath();
-  taruh(new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: false }).translate(0, 0, -1.6), S(0xb37a45, .95));
-  // Lumpur mengilap mengikuti bentuk tanah.
-  for (const [a, b] of LUMPUR) {
-    const g = new THREE.PlaneGeometry(b - a, 2.7, 40, 10).rotateX(-Math.PI / 2).translate((a + b) / 2, 0, 0), p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const u = (p.getX(i) - a) / (b - a) * 2 - 1, z = p.getZ(i) / 1.35, l = Math.hypot(u, z), t = Math.max(Math.abs(u), Math.abs(z)), f = l ? t / l : 1; // kotak menjadi lonjong
-      p.setX(i, (a + b) / 2 + u * f * (b - a) / 2); p.setZ(i, z * f * 1.35); p.setY(i, tanah(p.getX(i)) + .02 + .012 * Math.sin(p.getX(i) * 7 + p.getZ(i) * 5));
-    }
-    g.computeVertexNormals(); taruh(g, S(0x4d2c17, .16), false);
-  }
+  const medan = buatMedan(scene, { tanah, mulai: -14, akhir: AKHIR + 16, setengah: 2.1, kubang: LUMPUR }); buatRumput(scene, { mulai: -12, akhir: AKHIR + 14, tepi: 3.3, n: 260 });
   // Ban bekas berwarna sebagai pembatas.
   const ban = new THREE.InstancedMesh(new THREE.TorusGeometry(.24, .11, 12, 28).rotateX(Math.PI / 2), S(0xffffff, .6), 104);
-  for (let i = 0; i < 104; i++) { const x = -3 + (i >> 1) * 1.95; ban.setMatrixAt(i, new THREE.Matrix4().setPosition(x, .1, i % 2 ? 2.05 : -2.05)); ban.setColorAt(i, new THREE.Color([0xe83e52, 0xfff0cf][(i >> 1) % 2])); }
+  for (let i = 0; i < 104; i++) { const x = -3 + (i >> 1) * 1.95; ban.setMatrixAt(i, new THREE.Matrix4().setPosition(x, medan.tinggi(x, i % 2 ? 2.7 : -2.7) + .09, i % 2 ? 2.7 : -2.7)); ban.setColorAt(i, new THREE.Color([0xe83e52, 0xfff0cf][(i >> 1) % 2])); }
   ban.castShadow = true; scene.add(ban);
   // Gerbang akhir.
   for (const z of [-1.9, 1.9]) taruh(new THREE.CylinderGeometry(.14, .16, 3.6, 18).translate(AKHIR, 1.8, z), S(0x0d8f80, .4));
@@ -44,12 +35,13 @@ export function mulai() {
   const bintang = BINTANG.map(x => { const m = taruh(gBintang, matBintang); m.position.set(x, tanah(x) + 1.9, 0); return { m, x, y: tanah(x) + 1.9, ambil: 0 }; });
 
   const truk = buatMobil(id), SUMBU = truk.sumbu * SK, mobil = new THREE.Group(); truk.mobil.scale.setScalar(SK); mobil.add(truk.mobil); scene.add(mobil);
+  const efek = buatEfek(scene, arena.kamera, arena.renderer, tenang), nos = pasangNos(truk), kuasa = pasangKuasa(id, truk, scene, { tenang }), mesin = buatMesin(), D = { x: 0, z: 0, v: 0, skala: SK, tanah }; let sakti = 0, kotor = 0;
   let x = 0, v = 0, y = 0, vy = 0, gas = false, dorong = 0, keadaan = 'siap', dapat = 0, cip = 0;
   const bawah = x => (tanah(x - SUMBU) + tanah(x + SUMBU)) / 2, lereng = x => (tanah(x + SUMBU) - tanah(x - SUMBU)) / (2 * SUMBU);
   y = bawah(0);
 
   function mulaiMain() {
-    x = 0; v = vy = dorong = 0; y = bawah(0); gas = false; dapat = 0; keadaan = 'main';
+    x = 0; v = vy = dorong = 0; y = bawah(0); gas = false; dapat = 0; sakti = kotor = 0; truk.kotor(0); keadaan = 'main';
     bintang.forEach(b => { b.ambil = 0; b.m.visible = true; b.m.scale.setScalar(1); });
     pesan(...AJAK);
     arena.tombol([[label('Gas! 🚀', 'Go!'), '', () => {}, 'utama gas']]);
@@ -60,10 +52,10 @@ export function mulai() {
   }
   const kPos = V(0, 0, 0);
   const langkah = arena.jalankan((dt, t) => {
-    dorong = Math.max(0, dorong - dt);
-    const napak = y <= bawah(x) + .02, lumpur = napak && berlumpur(x), injak = keadaan === 'main' && (gas || dorong > 0);
-    const maks = lumpur ? 3.4 : 8;
-    if (napak) { v += ((injak ? 6.5 : 0) - 1.6 * lereng(x)) * dt; v -= v * (lumpur ? 1.6 : injak ? .35 : 1.1) * dt; if (v > maks) v += (maks - v) * (1 - Math.exp(-dt * 4)); }
+    dorong = Math.max(0, dorong - dt); if (sakti > 0 && (sakti -= dt) <= 0) { nos.letup(); letupan(); }
+    const napak = y <= bawah(x) + .02, lumpur = napak && berlumpur(x), injak = keadaan === 'main' && (gas || dorong > 0 || sakti > 0);
+    const maks = sakti > 0 ? 10 : lumpur ? 3.4 : 8;
+    if (napak) { v += ((injak ? sakti > 0 ? 9 : 6.5 : 0) - 1.6 * lereng(x)) * dt; v -= v * (lumpur ? 1.6 : injak ? .35 : 1.1) * dt; if (v > maks) v += (maks - v) * (1 - Math.exp(-dt * 4)); }
     if (injak) v = Math.max(v, 1.2); // selalu kuat menanjak
     v = Math.max(keadaan === 'main' && napak && !injak && Math.abs(lereng(x)) > .12 ? -2 : 0, v);
     if (x <= 0 && v < 0) v = 0;
@@ -71,22 +63,24 @@ export function mulai() {
     // Ikuti tanah; bila tanah turun lebih cepat daripada gravitasi, truk terbang.
     vy -= G * dt; y += vy * dt;
     const dasar = bawah(x);
-    if (y <= dasar) { if (vy < -3.2 && !napak) { truk.hentak(Math.max(-3.4, vy * .5)); nada(110, .18); arena.sembur(V(x, dasar + .1, .7), 10, ['#b37a45', '#8d5c31'], .55); } y = dasar; vy = lereng(x) * v; }
+    if (y <= dasar) { if (vy < -3.2 && !napak) { truk.hentak(Math.max(-3.4, vy * .5)); nada(110, .18); arena.goncang(.3); if (berlumpur(x)) { efek.cebur(V(x, dasar + .1, .3), 24, 1.1); cebur(1.2); } else for (let i = 0; i < 6; i++) efek.asap(V(x + (i % 2 ? .6 : -.6), dasar + .1, (i % 3 - 1) * .5), V(i % 2 ? 1.3 : -1.3, .5, i % 3 - 1), .5, 0xcfae83, .8, .35); } y = dasar; vy = lereng(x) * v; }
     mobil.position.set(x, y, 0);
     const miring = Math.atan(lereng(x)); mobil.rotation.z += ((y > dasar + .05 ? Math.atan2(vy, Math.max(v, 3)) * .35 : miring) - mobil.rotation.z) * (1 - Math.exp(-dt * (y > dasar + .05 ? 4 : 18)));
     const laju = v / SK; truk.roda.forEach(r => { r.rotation.z -= r.userData.arah * laju / truk.jari * dt; });
-    truk.gerak(dt, tenang ? 0 : Math.abs(laju), t);
-    if (lumpur && v > .6 && (cip += dt) > .09) { cip = 0; arena.sembur(V(x - SUMBU, dasar + .15, (dapat % 2 ? 1 : -1) * .5), 5, ['#4d2c17', '#6b4021'], .62); }
+    nos.maju(dt, t, sakti > 0 ? 1 : injak ? .3 : 0, efek, SK, tenang); truk.gerak(dt, tenang ? 0 : Math.abs(laju), t, nos.nilai()); D.x = x; D.v = v; kuasa.maju(dt, t, nos.nilai(), D, efek, arena.goncang);
+    if (keadaan === 'main') mesin.atur(Math.min(1, v / 11 + (injak ? .15 : .04)), nos.nilai() > .6 ? 1 : 0); medan.maju(dt); efek.maju(dt, medan.tinggi, nos.nilai() > .6 && v > 6 ? 1 : 0, x);
+    if (lumpur && v > .6) { const k = Math.min(.6, kotor + dt * .1); if (k - kotor > .0005) truk.kotor(kotor = k); }
+    if (lumpur && v > .6 && (cip += dt) > .09) { cip = 0; efek.cebur(V(x - SUMBU, dasar + .12, (Math.random() < .5 ? 1 : -1) * .5), 5, .8); }
     for (const b of bintang) {
-      if (!b.ambil && x > b.x - .7) { b.ambil = 1; dapat++; nada(420 + dapat * 45, .25); arena.angka(dapat); pesan(`${dapat} bintang`, `${dapat} ${dapat === 1 ? 'star' : 'stars'}`, { sId: KATA[dapat], sEn: WORD[dapat] }); }
+      if (!b.ambil && x > b.x - .7) { b.ambil = 1; dapat++; if (dapat % 3 === 0) sakti = 2.2; nada(420 + dapat * 45, .25); arena.angka(dapat); pesan(`${dapat} bintang${dapat % 3 ? '' : `. ${kuasa.info.nama[0]}! ${kuasa.info.ikon}`}`, `${dapat} ${dapat === 1 ? 'star' : 'stars'}${dapat % 3 ? '' : `. ${kuasa.info.nama[1]}!`}`, { sId: KATA[dapat], sEn: WORD[dapat] }); }
       if (b.ambil && b.m.visible) { b.ambil += dt * 2.4; b.m.position.lerp(kPos.set(x, y + 1.6, 0), 1 - Math.exp(-dt * 12)); b.m.scale.setScalar(Math.max(.01, 2 - b.ambil)); if (b.ambil > 2) b.m.visible = false; }
       if (!b.ambil) b.m.position.set(b.x, b.y + (tenang ? 0 : Math.sin(t * 2.5 + b.x) * .1), 0);
       b.m.rotation.y = tenang ? 0 : t * 1.6 + b.x;
     }
-    if (keadaan === 'main' && x > AKHIR) { keadaan = 'selesai'; arena.rayakan(V(x + 1, 2.6, 0)); pesan('Sampai! Kamu mengumpulkan sepuluh bintang!', 'You made it! Ten stars!'); arena.tombol([[label('Lagi! 🔁', 'Again!'), '', mulaiMain, 'utama']]); }
+    if (keadaan === 'main' && x > AKHIR) { keadaan = 'selesai'; mesin.diam(); sakti = 0; arena.rayakan(V(x + 1, 2.6, 0)); pesan('Sampai! Kamu mengumpulkan sepuluh bintang!', 'You made it! Ten stars!'); arena.tombol([[label('Lagi! 🔁', 'Again!'), '', mulaiMain, 'utama']]); }
     if (keadaan === 'selesai') v *= 1 - Math.min(1, 2.2 * dt);
     lihat.incar.set(x + .9, .9 + y * .55, 0); arena.bukit.position.x = x * .85;
   }, mulaiMain, () => pesan(...(keadaan === 'main' ? AJAK : ['Tekan Lagi untuk main sekali lagi!', 'Tap Again to play again!'])));
-  Object.assign(lihat, { incar: V(.9, 1, 0), arah: V(-.22, .3, 1), lebar: 7, tinggi: 5, cepat: 7 });
+  Object.assign(lihat, { incar: V(.9, 1, 0), arah: V(-.22, .3, 1), lebar: 7.6, tinggi: 5.2, cepat: 7 });
   window.arena3d = { langkah, ...arena, gas: g => { gas = g; }, info: () => ({ x, y, v, dapat, keadaan }) };
 }

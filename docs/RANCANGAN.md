@@ -264,6 +264,29 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 
 **Aturan luncur:** jarak = tinggi papan × 3 di jalan halus, atau × 2 di rumput. Hasilnya selalu sama agar anak bisa menemukan polanya.
 
+## 16. Reli, peta, dan kekuatan NOS
+
+**Reli:** dua teman ikut melaju. Ada tiga rintangan, dan setiap rintangan terbuka setelah satu soal dijawab. Jawaban pas mengisi tangki NOS, lalu anak menahan tombol untuk memakai kekuatan truknya. Tidak ada kata "salah", nyawa, atau batas waktu. Petunjuk bertambah setiap kali jawaban meleset.
+
+**Peta Indonesia:** 12 kota, masing-masing dengan rintangan, soal, dan ikon sendiri: Medan, Palembang, Jakarta, Bandung, Yogyakarta, Surabaya, Denpasar, Labuan Bajo, Pontianak, Makassar, Ambon, dan Jayapura. Kota yang selesai mendapat stempel. Garis pantai disederhanakan.
+
+**Kekuatan:** tampilannya berbeda, tenaganya sama. Anak bebas memilih truk yang disukai.
+
+| Truk | Kekuatan | Nama Inggris |
+|---|---|---|
+| Si Durian | 🌵 Hujan Duri | Spike Storm |
+| Landak Lumpur | 🍃 Badai Daun | Leaf Storm |
+| Paus Gempa | 🌊 Ombak Raksasa | Giant Wave |
+| Komodo Karang | 🪨 Duri Batu | Rock Spikes |
+| Macan Turbo | 🐾 Cakar Api Biru | Blue Fire Claw |
+| Badak Baja | ☄️ Meteor Baja | Steel Meteor |
+| Gajah Gas | 🎺 Raungan Gempa | Thunder Trumpet |
+| Capung Topan | 🔥 Topan Api | Fire Tornado |
+| Naga Es | ❄️ Badai Salju | Ice Blizzard |
+| Kalajengking Kilat | ⚡ Sengat Petir | Lightning Sting |
+
+Petir berubah bentuk perlahan dan tidak berkedip terang. Bila perangkat diatur untuk mengurangi gerakan, animasi kekuatan dan gerak hiasan dimatikan.
+
 ## Sumber
 
 1. [Hirsh-Pasek dkk., Putting Education in "Educational" Apps](https://www.psychologicalscience.org/publications/educational-apps.html)

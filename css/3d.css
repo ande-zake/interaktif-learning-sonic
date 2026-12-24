@@ -7,7 +7,9 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
 #kabar3d{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:24px;text-align:center;font-size:1.2rem;font-weight:700}
 #alat3d{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;padding:10px 14px 16px}
 #warna,#pilihan3d{justify-content:center}
-#pilihan3d button{width:72px;height:72px;padding:0;font-size:2.3rem;line-height:1}
+#pilihan3d button{width:72px;height:72px;padding:0;font-size:2.3rem;line-height:1;display:grid;place-items:center}
+#pilihan3d svg{width:1.15em;height:1.15em}
+@media (max-width:640px){#pilihan3d{display:grid;grid-template-columns:repeat(5,auto);gap:8px}#pilihan3d button{width:60px;height:60px;min-width:0;min-height:0;font-size:2rem}}
 .luar #kanvas{touch-action:manipulation}
 #hitung{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:5rem;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:3px var(--teks);pointer-events:none}
 .kendali3d{background:var(--kertas);border-top:4px solid var(--teks)}
@@ -50,11 +52,11 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
   header{padding:4px 12px}h1{font-size:1.1rem}header a,header button{min-height:44px}
   body.luar,body.pamer{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
   .luar header,.pamer header{grid-column:1/-1}
-  .pamer #alat3d{gap:6px 8px;padding:4px 8px;align-content:center;overflow:auto}
-  .pamer #pilihan3d,.pamer #warna{gap:8px}.pamer #pilihan3d button{width:56px;height:56px;min-height:0;font-size:1.9rem}
-  .pamer #warna button{width:46px;height:46px;min-width:0;min-height:0}
-  .pamer .kelompok{gap:8px;justify-content:center}.pamer .kelompok a{font-size:.95rem}.pamer .kelompok a,.pamer .kelompok button{min-height:48px;padding:0 12px}
-  .luar .kendali3d{border-top:0;border-left:4px solid var(--teks);gap:6px 8px;padding:6px 8px;align-content:center;overflow:auto}
+  .pamer #alat3d{gap:6px 8px;padding:4px 8px;align-content:safe center;overflow:auto}
+  .pamer #pilihan3d,.pamer #warna{gap:6px}.pamer #pilihan3d{display:grid;grid-template-columns:repeat(5,auto)}.pamer #pilihan3d button{width:54px;height:54px;min-width:0;min-height:0;font-size:1.8rem}
+  .pamer #warna button{width:44px;height:44px;min-width:0;min-height:0}
+  .pamer .kelompok{gap:8px;justify-content:center}.pamer .kelompok a{font-size:.95rem}.pamer .kelompok a,.pamer .kelompok button{min-height:44px;padding:0 12px}.pamer #khusus{gap:6px}.pamer #khusus a{padding:0 9px}
+  .luar .kendali3d{border-top:0;border-left:4px solid var(--teks);gap:6px 8px;padding:6px 8px;align-content:safe center;overflow:auto}
   .kendali3d #angka{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
   .kendali3d #angka button{min-height:44px}
   .kendali3d .baris button{min-height:46px;min-width:52px;padding:2px 8px}
@@ -66,3 +68,13 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
   #main{bottom:6%}
   #hitung{font-size:3.5rem}
 }
+/* Reli: tangki NOS dan tombolnya */
+#tangki{position:absolute;left:12px;top:10px;display:flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:rgba(43,35,80,.86);color:#fff;font-size:1rem;pointer-events:none}
+#tangki i{width:19px;height:19px;border-radius:50%;background:#5a5288;border:2px solid #fff}
+#tangki i.isi{background:#3fd0ff;box-shadow:0 0 0 3px rgba(63,208,255,.4)}
+#jawab .gas.nos{background:linear-gradient(#2f6bff,#1637c9)}
+#jawab .jawaban{min-width:92px;min-height:76px;justify-content:center;background:#fff}
+#jawab .besar{font-size:2.1rem;line-height:1.1}
+@media (min-width:900px) and (min-height:501px){.luar .tanya{flex:0 1 auto}}
+#jawab .panah{min-width:64px;justify-content:center}#jawab .kota{font-size:1.15rem;text-align:center}
+@media (max-width:640px){#jawab:has(.panah){flex-wrap:nowrap;width:100%;gap:6px}#jawab .panah{min-width:50px;padding:4px}#jawab .kota{flex:1;min-width:0;padding:4px 6px;font-size:1.02rem;justify-content:center}#khusus:has(#ajar:not([hidden])){flex-wrap:wrap}}

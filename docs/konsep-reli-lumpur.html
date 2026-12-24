@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Konsep Reli Lumpur - Garasi Kilat</title>
+<link rel="stylesheet" href="../css/garasi.css">
+<style>
+  body{background:#fff6e5;font-size:17px;line-height:1.5;-webkit-user-select:auto;user-select:auto}
+  header{background:#bfe9ff;padding:14px max(4vw,16px)}
+  h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1.1}
+  h2{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;margin:0 0 10px}h3{margin:0 0 4px;font-size:1.2rem}p{margin:0 0 10px;max-width:68ch}
+  #panggung{display:block;width:100%;height:clamp(250px,50vw,460px);background:#bfe9ff}
+  .kendali{background:#5a3519;color:#fff;padding:14px max(4vw,16px) 20px;display:grid;gap:12px}
+  .kendali .baris{justify-content:center}
+  #tanya{font-size:1.3rem;font-weight:800;text-align:center;min-height:1.5em;margin:0;max-width:none}
+  #jawab button{min-width:88px;min-height:72px;font-size:1.7rem}
+  #jawab i{display:block;width:44px;height:44px;border-radius:50%;border:3px solid var(--teks);margin:auto}
+  #nos{background:#2458ff;color:#fff;min-height:76px;min-width:210px;font-size:1.3rem}
+  #nos.siap{background:var(--kuning);color:var(--teks)}
+  .kecil button{min-height:48px;padding:4px 14px}
+  section{padding:clamp(28px,4.500vw,56px) max(4vw,16px)}section>*{max-width:1180px;margin-inline:auto}
+  .truk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:24px}
+  .truk svg{display:block;width:100%;border-radius:22px;background:linear-gradient(#ffd9a0 0 80%,#7a4a24 80%)}
+  .truk h3{margin-top:10px}
+  .gelap{background:#2b2350;color:#fff}.gelap .waktu b{color:#7fe6ff}
+  .waktu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:22px;list-style:none;padding:0;margin-top:18px}
+  .waktu b{display:block;font-size:1.35rem;line-height:1.2;margin-bottom:4px}
+  .rute{list-style:none;padding:0;margin-top:18px;display:grid;gap:4px}
+  .rute li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.200fr);gap:20px;padding:16px 20px;color:#fff;background:var(--w);border-radius:14px}
+  .gulir{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{text-align:left;padding:12px 14px;vertical-align:top;border-bottom:2px solid #e3cfa9}
+  .toska{background:#0b6f63;color:#fff}.toska li{margin-bottom:8px;max-width:75ch}
+  @media(max-width:600px){.rute li{grid-template-columns:minmax(0,1fr);gap:2px}#jawab button{min-width:76px}}
+</style>
+</head>
+<body>
+<header><h1>Konsep: Reli Rawa Raksasa</h1></header>
+<svg id="panggung" role="img" aria-label="Truk monster di lintasan lumpur, di depan tembok busa berisi soal"></svg>
+<div class="kendali">
+  <p id="tanya" aria-live="polite"></p>
+  <div class="baris" id="jawab"></div>
+  <div class="baris"><button id="nos">🔥 Tahan NOS!</button></div>
+  <div class="baris kecil" id="jenis" aria-label="Jenis tantangan"></div>
+  <div class="baris kecil" id="pilih" aria-label="Pilih truk"></div>
+</div>
+
+<section>
+  <h2>Jawaban benar mengisi NOS, NOS menghancurkan rintangan</h2>
+  <p>Coba contoh di atas: jawab soalnya, lalu tahan tombol NOS sampai tembok busa pecah. Contoh ini memakai tembok untuk ketiga jenis soal. Di permainan 3D, tiap jenis soal punya rintangannya sendiri.</p>
+  <p>Gas biasa selalu bisa dipakai. Kalau jawabannya meleset, truk hanya terpental ke lumpur dan jawaban yang keliru hilang. Anak boleh mencoba lagi sampai berhasil, tanpa nyawa dan tanpa waktu.</p>
+</section>
+
+<section style="background:#ffe2ad">
+  <h2>Tiga truk baru</h2>
+  <div class="truk" id="truk"></div>
+</section>
+
+<section class="gelap">
+  <h2>Satu semburan NOS, dari awal sampai akhir</h2>
+  <p>Lama setiap bagian masih target rancangan. Nanti disetel setelah dicoba di HP.</p>
+  <ol class="waktu">
+    <li><b>Desis, 0–0,3 detik</b>Uap putih keluar dari tabung. Mesin meraung makin tinggi.</li>
+    <li><b>Hentakan, 0,3–0,6 detik</b>Moncong terangkat, ban belakang berputar, dan lumpur terlempar ke belakang.</li>
+    <li><b>Semburan, 0,6–2,5 detik</b>Api panjang dengan inti putih. Kamera mundur sedikit supaya terasa cepat.</li>
+    <li><b>Letupan, 2,5–3 detik</b>Api mengecil, knalpot meletup dua kali, lalu asap tipis. Badan truk turun lagi.</li>
+  </ol>
+  <p style="margin-top:22px">Tiap truk punya semburan sendiri: Landak mengeluarkan api jingga dan daun, Paus air dan uap, Komodo api hijau. Tidak ada kilatan cepat, dan efeknya diperkecil bila HP memakai mode kurangi gerak.</p>
+</section>
+
+<section>
+  <h2>Lima bagian dalam satu putaran</h2>
+  <p>Dua truk teman ikut melaju di jalur sebelah. Mereka saling menyalip, menunggu di setiap rintangan, dan semuanya sampai di garis akhir.</p>
+  <ol class="rute">
+    <li style="--w:#4f7a2a"><h3>Kubangan Pemanasan</h3><span>Main bebas: tahan gas, cipratkan lumpur, dan ambil bintang.</span></li>
+    <li style="--w:#8a5426"><h3>Jembatan Pola</h3><span>Papan jembatan berwarna, misalnya merah, biru, merah. Anak memasang papan berikutnya supaya semua truk bisa menyeberang.</span></li>
+    <li style="--w:#6b3d1c"><h3>Teman Terjebak</h3><span>Ban truk teman tenggelam. Sudah ada 2 papan, lalu ditambah 3. Berapa semuanya? Jawaban benar membuat truk teman bisa ditarik keluar.</span></li>
+    <li style="--w:#b3382f"><h3>Tembok Kata</h3><span>Tembok busa bergambar bola dengan tulisan "bo_". Anak melengkapi katanya, lalu menabrak tembok dengan NOS.</span></li>
+    <li style="--w:#2458ff"><h3>Lompatan Turbo</h3><span>Tangki sudah penuh. Ketiga truk melompati tumpukan ban bekas bersama-sama, lalu berpesta lumpur.</span></li>
+  </ol>
+</section>
+
+<section style="background:#ffe2ad">
+  <h2>Soal naik pelan-pelan</h2>
+  <p>Orang tua bisa memilih Campur, Pola saja, Jumlah saja, atau Kata saja. Tingkat naik setelah 4 dari 5 jawaban terakhir benar tanpa bantuan, dan turun setelah dua kali berturut-turut butuh bantuan. Aturan ini sama dengan permainan yang sudah ada.</p>
+  <div class="gulir"><table>
+    <thead><tr><th>Tingkat</th><th>Pola</th><th>Jumlah</th><th>Kata</th></tr></thead>
+    <tbody>
+      <tr><th>1</th><td>Merah, biru, merah, ?</td><td>Hitung benda sampai 5</td><td>Huruf vokal: _pel</td></tr>
+      <tr><th>2</th><td>Merah, merah, biru, merah, merah, ?</td><td>Jumlah sampai 5, dengan gambar</td><td>Suku kata: bo + ?</td></tr>
+      <tr><th>3</th><td>Tiga warna berulang</td><td>Jumlah sampai 10, dengan gambar</td><td>Susun dua suku kata: ro + ti</td></tr>
+      <tr><th>4</th><td>Bagian tengah yang hilang</td><td>Angka saja, atau 3 + ? = 5</td><td>Baca kata tanpa gambar, lalu pilih gambarnya</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:14px">Bahasa Inggris tetap ikut: warna, angka, dan kata yang berhasil dijawab diucapkan lagi, misalnya "bola, ball".</p>
+</section>
+
+<section class="toska">
+  <h2>Usulan urutan pengerjaan</h2>
+  <ol>
+    <li><b>Macan Turbo 3D dan NOS untuk semua truk.</b> Langsung bisa dipakai di garasi dan Trek Lumpur yang sudah ada.</li>
+    <li><b>Reli Rawa Raksasa.</b> Lima bagian, tiga jenis soal, dan pilihan Campur, Pola, Jumlah, atau Kata.</li>
+    <li><b>Truk teman, Badak Baja, dan Gajah Gas.</b> Teman ikut melaju, terjebak, dan saling menolong.</li>
+  </ol>
+  <p>Risiko terbesar adalah tiga truk sekaligus di HP yang lemah. Truk teman akan memakai model yang lebih ringan, dan jumlahnya dikurangi menjadi satu bila gambar mulai tersendat.</p>
+</section>
+
+<script src="mobil.js"></script>
+<script src="truk.js"></script>
+<script src="konsep-reli.js"></script>
+</body>
+</html>

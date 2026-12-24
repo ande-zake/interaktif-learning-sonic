@@ -4,30 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Garasi Kilat</title>
-<link rel="stylesheet" href="css/garasi.css?v=bb693c8d">
-<link rel="stylesheet" href="css/3d.css?v=bb693c8d">
+<link rel="stylesheet" href="css/garasi.css?v=16200cc0">
+<link rel="stylesheet" href="css/3d.css?v=16200cc0">
 <style>#kanvas{touch-action:none;cursor:grab}#kanvas:active{cursor:grabbing}</style>
 <script type="importmap">
 {
 "imports": {
 "three": "./vendor/three/three.module.js",
 "three/addons/": "./vendor/three/addons/",
-"./js/ajar-baca.js": "./js/ajar-baca.js?v=bb693c8d",
-"./js/ajar-inggris.js": "./js/ajar-inggris.js?v=bb693c8d",
-"./js/ajar-komodo.js": "./js/ajar-komodo.js?v=bb693c8d",
-"./js/ajar-landak.js": "./js/ajar-landak.js?v=bb693c8d",
-"./js/ajar-paus.js": "./js/ajar-paus.js?v=bb693c8d",
-"./js/arena3d.js": "./js/arena3d.js?v=bb693c8d",
-"./js/bahasa3d.js": "./js/bahasa3d.js?v=bb693c8d",
-"./js/durian3d.js": "./js/durian3d.js?v=bb693c8d",
-"./js/garasi3d.js": "./js/garasi3d.js?v=bb693c8d",
-"./js/luncur3d.js": "./js/luncur3d.js?v=bb693c8d",
-"./js/main3d.js": "./js/main3d.js?v=bb693c8d",
-"./js/mobil3d.js": "./js/mobil3d.js?v=bb693c8d",
-"./js/monster3d.js": "./js/monster3d.js?v=bb693c8d",
-"./js/studio3d.js": "./js/studio3d.js?v=bb693c8d",
-"./js/suara3d.js": "./js/suara3d.js?v=bb693c8d",
-"./js/trek3d.js": "./js/trek3d.js?v=bb693c8d"
+"./js/ajar-baca.js": "./js/ajar-baca.js?v=16200cc0",
+"./js/ajar-inggris.js": "./js/ajar-inggris.js?v=16200cc0",
+"./js/ajar-komodo.js": "./js/ajar-komodo.js?v=16200cc0",
+"./js/ajar-landak.js": "./js/ajar-landak.js?v=16200cc0",
+"./js/ajar-paus.js": "./js/ajar-paus.js?v=16200cc0",
+"./js/arena3d.js": "./js/arena3d.js?v=16200cc0",
+"./js/bahasa3d.js": "./js/bahasa3d.js?v=16200cc0",
+"./js/durian3d.js": "./js/durian3d.js?v=16200cc0",
+"./js/efek3d.js": "./js/efek3d.js?v=16200cc0",
+"./js/garasi3d.js": "./js/garasi3d.js?v=16200cc0",
+"./js/hebat3d.js": "./js/hebat3d.js?v=16200cc0",
+"./js/ikon3d.js": "./js/ikon3d.js?v=16200cc0",
+"./js/kota3d.js": "./js/kota3d.js?v=16200cc0",
+"./js/kuasa3d.js": "./js/kuasa3d.js?v=16200cc0",
+"./js/luncur3d.js": "./js/luncur3d.js?v=16200cc0",
+"./js/main3d.js": "./js/main3d.js?v=16200cc0",
+"./js/medan3d.js": "./js/medan3d.js?v=16200cc0",
+"./js/mobil3d.js": "./js/mobil3d.js?v=16200cc0",
+"./js/monster3d.js": "./js/monster3d.js?v=16200cc0",
+"./js/pahat3d.js": "./js/pahat3d.js?v=16200cc0",
+"./js/peta3d.js": "./js/peta3d.js?v=16200cc0",
+"./js/reli3d.js": "./js/reli3d.js?v=16200cc0",
+"./js/rimba3d.js": "./js/rimba3d.js?v=16200cc0",
+"./js/soal3d.js": "./js/soal3d.js?v=16200cc0",
+"./js/studio3d.js": "./js/studio3d.js?v=16200cc0",
+"./js/suara3d.js": "./js/suara3d.js?v=16200cc0",
+"./js/trek3d.js": "./js/trek3d.js?v=16200cc0"
 }
 }
 </script>
@@ -42,11 +53,11 @@
   <div id="pilihan3d" class="baris" role="group" aria-label="Pilih mobil"></div>
   <div id="warna" class="baris" role="group" aria-label="Warna cat"></div>
   <div class="baris kelompok"><button id="ngebut">Ngebut! 💨</button><a class="utama" href="luncur3d.html" style="color:#fff;background:var(--toska)">Meluncur! 🏁</a></div>
-  <div id="khusus" class="baris kelompok"><a id="ajar" href="main3d.html"></a><a href="main3d.html?main=inggris">🎈 English</a><a id="trek" href="main3d.html?main=trek">⛰️ Trek</a></div>
+  <div id="khusus" class="baris kelompok"><a id="ajar" href="main3d.html"></a><a href="main3d.html?main=inggris">🎈 English</a><a id="trek" href="main3d.html?main=trek">⛰️ Trek</a><a id="reli" href="main3d.html?main=reli">🔥 Reli</a><a id="peta" href="main3d.html?main=peta">🗺️ Peta</a></div>
 </div>
 <script>
   if (location.protocol === 'file:') document.getElementById('kabar3d').textContent = 'Versi 3D perlu dibuka lewat server lokal atau GitHub Pages.';
 </script>
-<script type="module" src="js/garasi3d.js?v=bb693c8d"></script>
+<script type="module" src="js/garasi3d.js?v=16200cc0"></script>
 </body>
 </html>

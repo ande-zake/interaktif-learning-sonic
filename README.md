@@ -2,7 +2,7 @@
 
 Game belajar berbasis web untuk anak 3–6 tahun: merakit mobil, menebak jarak luncur, dan mengenal angka.
 
-- `index.html`: garasi 3D berisi Si Durian, Landak Lumpur, Paus Gempa, dan Komodo Karang
+- `index.html`: garasi 3D berisi sepuluh truk, masing-masing dengan kekuatan NOS sendiri
 - `luncur3d.html`: lintasan luncur 3D dengan tebakan bendera 1–10
 - `main3d.html?main=durian`: membaca huruf dan suku kata bersama Si Durian
 - `main3d.html?main=inggris`: kosakata bahasa Inggris dengan balon (warna, hewan, angka, makanan, kendaraan, frasa)
@@ -10,7 +10,11 @@ Game belajar berbasis web untuk anak 3–6 tahun: merakit mobil, menebak jarak l
 - `main3d.html?main=paus`: menebak benda terapung atau tenggelam bersama Paus
 - `main3d.html?main=komodo`: melengkapi pola batu bersama Komodo
 - `main3d.html?main=trek`: trek lumpur dan gundukan untuk monster truck
+- `main3d.html?main=reli`: Reli Rawa, tiga rintangan lumpur dengan soal pola, penjumlahan, dan membaca
+- `main3d.html?main=peta`: peta Indonesia 3D dengan 12 kota
+- `main3d.html?main=kota&kota=jakarta`: tantangan satu kota
 - `docs/RANCANGAN.md`: riset dan rancangan
+- `docs/konsep-reli-lumpur.html`: konsep awal Reli Rawa dan NOS
 
 Semua tokoh, mobil, dan lintasan adalah karya orisinal. Tanpa iklan, akun, atau pelacak.
 
@@ -22,7 +26,11 @@ python -m http.server 8123 --bind 127.0.0.1
 
 Lalu buka `http://localhost:8123`.
 
-Sebelum commit, jalankan `python alat/versi.py` supaya browser mengambil file terbaru.
+Sebelum commit, jalankan `sh alat/cek.sh` (periksa penulisan kode), lalu `python alat/versi.py` supaya browser mengambil file terbaru. `alat/uji-reli.js` memainkan satu reli otomatis dari konsol browser: `ujiReli()`.
+
+Menambah kota: tambah satu baris di `js/kota3d.js` dan satu gambar di `js/ikon3d.js`. Menambah kekuatan: tambah satu isi di `KUASA`, `js/kuasa3d.js`.
+
+Garis pantai di peta digambar sendiri dan disederhanakan, jadi bukan acuan geografi.
 
 Permainan 3D berbicara dalam bahasa Indonesia dan Inggris. Tombol 🗣️ di garasi 3D mengganti pilihannya.
 

@@ -23,6 +23,8 @@ export function permukaan({ x0, panjang, bawah, atas, lebar, p, n }) {
   const e = .004;
   return {
     titik,
+    jarak: (x, y, z) => { const w = max(-.99, min(.99, (x - x0) / panjang)) * panjang + x0; return (pow(isi(w, y, z) + 1 + pow(max(0, abs(x - w)) / .3, 2), 1 / p) - 1) * min(H(w), lebar(w)); }, // kira-kira, untuk dilebur
+
     normal: q => V(isi(q.x + e, q.y, q.z) - isi(q.x - e, q.y, q.z), isi(q.x, q.y + e, q.z) - isi(q.x, q.y - e, q.z), isi(q.x, q.y, q.z + e) - isi(q.x, q.y, q.z - e)).normalize(),
     zDi: (x, y) => cari(z => isi(x, y, z), 0, 1.5),
     dalam: (x, z) => isi(x, tengah(x), z) < -.12,
@@ -59,16 +61,26 @@ const jendela = (x, y, z) => min(
 
 const KOTAK = 'float kotak(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}\n'
   + 'float gabung(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return max(a,b)+h*h*k*.25;}\n';
+// Lumpur menempel dari bawah ke atas sesuai nilai `kotor` (0 bersih, 1 penuh lumpur).
+const LUMPUR = `uniform float uKotor;
+  float acak3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+  float awan(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(acak3(i),acak3(i+vec3(1,0,0)),f.x),mix(acak3(i+vec3(0,1,0)),acak3(i+vec3(1,1,0)),f.x),f.y),mix(mix(acak3(i+vec3(0,0,1)),acak3(i+vec3(1,0,1)),f.x),mix(acak3(i+vec3(0,1,1)),acak3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`;
 export function berlubang(mat, nama, kode) {
+  const kotor = mat.userData.kotor = { value: 0 };
   mat.alphaToCoverage = true; // tepi potongan tetap halus
   mat.customProgramCacheKey = () => nama;
   mat.onBeforeCompile = s => {
+    s.uniforms.uKotor = kotor;
     s.vertexShader = 'varying vec3 vMobil;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMobil=position;');
-    s.fragmentShader = 'varying vec3 vMobil;\n' + KOTAK + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = 'varying vec3 vMobil;\n' + KOTAK + LUMPUR + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       vec3 q=vMobil; float lubang=1.; vec3 karet=vec3(.008,.008,.012); ${kode}
+      float lumpur=0.; if(uKotor>.01){float w=awan(q*3.1)*.65+awan(q*11.)*.35; lumpur=smoothstep(.0,.07,uKotor*1.25-(q.y-1.35)*.55-w*.9+.12); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.062,.028)*(.75+.5*w),lumpur);}
       float tepi=max(fwidth(lubang),1e-4);
       diffuseColor.a=smoothstep(-tepi,tepi,lubang);
-      if(diffuseColor.a<.02) discard;`);
+      if(diffuseColor.a<.02) discard;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.62,lumpur);')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat*=1.-.8*lumpur;\n#endif');
   };
   return mat;
 }
@@ -206,5 +218,7 @@ export function buatDurian(warna) {
   daun.computeVertexNormals();
   taruh(daun.rotateZ(.25).translate(-.22, 2.02, .03), m.daun);
 
-  return { mobil, badan, roda, sumbu: RODA.x, jari: RODA.r, ubahWarna: w => [catBodi, catAtap, catDuri, m.bibir].forEach(c => c.color.set(w)) };
+  // Sepasang knalpot krom di belakang.
+  const knalpot = [.34, -.34].map(z => { taruh(new THREE.CylinderGeometry(.06, .05, .3, 20, 1, true).rotateZ(PI / 2).translate(-2.2, .3, z), Object.assign(m.krom.clone(), { side: THREE.DoubleSide })); return { p: V(-2.33, .3, z), arah: V(-1, .04, 0).normalize(), jari: .062 }; });
+  return { mobil, badan, roda, knalpot, api: ['#5bbf2a', '#f6ff9a'], sumbu: RODA.x, jari: RODA.r, ubahWarna: w => [catBodi, catAtap, catDuri, m.bibir].forEach(c => c.color.set(w)) };
 }

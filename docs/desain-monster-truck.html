@@ -21,79 +21,8 @@
 <header><h1>Pilih monster truck-mu!</h1></header>
 <main><div class="kartu" id="kartu"></div></main>
 <script src="mobil.js"></script>
+<script src="truk.js"></script>
 <script>
-// Kotak gambar 320 x 240, tanah di y = 226. Memakai alat gambar yang sama dengan garasi 2D.
-const titikRoda = [[80, 180, 46], [244, 180, 46]];
-const tonjol = Array.from({ length: 18 }, (_, i) => `<rect x="-.12" y="-1.06" width=".24" height=".2" rx=".05" fill="#1b1730" transform="rotate(${i * 20})"/>`).join('');
-const rodaBesar = (x, y, r, velg, hias) => `<g transform="translate(${x} ${y}) scale(${r})">${tonjol}<circle r=".95" fill="url(#ban)"/>
-  <circle r=".6" fill="${velg}"/><circle r=".6" fill="url(#volume)" stroke="#2b2350" stroke-width=".05"/>${hias}
-  <circle r=".14" fill="url(#velg)" stroke="#2b2350" stroke-width=".04"/>
-  <path d="M-.68-.4A.79.79 0 0 1-.2-.76" fill="none" stroke="#fff" stroke-width=".07" stroke-linecap="round" opacity=".5"/></g>`;
-const putar = (n, isi) => Array.from({ length: n }, (_, i) => `<g transform="rotate(${i * 360 / n})">${isi}</g>`).join('');
-const pegas = (x1, y1, x2, y2, c) => {
-  let d = `M${x1} ${y1}`;
-  for (let i = 1; i < 9; i++) { const t = i / 9; d += `L${x1 + (x2 - x1) * t + (i % 2 ? 8 : -8)} ${y1 + (y2 - y1) * t}`; }
-  d += `L${x2} ${y2}`;
-  return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#d9d6e6" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#2b2350" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`;
-};
-const kaki = c => `<rect x="62" y="140" width="200" height="13" rx="6.500" fill="#4a4468" ${garis}/>
-  <path d="M84 200H240" stroke="#2b2350" stroke-width="10" stroke-linecap="round"/>${pegas(136, 150, 112, 198, c)}${pegas(188, 150, 212, 198, c)}`;
-const mata = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="6.500" ry="8" fill="#2b2350"/><circle cx="${x + 2.2}" cy="${y - 3}" r="2.500" fill="#fff"/>`;
-const pipa = (x, y) => `<path d="M${x} ${y}V${y - 34}Q${x} ${y - 44} ${x - 11} ${y - 45}" fill="none" stroke="#2b2350" stroke-width="13" stroke-linecap="round"/><path d="M${x} ${y}V${y - 34}Q${x} ${y - 44} ${x - 11} ${y - 45}" fill="none" stroke="#d5d8e4" stroke-width="8" stroke-linecap="round"/>`;
-
-const TRUK = [
-  {
-    nama: 'Landak Lumpur', cat: ['#8a5a3c', '#c2562f', '#5f7a3a'],
-    teks: 'Landak hutan yang suka kubangan. Duri di punggungnya bergoyang saat mendarat.',
-    main: 'Belajar berhitung: kumpulkan daun di setiap duri.',
-    gambar: c => kaki('#ff8a3d')
-      + [[31, 122, -98], [31, 101, -82], [39, 80, -64], [55, 61, -48], [77, 47, -33], [102, 38, -18], [129, 35, -4], [156, 38, 10], [181, 48, 24], [203, 63, 38]].map(([x, y, a]) => duri(x, y, a, c, 1.15)).join('')
-      + lapis('M60 142C70 90 130 62 190 66C222 70 236 88 250 98C272 102 292 108 301 117Q306 126 297 133Q286 143 268 143H70Q58 143 60 142Z', '#f3dcb4')
-      + lapis('M30 132C20 82 66 36 130 35C180 35 210 54 220 78C200 80 190 94 187 112C184 130 180 143 166 143H42Q31 143 30 132Z', c)
-      + kilap('M48 92C60 60 94 44 128 42C102 52 80 68 64 98Q52 104 48 92Z')
-      + kaca('M112 96C114 72 128 62 148 62C164 62 174 68 178 78C172 84 168 92 167 102H118Q112 102 112 96Z')
-      + '<path d="M124 90C126 78 132 72 142 70" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
-      + [[62, 118], [84, 100], [88, 126], [112, 120], [138, 124], [160, 118]].map(([x, y]) => `<path d="M${x - 6} ${y + 5}L${x} ${y - 6}L${x + 6} ${y + 5}" fill="none" stroke="#f3dcb4" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`).join('')
-      + `<circle cx="210" cy="86" r="12" fill="${c}" ${garis}/><circle cx="211" cy="87" r="6" fill="#ffc0b0"/>`
-      + mata(242, 109) + '<ellipse cx="232" cy="123" rx="8" ry="5" fill="#ff9d8a" opacity=".6"/>'
-      + `<ellipse cx="301" cy="117" rx="8" ry="7" fill="#2b2350"/><circle cx="299" cy="114.500" r="2" fill="#fff"/><path d="M268 129Q279 134 288 127" fill="none" ${garis}/>`,
-    velg: '#ff8a3d', hias: putar(5, '<path d="M0-.54C.17-.44.17-.26 0-.16C-.17-.26-.17-.44 0-.54Z" fill="#fff3d6" stroke="#2b2350" stroke-width=".03"/>')
-  },
-  {
-    nama: 'Paus Gempa', cat: ['#2f86d8', '#1fa7a0', '#6a62d6'],
-    teks: 'Paus biru raksasa beroda besar. Lubang napasnya menyemburkan air saat ngebut.',
-    main: 'Belajar sains: mana yang terapung dan mana yang tenggelam?',
-    gambar: c => kaki('#ffd23f')
-      + '<path d="M166 58C166 38 156 28 142 28M172 58C172 34 172 26 172 16M178 58C178 38 188 28 202 28" fill="none" stroke="#2b2350" stroke-width="9" stroke-linecap="round"/><path d="M166 58C166 38 156 28 142 28M172 58C172 34 172 26 172 16M178 58C178 38 188 28 202 28" fill="none" stroke="#9fe3ff" stroke-width="5" stroke-linecap="round"/>'
-      + lapis('M66 134C40 122 28 98 28 74C14 71 5 58 6 43C20 42 31 49 35 60C41 47 54 40 68 43C66 59 57 70 44 74C48 90 62 98 88 100Z', c)
-      + lapis('M42 122C44 84 96 57 164 56C238 56 296 76 301 112Q302 143 268 143H66Q42 143 42 122Z', c)
-      + lapis('M142 143C200 141 256 132 301 114Q301 143 268 143Z', '#fff6e2')
-      + '<path d="M176 143C214 140 256 133 296 121M206 143C236 140 266 135 296 128" fill="none" stroke="#2b2350" stroke-width="2.500" opacity=".45"/>'
-      + kilap('M66 100C86 76 124 65 164 64C134 72 108 84 88 104Q70 110 66 100Z')
-      + kaca('M112 98C114 80 128 74 146 74H182C194 74 200 84 202 98Q202 103 196 103H118Q112 103 112 98Z') + `<path d="M156 74V103" ${garis}/>`
-      + '<path d="M124 93C126 84 132 81 142 81" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
-      + mata(250, 101) + '<ellipse cx="238" cy="115" rx="8" ry="5" fill="#ff9fb8" opacity=".6"/>',
-    velg: '#ffd23f', hias: putar(6, '<path d="M-.13-.2C-.2-.4 0-.42.02-.54C.16-.42.18-.3.1-.18Z" fill="#2f86d8" stroke="#2b2350" stroke-width=".03"/>')
-  },
-  {
-    nama: 'Komodo Karang', cat: ['#3f9c6b', '#d9822b', '#7a6fb0'],
-    teks: 'Komodo pemanjat batu. Ekornya menjadi sayap belakang, lidahnya menjulur saat senang.',
-    main: 'Belajar pola: susun urutan warna batu untuk dipanjat.',
-    gambar: c => kaki('#ff5d6c')
-      + pipa(100, 84)
-      + '<path d="M296 118H311M311 118L319 112M311 118L319 124" fill="none" stroke="#ff4d6a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
-      + lapis('M64 134C26 128 6 98 18 52C30 80 50 94 86 96Z', c)
-      + [[128, 66, -30], [146, 55, -16], [166, 50, -2], [186, 53, 14], [204, 63, 30]].map(([x, y, a]) => duri(x, y, a, '#ffb03a', .8)).join('')
-      + lapis('M36 124C38 98 72 86 108 82C122 60 146 50 170 51C200 53 214 68 228 84C262 84 298 94 304 110Q306 124 290 127L256 131Q250 143 234 143H58Q36 143 36 124Z', c)
-      + kilap('M56 110C66 98 88 92 114 89C128 68 146 58 168 58C148 66 134 78 126 96C100 98 78 102 66 114Q54 118 56 110Z')
-      + kaca('M130 92C136 72 150 64 168 64C186 64 198 74 208 88Q211 97 202 97H136Q129 97 130 92Z') + `<path d="M170 64V97" ${garis}/>`
-      + '<path d="M144 86C148 77 153 73 161 72" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>'
-      + [[58, 116], [88, 110], [118, 116], [148, 112], [178, 116], [208, 111]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#fff" opacity=".28"/><ellipse cx="${x + 13}" cy="${y + 13}" rx="6" ry="4" fill="#fff" opacity=".2"/>`).join('')
-      + mata(246, 100) + '<circle cx="292" cy="104" r="2.500" fill="#2b2350"/><path d="M256 119C272 120 284 118 296 114" fill="none" stroke="#2b2350" stroke-width="3" stroke-linecap="round"/>',
-    velg: '#ff5d6c', hias: putar(3, '<path d="M-.1-.18L-.16-.5L0-.42L.16-.5L.1-.18Z" fill="#fff3d6" stroke="#2b2350" stroke-width=".03" stroke-linejoin="round"/>')
-  }
-];
-const gambarTruk = (t, c) => `<ellipse cx="162" cy="227" rx="140" ry="8" fill="#1b1140" opacity=".25"/><g transform="translate(0 -20)">${t.gambar(c)}</g>${titikRoda.map(r => rodaBesar(...r, t.velg, t.hias)).join('')}`;
 document.getElementById('kartu').innerHTML = TRUK.map((t, i) => `<article><svg viewBox="-6 -28 340 268" role="img" aria-label="${t.nama}" id="t${i}">${gambarTruk(t, t.cat[0])}</svg>
   <div><h2>${t.nama}</h2><p>${t.teks}</p><p><strong>${t.main}</strong></p>
   <div class="cat">${t.cat.map((c, j) => `<button data-t="${i}" data-c="${c}" aria-label="Cat pilihan ${j + 1}" aria-pressed="${!j}" style="background:${c}"></button>`).join('')}</div></div></article>`).join('');

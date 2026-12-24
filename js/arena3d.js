@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { buatStudio, CAT } from './studio3d.js';
 import { nada, ubahSuara, suaraNyala } from './suara3d.js';
 import { pesan, ulangi as ucapLagi } from './bahasa3d.js';
+import { telur, adonan, pahat } from './pahat3d.js';
+import { teksturButir } from './medan3d.js';
 
 export const $ = id => document.getElementById(id);
 export { KATA, WORD } from './bahasa3d.js';
@@ -27,32 +29,58 @@ export function buatTingkat(id, maks) {
   };
 }
 
-export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon = 2.3, kosong = [0, 0] } = {}) {
+// Tajuk rimbun: beberapa bola dilebur menjadi satu, gelap di bawah dan terang di atas.
+function tajukRimbun() {
+  const g = pahat(adonan([[telur(0, 2.2, 0, .92, .8, .9), 0], [telur(.62, 1.95, .3, .56, .5, .5), .22], [telur(-.6, 2.05, .34, .58, .52, .52), .22], [telur(.12, 2.85, .2, .6, .52, .5), .22], [telur(-.2, 1.85, .62, .5, .42, .42), .22]]), [-1.4, 1.2, 0], [1.4, 3.6, 1.3], .2);
+  return bayangi(g, y => .5 + .55 * THREE.MathUtils.smoothstep(y, 1.4, 3.1));
+}
+const bayangi = (g, f) => { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const k = f(p.getY(i), p.getX(i), p.getZ(i)); c.push(k, k, k); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
+const lengkungKelapa = t => .55 * t * t;
+function batangKelapa() { const g = new THREE.CylinderGeometry(.085, .17, 3.6, 8, 9).translate(0, 1.8, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = p.getY(i) / 3.6; p.setX(i, p.getX(i) * (1 + .1 * Math.sin(t * 9 * Math.PI + .5)) + lengkungKelapa(t)); } g.computeVertexNormals(); return g; }
+function daunKelapa() {
+  const pos = [], idx = [], c = [], P = 9, R = 9;
+  for (let k = 0; k < P; k++) { const a = k * Math.PI * 2 / P + (k % 2) * .2, L = 1.35 + k % 3 * .18, naik = .5 + k % 2 * .28; for (let i = 0; i <= R; i++) { const t = i / R, r = L * t, y = 3.58 + naik * t * 1.1 - 1.35 * t * t, w = .2 * Math.sin(Math.PI * Math.min(1, t * .92 + .08)) * (i % 2 ? 1 : .72); for (const s of [-1, 0, 1]) { pos.push(lengkungKelapa(1) + Math.cos(a) * r - Math.sin(a) * w * s, y - Math.abs(s) * w * .45, Math.sin(a) * r + Math.cos(a) * w * s); const q = s ? .72 + .3 * t : 1; c.push(q, q, q * .9); } if (i) { const n = (k * (R + 1) + i) * 3; idx.push(n - 3, n - 2, n, n - 2, n + 1, n, n - 2, n - 1, n + 1, n - 1, n + 2, n + 1); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
+export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon = 2.3, kosong = [0, 0], jauhPohon = 6.5, celah = 0, polos = false, kelapa = false, warna: W = {} } = {}) {
+  W = { rumput: 0x6fae55, bukit: [0x58924a, 0x4c8743, 0x5f9a4e, 0x538d47], kabut: 0xcdeefb, tajuk: 0x47a043, ...W };
   const kanvas = $('kanvas'), { renderer, scene, matahari, jagaKualitas } = buatStudio(kanvas, { luas, bayangan: 1024 });
-  scene.fog = new THREE.Fog(0xcdeefb, 26, 66);
+  scene.fog = new THREE.Fog(W.kabut, 26, 66);
   const taruh = (geo, mat, bayang = true, induk = scene) => { const m = new THREE.Mesh(geo, mat); m.castShadow = bayang; m.receiveShadow = true; induk.add(m); return m; };
-  taruh(new THREE.PlaneGeometry(340, 160).rotateX(-Math.PI / 2).translate(40, -.02, 0), S(0x5f9d49, .95), false);
+  const petak = teksturButir().clone(); petak.repeat.set(70, 33); petak.needsUpdate = true;
+  // `celah`: jalur kosong di tengah untuk medan trek yang punya cekungan sendiri.
+  const matRumput = S(W.rumput, .95, { map: petak }), rumput = z => { const g = new THREE.PlaneGeometry(340, 80 - celah).rotateX(-Math.PI / 2).translate(40, -.02, z * (40 + celah / 2)), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setY(i, u.getY(i) / 2); return g; };
+  if (!polos) for (const z of [1, -1]) taruh(rumput(z), matRumput, false);
   const bukit = new THREE.Group(); scene.add(bukit);
-  for (const [x, z, r, c] of [[-24, -28, 12, 0x58924a], [-6, -34, 15, 0x4c8743], [14, -30, 12, 0x5f9a4e], [30, -26, 13, 0x538d47]])
+  if (polos) pohon = 0; else for (const [x, z, r, c] of [[-24, -28, 12, W.bukit[0]], [-6, -34, 15, W.bukit[1]], [14, -30, 12, W.bukit[2]], [30, -26, 13, W.bukit[3]]])
     taruh(new THREE.SphereGeometry(r, 40, 24).scale(1.3, .5, 1).translate(x, -1.5, z), S(c, 1), false, bukit);
-  const batang = new THREE.InstancedMesh(new THREE.CylinderGeometry(.13, .19, 1.4, 10).translate(0, .7, 0), S(0x8a5a34, .9), pohon);
-  const tajuk = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 3).scale(1, 1.1, 1).translate(0, 2.1, 0), S(0x3f9440, .85), pohon);
-  const xPohon = i => { const x = awalPohon + i * jarakPohon; return x > kosong[0] && x < kosong[1] ? x + kosong[1] - kosong[0] : x; };
-  for (let i = 0; i < pohon; i++) {
-    const s = .8 + (i * 37 % 10) / 14, m = new THREE.Matrix4().makeScale(s, s, s).setPosition(xPohon(i), 0, i % 3 ? -6.5 - (i * 53 % 7) : -10);
-    batang.setMatrixAt(i, m); tajuk.setMatrixAt(i, m);
+  // Pohon dibagi per kelompok supaya yang di luar layar tidak ikut digambar.
+  const xPohon = i => { const x = awalPohon + i * jarakPohon; return x > kosong[0] && x < kosong[1] ? x + kosong[1] - kosong[0] : x; }, daftarPohon = [], ISI = 10;
+  if (pohon) {
+    const gBatang = kelapa ? batangKelapa() : new THREE.CylinderGeometry(.11, .2, 1.7, 12).translate(0, .8, 0), gTajuk = kelapa ? daunKelapa() : tajukRimbun(), mBatang = S(kelapa ? 0xa07c52 : 0x7d5230, .9), mTajuk = S(W.tajuk, .8, { vertexColors: true, side: kelapa ? THREE.DoubleSide : THREE.FrontSide });
+    for (let a = 0; a < pohon; a += ISI) {
+      const n = Math.min(ISI, pohon - a), batang = new THREE.InstancedMesh(gBatang, mBatang, n), tajuk = new THREE.InstancedMesh(gTajuk, mTajuk, n);
+      for (let k = 0; k < n; k++) {
+        const i = a + k, s = .85 + (i * 37 % 10) / 13, m = new THREE.Matrix4().makeRotationY(i * 1.9).scale(V(s, s * (.92 + i % 4 * .07), s)).setPosition(xPohon(i), 0, i % 3 ? -jauhPohon - (i * 53 % 7) : -jauhPohon - 3.5);
+        batang.setMatrixAt(k, m); tajuk.setMatrixAt(k, m); tajuk.setColorAt(k, new THREE.Color().setHSL(0, 0, .82 + (i * 29 % 10) / 55));
+      }
+      batang.castShadow = tajuk.castShadow = true; scene.add(batang, tajuk); daftarPohon.push(batang, tajuk);
+    }
   }
-  batang.castShadow = tajuk.castShadow = true; scene.add(batang, tajuk);
 
   // Kamera menghitung jaraknya sendiri supaya `lebar` dan `tinggi` selalu masuk layar.
-  const kamera = new THREE.PerspectiveCamera(38, 1, .1, 140), incar = V(0, 1, 0), tuju = V(0, 0, 0);
+  const kamera = new THREE.PerspectiveCamera(38, 1, .1, 140), incar = V(0, 1, 0), tuju = V(0, 0, 0), pos = V(0, 0, 0);
   const lihat = { incar: V(0, 1, 0), arah: V(0, .5, 1), lebar: 7, tinggi: 5, cepat: 3 };
-  let segera = true;
+  let segera = true, trauma = 0, jam = 0;
   function kameraMaju(dt) {
     const t = Math.tan(kamera.fov * Math.PI / 360), d = Math.max(lihat.lebar / 2 / t / kamera.aspect, lihat.tinggi / 2 / t);
     tuju.copy(lihat.arah).setLength(d).add(lihat.incar);
     const k = segera ? 1 : 1 - Math.exp(-dt * lihat.cepat); segera = false;
-    kamera.position.lerp(tuju, k); incar.lerp(lihat.incar, k); kamera.lookAt(incar);
+    pos.lerp(tuju, k); incar.lerp(lihat.incar, k); kamera.position.copy(pos); kamera.lookAt(incar);
+    // Guncangan mengecil dengan halus dan tidak pernah mengubah posisi asli kamera.
+    trauma = Math.max(0, trauma - dt * 1.5); jam += dt * 30; const g = tenang ? 0 : trauma * trauma * .16;
+    if (g) { kamera.position.x += g * Math.sin(jam * 1.7); kamera.position.y += g * Math.sin(jam * 2.3); kamera.rotation.z += g * .12 * Math.sin(jam * 1.1); }
     matahari.target.position.set(incar.x, 0, 0); matahari.position.set(incar.x + 3.5, 9.5, 6);
   }
   function ukuran() {
@@ -119,5 +147,5 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
     renderer.setAnimationLoop(() => { timer.update(); const dt = Math.max(timer.getDelta(), 0); jagaKualitas(dt); langkah(Math.min(dt, .05)); renderer.render(scene, kamera); });
     return langkah;
   }
-  return { scene, kamera, renderer, lihat, bukit, taruh, sembur, rayakan, pesan, ucapLagi, angka, tombol, kunciTombol, ketuk, jalankan };
+  return { goncang: k => { trauma = Math.min(1, trauma + k); }, pohon: daftarPohon, loncatKamera: () => { segera = true; }, scene, kamera, renderer, lihat, bukit, taruh, sembur, rayakan, pesan, ucapLagi, angka, tombol, kunciTombol, ketuk, jalankan };
 }

@@ -2,13 +2,14 @@
 // Depan ke arah +x, tanah di y = 0. Bodi duduk di atas pegas yang benar-benar bergerak.
 import * as THREE from 'three';
 import { V, mulus, permukaan, berlubang, cat, kotak, geometriDuri } from './durian3d.js';
+import { ringkas, adonan, pahat } from './pahat3d.js';
 
 const { PI, sin, cos, abs, max, min } = Math;
 const SUMBU = 1.25, JARI = .78, LEBAR = .98;
-const S = (color, roughness = .5, lain) => new THREE.MeshStandardMaterial({ color, roughness, ...lain });
+export const S = (color, roughness = .5, lain) => new THREE.MeshStandardMaterial({ color, roughness, ...lain });
 
 // Tabung yang bisa meruncing: r(t) memberi jari-jari di sepanjang kurva.
-function runcing(titik, r, ruas = 48, sisi = 20) {
+export function runcing(titik, r, ruas = 48, sisi = 20) {
   const k = new THREE.CatmullRomCurve3(titik), g = new THREE.TubeGeometry(k, ruas, 1, sisi), p = g.attributes.position, c = V(0, 0, 0), v = V(0, 0, 0);
   for (let i = 0; i <= ruas; i++) {
     k.getPointAt(i / ruas, c);
@@ -21,10 +22,10 @@ class Ulir extends THREE.Curve {
   constructor(tinggi) { super(); this.tinggi = tinggi; }
   getPoint(t, o = V(0, 0, 0)) { const a = t * PI * 11; return o.set(cos(a) * .115, t * this.tinggi, sin(a) * .115); }
 }
-const lonjong = (x, y, z, a, b, c) => new THREE.SphereGeometry(1, 24, 16).scale(a, b, c).translate(x, y, z);
+export const lonjong = (x, y, z, a, b, c) => new THREE.SphereGeometry(1, 24, 16).scale(a, b, c).translate(x, y, z);
 
 // Cerminkan ke sisi lain (z negatif) dan balik urutan segitiganya, supaya cahayanya tetap benar.
-function sisi(g, z) {
+export function sisi(g, z) {
   if (z > 0) return g;
   g.scale(1, 1, -1);
   const a = g.index.array;
@@ -33,11 +34,11 @@ function sisi(g, z) {
 }
 
 /* ---------- rangka bersama ---------- */
-function rangka({ velg, hias, kelopak, pegas }) {
-  const mobil = new THREE.Group(), badan = new THREE.Group(), roda = [], ulir = [];
+export function rangka({ velg, hias, kelopak, pegas }) {
+  const mobil = new THREE.Group(), badan = new THREE.Group(), roda = [], ulir = [], knalpot = [];
   mobil.add(badan);
   const m = {
-    ban: S(0x17161c, .85), gelap: S(0x15141c, .75), besi: S(0x3a3650, .45, { metalness: .6 }), krom: S(0xe9edf2, .13, { metalness: 1 }),
+    ban: S(0x17161c, .85), gelap: S(0x15141c, .75), besi: S(0x3a3650, .45, { metalness: .6 }), krom: S(0xe9edf2, .13, { metalness: 1 }), panas: S(0x7d8fd0, .2, { metalness: 1 }),
     velg: S(velg, .3, { metalness: .45 }), hias: S(hias, .35), pegas: S(pegas, .35, { metalness: .2 }),
     hitam: new THREE.MeshPhysicalMaterial({ color: 0x08070c, roughness: .08, clearcoat: 1 }), putih: S(0xffffff, .3), pipi: S(0xff9d94, .6), jok: S(0xf3dfae, .75),
     lampu: S(0xfff6d8, .08, { emissive: 0xffe39a, emissiveIntensity: .25 }),
@@ -47,10 +48,10 @@ function rangka({ velg, hias, kelopak, pegas }) {
   const batang = (a, b, r, mat, induk) => taruh(new THREE.TubeGeometry(new THREE.LineCurve3(a, b), 1, r, 14), mat, induk);
 
   // Roda besar bergerigi. Bentuknya dibuat sekali lalu dipakai empat kali.
-  const putar = (t, n) => new THREE.LatheGeometry((n ? new THREE.SplineCurve(t.map(([r, z]) => new THREE.Vector2(r, z))).getPoints(n) : t.map(([r, z]) => new THREE.Vector2(r, z))), 48).rotateX(PI / 2);
-  const gBan = putar([[.43, -.22], [.5, -.3], [.62, -.32], [.71, -.27], [.745, -.15], [.75, 0], [.745, .15], [.71, .27], [.62, .32], [.5, .3], [.43, .22]], 26);
+  const putar = (t, n) => new THREE.LatheGeometry((n ? new THREE.SplineCurve(t.map(([r, z]) => new THREE.Vector2(r, z))).getPoints(n) : t.map(([r, z]) => new THREE.Vector2(r, z))), 40).rotateX(PI / 2);
+  const gBan = putar([[.43, -.22], [.5, -.3], [.62, -.32], [.71, -.27], [.745, -.15], [.75, 0], [.745, .15], [.71, .27], [.62, .32], [.5, .3], [.43, .22]], 18);
   const gVelg = putar([[.45, .17], [.47, .24], [.45, .28], [.42, .27], [.39, .18], [.3, .1], [.12, .08], [0, .08]]), gBelakang = putar([[0, -.2], [.46, -.2]]);
-  const gGerigi = new THREE.CapsuleGeometry(.068, .2, 3, 7).rotateX(PI / 2).scale(1, .75, 1), gKelopak = lonjong(0, .255, .13, ...kelopak.bentuk);
+  const gGerigi = new THREE.CapsuleGeometry(.068, .2, 2, 6).rotateX(PI / 2).scale(1, .75, 1), gKelopak = new THREE.SphereGeometry(1, 14, 8).scale(...kelopak.bentuk).translate(0, .255, .13);
   const mat4 = new THREE.Matrix4(), bantu = new THREE.Matrix4();
   for (const x of [SUMBU, -SUMBU]) for (const z of [1, -1]) {
     const w = new THREE.Group();
@@ -74,7 +75,7 @@ function rangka({ velg, hias, kelopak, pegas }) {
     for (const z of [.46, -.46]) {
       batang(V(s * SUMBU, JARI, z), V(s * .15, 1.38, z * .8), .05, m.velg, mobil);
       const bawah = V(s * 1.08, .86, z * 1.2), arah = V(s * .52, 1.5, z * 1.12).sub(bawah), g = new THREE.Group(), L = arah.length();
-      taruh(new THREE.TubeGeometry(new Ulir(L), 84, .03, 6), m.pegas, g);
+      taruh(new THREE.TubeGeometry(new Ulir(L), 66, .03, 5), m.pegas, g);
       taruh(new THREE.CylinderGeometry(.045, .045, L, 14).translate(0, L / 2, 0), m.krom, g);
       g.position.copy(bawah); g.quaternion.setFromUnitVectors(V(0, 1, 0), arah.normalize()); mobil.add(g); ulir.push([g, L]);
     }
@@ -93,7 +94,7 @@ function rangka({ velg, hias, kelopak, pegas }) {
   const DASAR = .08;
   badan.position.y = DASAR;
   return {
-    mobil, badan, roda, m, taruh, sumbu: SUMBU, jari: JARI,
+    mobil, badan, roda, m, taruh, knalpot, sumbu: SUMBU, jari: JARI,
     hentak: k => { v += k; },
     ayun(dt, laju, t) {
       v += (-150 * y - 7 * v + sin(t * 23) * laju * .22) * dt; y = max(-.16, min(.2, y + v * dt));
@@ -101,19 +102,38 @@ function rangka({ velg, hias, kelopak, pegas }) {
     }
   };
 }
-const matang = (r, daftar, gerak = () => {}) => ({
+// Knalpot belakang bawaan: dua pipa besar dengan ujung kebiruan karena panas.
+export function pipaBelakang(r, { x = -2.1, y = 1.4, z = .42, jari = .1 } = {}) {
+  for (const s of [1, -1]) r.knalpot.push(pipa(r, [V(-1.1, 1.36, s * .3), V(-1.55, y - .06, s * z), V(x, y, s * z)], jari));
+}
+export function pipa(r, titik, jari = .1) {
+  const n = titik.length, ujung = titik[n - 1], arah = ujung.clone().sub(titik[n - 2]).normalize(), kurva = new THREE.CatmullRomCurve3(titik);
+  r.taruh(new THREE.TubeGeometry(kurva, 28, jari * .82, 18), r.m.krom);
+  const corong = new THREE.LatheGeometry([[.6, -.34], [.86, -.3], [.98, -.16], [1.06, 0], [1.14, .1], [1.1, .13], [1, .1], [.92, 0], [.86, -.2]].map(([a, b]) => new THREE.Vector2(a * jari, b)), 32);
+  const c = r.taruh(corong, r.m.panas), t = r.taruh(new THREE.CircleGeometry(jari * .88, 24).rotateX(-PI / 2).translate(0, -.12, 0), r.m.gelap, r.badan, false);
+  for (const o of [c, t]) { o.position.copy(ujung); o.quaternion.setFromUnitVectors(V(0, 1, 0), arah); }
+  return { p: ujung.clone().addScaledVector(arah, .1), arah, jari };
+}
+export const matang = (r, daftar, gerak = () => {}, lain = {}) => {
+  if (!r.knalpot.length) pipaBelakang(r);
+  ringkas(r.mobil);
+  const berlumpur = [], cokelat = new THREE.Color(0x4a2a16), asli = [r.m.ban, r.m.velg, r.m.hias, r.m.besi].map(m => [m, m.color.clone(), m.roughness]);
+  r.mobil.traverse(o => { const k = o.material?.userData?.kotor; if (k && !berlumpur.includes(k)) berlumpur.push(k); });
+  return ({ knalpot: r.knalpot, api: ['#1d4dff', '#7fe6ff'], ...lain,
+  kotor(v) { berlumpur.forEach(k => { k.value = v; }); asli.forEach(([m, c, g], i) => { const a = min(1, v * 1.3) * (i ? .55 : .85); m.color.copy(c).lerp(cokelat, a); m.roughness = g + (.6 - g) * a; }); },
   mobil: r.mobil, badan: r.badan, roda: r.roda, sumbu: r.sumbu, jari: r.jari, hentak: r.hentak,
   ubahWarna: w => daftar.forEach(c => c.color.set(w)),
-  gerak(dt, laju, t) { r.ayun(dt, laju, t); gerak(dt, laju, t); }
+  gerak(dt, laju, t, nos = 0) { r.ayun(dt, laju, t); gerak(dt, laju, t, nos); }
 });
-const mataBulat = (r, k, x, y, s = .12) => { for (const z of [1, -1]) {
+};
+export const mataBulat = (r, k, x, y, s = .12) => { for (const z of [1, -1]) {
   const kz = k.zDi(x, y) * z;
   r.taruh(lonjong(x, y, kz, s, s * 1.15, s * .6), r.m.hitam); r.taruh(lonjong(x + s * .35, y + s * .45, kz + z * s * .5, s * .27, s * .27, s * .16), r.m.putih, r.badan, false);
 } };
-const garisMulut = (r, k, titik) => { for (const z of [1, -1])
+export const garisMulut = (r, k, titik) => { for (const z of [1, -1])
   r.taruh(runcing(titik.map(([x, y]) => V(x, y, z * (k.zDi(x, y) + .004))), t => .022 * (.35 + .65 * sin(PI * t)), 40, 10), r.m.hitam, r.badan, false); };
-const kursi = (r, x, y) => { for (const z of [.34, -.34]) { r.taruh(lonjong(x, y, z, .13, .3, .22), r.m.jok); r.taruh(lonjong(x - .02, y + .36, z, .08, .11, .13), r.m.jok); } };
-const pasangDuri = (r, mat, geo, letak) => {
+export const kursi = (r, x, y) => { for (const z of [.34, -.34]) { r.taruh(lonjong(x, y, z, .13, .3, .22), r.m.jok); r.taruh(lonjong(x - .02, y + .36, z, .08, .11, .13), r.m.jok); } };
+export const pasangDuri = (r, mat, geo, letak) => {
   const d = new THREE.InstancedMesh(geo, mat, letak.length), q = new THREE.Quaternion();
   letak.forEach(([p, n, s, w = 1.25], i) => d.setMatrixAt(i, new THREE.Matrix4().compose(p, q.setFromUnitVectors(V(0, 1, 0), n.normalize()), V(s * w, s, s * w))));
   d.castShadow = true; r.badan.add(d); return d;
@@ -158,7 +178,7 @@ export function buatLandak(warna) {
   mataBulat(r, WAJAH, 1.36, 2.02, .115);
   r.taruh(lonjong(2.36, 1.68, 0, .15, .14, .16), r.m.hitam);
   garisMulut(r, WAJAH, [[1.5, 1.72], [1.66, 1.64], [1.86, 1.61], [2.08, 1.62]]);
-  return Object.assign(matang(r, [punggung, catDuri, telinga]), { pucuk: letak.map(([p, n, s]) => p.clone().addScaledVector(n, .2 * s)) });
+  return Object.assign(matang(r, [punggung, catDuri, telinga], undefined, { api: ['#ff5a14', '#ffd75a'], percik: ['#d98324', '#7cab3a', '#e8b04a'] }), { pucuk: letak.map(([p, n, s]) => p.clone().addScaledVector(n, .2 * s)) });
 }
 
 /* ---------- Paus Gempa ---------- */
@@ -202,7 +222,7 @@ export function buatPaus(warna) {
       air.instanceMatrix.needsUpdate = true;
     }
     ekor.rotation.z = sin(t * (2 + laju * .3)) * (.05 + min(.1, laju * .01));
-  });
+  }, { api: ['#1489e8', '#c9f6ff'], percik: ['#9fe0ff', '#ffffff', '#5cbdf0'] });
 }
 
 /* ---------- Komodo Karang ---------- */
@@ -213,24 +233,25 @@ export function buatKomodo(warna) {
   const k = { x0: -.38, panjang: 1.22, bawah: 1.9, p: 2.4, n: 2.6, atas: () => 3.08, lebar: () => .84 }, KABIN = permukaan(k);
   const sisik = `vec2 u=vec2(q.x*4.2,(q.y+abs(q.z)*.55)*5.2); u.x+=.5*mod(floor(u.y),2.); vec2 f=fract(u)-.5;
     diffuseColor.rgb=mix(diffuseColor.rgb,min(diffuseColor.rgb*1.9+.05,vec3(1.)),.75*smoothstep(.36,.28,length(f*vec2(.85,1.1))));`;
-  const kulit = berlubang(cat(warna), 'badan-komodo', sisik + 'float aa=fwidth(q.y)+.002; diffuseColor.rgb=mix(vec3(.9,.72,.36),diffuseColor.rgb,smoothstep(1.66-aa,1.66+aa,q.y));');
-  const kepala = berlubang(cat(warna), 'kepala-komodo', 'float bb=1.82+.07*smoothstep(1.4,2.6,q.x),aa=fwidth(q.y)+.002; diffuseColor.rgb=mix(vec3(.9,.72,.36),diffuseColor.rgb,smoothstep(bb-aa,bb+aa,q.y));');
-  const kabin = berlubang(cat(warna), 'kabin-komodo', `
-    float a=kotak(vec2(q.x-.02,q.y-2.62),vec2(.32,.2),.1), b=kotak(vec2(q.x+.78,q.y-2.62),vec2(.32,.2),.1);
-    float c=max(kotak(vec2(q.z,q.y-2.62),vec2(.56,.21),.12),.35-q.x);
-    lubang=min(min(max(a,.3-abs(q.z)),max(b,.3-abs(q.z))),c); diffuseColor.rgb=mix(karet,diffuseColor.rgb,smoothstep(.026,.034,lubang));`);
-  r.taruh(BADAN.geometri(110, 72), kulit); r.taruh(KEPALA.geometri(90, 64), kepala); r.taruh(KABIN.geometri(100, 72), kabin);
+  const polos = cat(warna), kulit = berlubang(cat(warna), 'badan-komodo', `{ vec3 asli=diffuseColor.rgb; ${sisik} diffuseColor.rgb=mix(diffuseColor.rgb,asli,max(smoothstep(1.05,1.35,q.x),smoothstep(2.25,2.4,q.y))); }
+    float bb=1.66+.2*smoothstep(1.2,2.3,q.x), aa=fwidth(q.y)+.002; diffuseColor.rgb=mix(vec3(.9,.72,.36),diffuseColor.rgb,smoothstep(bb-aa,bb+aa,q.y)); diffuseColor.rgb=mix(karet,diffuseColor.rgb,smoothstep(.008,.016,abs(q.y-bb)+.03*smoothstep(1.62,1.38,q.x)));
+    float a=kotak(vec2(q.x-.02,q.y-2.64),vec2(.32,.19),.1), b=kotak(vec2(q.x+.78,q.y-2.64),vec2(.32,.19),.1);
+    float c=max(kotak(vec2(q.z,q.y-2.66),vec2(.54,.19),.12),.35-q.x);
+    lubang=min(min(max(a,.3-abs(q.z)),max(b,.3-abs(q.z))),c)+step(1.1,q.x); diffuseColor.rgb=mix(karet,diffuseColor.rgb,smoothstep(.026,.034,lubang));`);
+  // Badan, leher, kepala, dan kabin dilebur menjadi satu kulit.
+  r.taruh(pahat(adonan([[BADAN.jarak, 0], [KEPALA.jarak, .34], [KABIN.jarak, .3]]), [-2.4, 1.35, 0], [2.85, 3.2, 1.15], .05), kulit);
+  r.taruh(lonjong(-.4, 2.02, 0, 1, .1, .76), r.m.gelap);
   r.taruh(permukaan(glas(k, .025)).geometri(80, 56), r.m.kaca, r.badan, false).renderOrder = 2;
   kursi(r, -.3, 2.46);
 
-  const ekor = new THREE.Group(), polos = cat(warna); ekor.position.set(-1.8, 1.92, 0); r.badan.add(ekor);
+  const ekor = new THREE.Group(); ekor.position.set(-1.8, 1.92, 0); r.badan.add(ekor);
   r.taruh(runcing([V(.35, 0, 0), V(-.3, -.02, 0), V(-.82, .3, 0), V(-1.02, .85, 0), V(-.86, 1.4, 0)], t => .44 * (1 - t) ** .8 + .02, 70, 24), polos, ekor);
   // Jengger jingga dari kap sampai punggung.
   const jengger = S(0xff9f2e, .4), letak = []; jengger.vertexColors = true;
   for (let i = 0; i < 9; i++) { const x = .42 - i * .17, p = V(x, KABIN.yDi(x, 0), 0), n = KABIN.normal(p); n.x -= .45; letak.push([p, n, 1.9 - .06 * abs(i - 3), 1]); }
   for (let i = 0; i < 3; i++) { const x = -1.62 - i * .16, p = V(x, BADAN.yDi(x, 0), 0), n = BADAN.normal(p); n.x -= .4; letak.push([p, n, 1.3 - i * .12, 1]); }
   pasangDuri(r, jengger, geometriDuri([1, 1.7, 2.5], 12, 16), letak);
-  for (const z of [1, -1]) r.taruh(runcing([V(-1.35, 1.9, z * .78), V(-1.38, 2.5, z * .84), V(-1.42, 2.95, z * .84), V(-1.62, 3.12, z * .84)], () => .075, 40, 18), r.m.krom);
+  for (const z of [1, -1]) r.knalpot.push(pipa(r, [V(-1.35, 1.9, z * .78), V(-1.38, 2.5, z * .84), V(-1.42, 2.95, z * .84), V(-1.68, 3.16, z * .84)], .09));
 
   // Mata, hidung, mulut, dan lidah bercabang.
   const kuning = S(0xffcf3a, .25);
@@ -241,14 +262,13 @@ export function buatKomodo(warna) {
     r.taruh(lonjong(1.77, 2.27, zz + z * .115, .062, .1, .055), r.m.hitam); r.taruh(lonjong(1.8, 2.32, zz + z * .16, .024, .024, .014), r.m.putih, r.badan, false);
     r.taruh(lonjong(KEPALA.xDi(2.0, z * .17, 1), 2.0, z * .17, .025, .03, .035), r.m.hitam, r.badan, false);
   }
-  garisMulut(r, KEPALA, [[1.36, 1.87], [1.6, 1.82], [1.95, 1.84], [2.3, 1.88], [2.5, 1.9]]);
   const lidah = new THREE.Group(), merah = S(0xf0364f, .3); lidah.position.set(2.62, 1.86, 0); r.badan.add(lidah);
   r.taruh(runcing([V(-.15, 0, 0), V(.12, .01, 0), V(.34, -.02, 0)], () => .035, 20, 12), merah, lidah);
   for (const z of [1, -1]) r.taruh(runcing([V(.32, -.02, 0), V(.44, .0, z * .05), V(.56, .05, z * .11)], t => .032 * (1 - t) + .006, 16, 10), merah, lidah);
   let julur = .5;
-  return matang(r, [kulit, kepala, kabin, polos], (dt, laju, t) => {
+  return matang(r, [kulit, polos], (dt, laju, t) => {
     const mau = laju > 2 ? 1.15 + sin(t * 18) * .15 : (sin(t * 1.3) > .55 ? .9 + sin(t * 22) * .1 : .12);
     julur += (mau - julur) * (1 - Math.exp(-dt * 12)); lidah.scale.x = julur;
     ekor.rotation.y = sin(t * (1.6 + laju * .25)) * .14;
-  });
+  }, { api: ['#0fae4e', '#d9ff7a'] });
 }
