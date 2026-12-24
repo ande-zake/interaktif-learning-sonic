@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { $, acak, tenang } from './arena3d.js';
 import { nada, hembus, cebur, letupan } from './suara3d.js';
-import { label, KATA, WORD } from './bahasa3d.js';
+import { label, sebut, KATA, WORD } from './bahasa3d.js';
 import { MOBIL3D, buatMobil, mobilDipilih } from './mobil3d.js';
 import { BATU, BUAH, perangkat, barisPola, gbrTombol, gambarBatu } from './soal3d.js';
 import { buatMedan, teksturButir } from './medan3d.js';
@@ -156,25 +156,29 @@ function montir(A) {
   const slab = A.kotakBulat(1, 3.5, .18, .07).rotateX(-PI / 2), datar = new THREE.PlaneGeometry(.88, .88).rotateX(-PI / 2), warnaPapan = BATU.map(b => S(b[1], .55)), MAKS = 9, bahanAlas = [0xffc84a, 0x4fc3b5].map(c => S(c, .6));
   const papan = Array.from({ length: MAKS }, (_, i) => { const q = new THREE.Group(), badan = letak(slab, warnaPapan[0], true, q), muka = letak(datar, S(0xffffff), false, q); muka.position.y = .105; g.add(q); badan.userData.i = muka.userData.i = i; return { q, badan, muka, x: 0, mau: 0, y: 0, mauY: 0, loncat: 0, goyang: 0, ada: true, v: 0 }; });
   const alas = [0, 1, 2, 3].map(i => { const m = letak(new THREE.BoxGeometry(1, .12, .34).translate(0, 0, 2), bahanAlas[i % 2], false); return m; });
-  let q, w = [], isi = [], L = 1, langkah = 'cari', meleset = 0, bantu = false, rapi = false, naik = -1;
+  let q, w = [], isi = [], L = 1, langkah = 'cari', meleset = 0, bantu = false, rapi = false, naik = -1, dipilih = -1;
   const xKe = (i, n) => (i - (n - 1) / 2) * L, aktif = () => papan.filter(p => p.ada);
   const cat = (p, v) => { p.isi = v; p.badan.material = warnaPapan[v]; p.muka.material = A.ubin(v, 1, 1); };
-  function tombolPapan() { A.arena.tombol(isi.map((v, i) => [gambarBatu(BATU[v], 40), `papan ${i + 1}, ${nama(v)}`, () => ketuk(i), 'papanan' + (meleset > 2 && q.keliru.includes(i) ? ' petunjuk' : '')])); }
+  function tombolPapan() { A.arena.tombol(isi.map((v, i) => [gambarBatu(BATU[v], 40), `papan ${i + 1}, ${nama(v)}`, () => ketuk(i), 'papanan' + (i === dipilih ? ' terpilih' : meleset > 2 && q.keliru.includes(i) ? ' petunjuk' : '')])); }
   const bunyikan = i => { if (i < 0) return; const p = aktif()[i]; if (p) { p.loncat = 1; nada(BATU[p.isi][3], .2); } };
   function bacakan(awal = '', awalEn = '') { A.pesan('Satu papan tidak cocok. Ketuk papannya!', 'One plank does not fit. Tap it!', { sId: `${awal}${isi.map(nama).join(', ')}. Satu papan tidak cocok. Ketuk papannya!`, sEn: `${awalEn}One plank does not fit. Tap it!` }); A.baca(isi.length, bunyikan); }
+  // Dua papan tertukar: anak menunjuk papan pertama, lalu pasangannya.
+  const tanyaPasangan = () => A.pesan('Ya! Papan ini tertukar dengan yang mana?', 'Yes! Which plank did it swap with?');
   function ketuk(i) {
-    if (langkah !== 'cari') return; const p = papan[i]; if (!p?.ada) return; A.berhentiBaca();
-    if (!q.keliru.includes(i)) { p.loncat = 1; nada(BATU[isi[i]][3], .25); meleset++; A.bantu(); bantu = true; if (meleset > 1) q.keliru.forEach(k => { papan[k].goyang = 1.6; }); A.pesan(meleset > 2 ? 'Aku bantu! Lihat papan yang bergoyang.' : 'Papan itu sudah cocok. Cari yang lain!', meleset > 2 ? 'Look at the plank that wiggles!' : 'That one fits. Find another!'); return tombolPapan(); }
+    if (langkah !== 'cari' && langkah !== 'tukar') return; const p = papan[i]; if (!p?.ada) return; A.berhentiBaca();
+    if (i === dipilih) return tanyaPasangan();
+    if (!q.keliru.includes(i)) { p.loncat = 1; nada(BATU[isi[i]][3], .25); meleset++; A.bantu(); bantu = true; if (meleset > 1) q.keliru.forEach(k => { if (k !== dipilih) papan[k].goyang = 1.6; }); A.pesan(meleset > 2 ? 'Aku bantu! Lihat papan yang bergoyang.' : 'Papan itu sudah cocok. Cari yang lain!', meleset > 2 ? 'Look at the plank that wiggles!' : 'That one fits. Find another!'); return tombolPapan(); }
     [523, 659].forEach((f, k) => nada(f, .2, k * .1));
     if (q.jenis === 'lebih') { langkah = 'beres'; p.ada = false; p.mauY = -9; p.lempar = 1; isi = q.benar.map(x => w[x]); hembus(500, .4, .2, 1400, 'bandpass'); A.pesan('Ya, papan ini berlebih!', 'Yes, this one is extra!'); A.arena.tombol([]); aktif().forEach((r, k) => { r.mau = xKe(k, isi.length); }); A.nanti(1.5, seberang); }
-    else if (q.jenis === 'tukar') { langkah = 'beres'; const [a, b] = q.keliru.map(k => papan[k]); a.mau = xKe(q.keliru[1], isi.length); b.mau = xKe(q.keliru[0], isi.length); a.busur = b.busur = 1; b.tinggi = .8; a.tinggi = 1.7; A.pesan('Ya! Dua papan ini tertukar.', 'Yes! These two are swapped.'); A.arena.tombol([]); hembus(500, .4, .2, 1400, 'bandpass'); A.nanti(1.6, seberang); }
+    else if (q.jenis === 'tukar' && langkah === 'cari') { langkah = 'tukar'; dipilih = i; p.mauY = .5; hembus(420, .3, .2, 1200, 'bandpass'); tombolPapan(); tanyaPasangan(); }
+    else if (q.jenis === 'tukar') { langkah = 'beres'; dipilih = -1; isi = q.benar.map(x => w[x]); papan.forEach(r => { r.mauY = 0; }); const [a, b] = q.keliru.map(k => papan[k]); a.mau = xKe(q.keliru[1], isi.length); b.mau = xKe(q.keliru[0], isi.length); a.busur = b.busur = 1; b.tinggi = .8; a.tinggi = 1.7; A.pesan('Ya! Dua papan ini tertukar.', 'Yes! These two are swapped.'); A.arena.tombol([]); hembus(500, .4, .2, 1400, 'bandpass'); A.nanti(1.6, seberang); }
     else { langkah = 'ganti'; p.mauY = -1.9; hembus(420, .4, .2, 130); cebur(1); const benar = w[q.benar[i]], pilih = acak([benar, ...acak([...new Set([...q.benar.map(x => w[x]), isi[i]])].filter(x => x !== benar)).slice(0, 2)]);
       A.nanti(.5, () => A.ajukan({ pilihan: pilih.map(v => [gambarBatu(BATU[v]), nama(v)]), benar: pilih.indexOf(benar), tanya: ['Ya, itu! Ganti dengan papan apa?', 'Yes! Which plank goes here?'], jawab: [nama(benar), en(benar)], saatBenar() { langkah = 'beres'; cat(p, benar); isi[i] = benar; p.y = 3.4; p.mauY = 0; p.jatuh = 1; A.pesan(`Cocok, ${nama(benar)}!`, `Yes, ${en(benar)}!`); A.nanti(1.1, seberang); }, saatSalah(k, lanjut) { bantu = true; cat(p, pilih[k]); p.y = 3.4; p.mauY = 0; p.jatuh = 1; A.nanti(.9, () => { p.goyang = .7; }); A.nanti(1.6, () => { p.mauY = -1.9; cebur(1); lanjut(); }); } })); }
   }
   function seberang() { rapi = true; bantu = true; A.catat(); naik = -1; P.ke(LEBAR / 2 + 2.6, 3.6, () => A.tuntas(LP.aturan(q.bentuk, x => nama(w[x]), x => en(w[x]))), .3); }
   return {
     mulai(t) {
-      A.pakaiMedan(medan); q = LP.keliru(t); w = acak([0, 1, 2, 3]); isi = q.urut.map(x => w[x]); L = LEBAR / isi.length; langkah = 'cari'; meleset = 0; bantu = rapi = false; P.taruh({ x: -LEBAR / 2 - 1.9 });
+      A.pakaiMedan(medan); q = LP.keliru(t); w = acak([0, 1, 2, 3]); isi = q.urut.map(x => w[x]); L = LEBAR / isi.length; langkah = 'cari'; dipilih = -1; meleset = 0; bantu = rapi = false; P.taruh({ x: -LEBAR / 2 - 1.9 });
       papan.forEach((p, i) => { p.ada = i < isi.length; p.q.visible = p.ada; Object.assign(p, { y: 0, mauY: 0, loncat: 0, goyang: 0, busur: 0, lempar: 0, jatuh: 0, x: xKe(i, isi.length), mau: xKe(i, isi.length) }); if (p.ada) cat(p, isi[i]); }); tombolPapan(); bacakan(); A.arena.ketuk(papan.flatMap(p => [p.badan, p.muka]), o => ketuk(o.userData.i));
     },
     maju(dt, t) {
@@ -188,7 +192,7 @@ function montir(A) {
       const u = q.bentuk.length, n = isi.length, tampak = bantu && (q.jenis !== 'lebih' || rapi); alas.forEach((m, i) => { const a = i * u, b = min(n, a + u); m.visible = tampak && a < n; if (m.visible) { m.scale.x = (b - a) * L - .1; m.position.set(((a + b) / 2 - n / 2) * L, .06, 0); } });
       const l = A.lihat, tegak = A.tegak(), ke = A.bacaKe(), ikut = tegak && ke >= 0; l.incar.set(ikut ? THREE.MathUtils.clamp(xKe(ke, n), -2.4, 2.4) : tegak ? 0 : -.9, 0, .2); l.arah.set(0, 1.05, 1); l.lebar = ikut ? 6.6 : tegak ? 9.8 : 14; l.tinggi = 5.8; l.cepat = 3.4;
     },
-    ulangi() { if (langkah === 'cari') bacakan(); else A.arena.ucapLagi(); }, ketuk, info: () => ({ langkah, jenis: q?.jenis, keliru: q?.keliru.join() })
+    ulangi() { if (langkah === 'cari') bacakan(); else if (langkah === 'tukar') tanyaPasangan(); else A.arena.ucapLagi(); }, ketuk, info: () => ({ langkah, jenis: q?.jenis, keliru: q?.keliru.join(), dipilih })
   };
 }
 
@@ -238,6 +242,7 @@ function klakson(A) {
   letak(new THREE.LatheGeometry([[.05, -.4], [.07, 0], [.12, .25], [.3, .5], [.33, .52]].map(([r, y]) => new THREE.Vector2(r, y)), 30).rotateZ(-1.1).translate(0, .72, 0), S(0xf0b429, .3, { metalness: .5, side: THREE.DoubleSide }), true, alat[0]); letak(new THREE.SphereGeometry(.16, 18, 14).translate(-.4, .55, 0), S(0x26252c, .6), true, alat[0]);
   letak(new THREE.CylinderGeometry(.36, .36, .5, 32).translate(0, .6, 0), S(0x3a86d8, .4), true, alat[1]); for (const y of [.36, .85]) letak(new THREE.TorusGeometry(.365, .04, 10, 36).rotateX(PI / 2).translate(0, y, 0), emas, true, alat[1]); letak(new THREE.CylinderGeometry(.34, .34, .03, 32).translate(0, .87, 0), putih, true, alat[1]);
   letak(new THREE.LatheGeometry([[0, .62], [.1, .6], [.18, .45], [.22, .2], [.34, .02], [.36, 0]].map(([r, y]) => new THREE.Vector2(r, y + .42)), 32), S(0xf0b429, .25, { metalness: .6, side: THREE.DoubleSide }), true, alat[2]); letak(new THREE.SphereGeometry(.08, 14, 10).translate(0, .4, 0), S(0x8a5a34, .5), true, alat[2]);
+  const sentuh = alat.map((a, i) => { const m = letak(new THREE.BoxGeometry(1.4, 1.5, 1.3).translate(0, .65, 0), new THREE.MeshBasicMaterial({ visible: false }), false, a); m.receiveShadow = false; m.userData.i = i; return m; });
   let q, contoh = [], jawaban = [], loncat = [0, 0, 0], buka = 0, mau = 0, bantu = false, keadaan = 'dengar', kini = -1, salahDi = -1;
   const gambar = () => papan.isi((c, W, H) => { const urut = [...contoh, ...q.unit.map((v, i) => i < jawaban.length ? jawaban[i] : null)]; barisPola(c, W, H, urut, k, { nyala: kini, bantu, terisi: jawaban.length === q.unit.length && salahDi < 0, unit: q.unit.length }); });
   const bunyikan = v => { BUNYI[v](); loncat[v] = 1; };
@@ -250,7 +255,9 @@ function klakson(A) {
   }
   return {
     sunyi: true,
-    mulai(t) { q = LP.bunyi(t); contoh = Array.from({ length: q.putaran * q.unit.length }, (_, i) => q.unit[i % q.unit.length]); jawaban = []; loncat = [0, 0, 0]; buka = mau = 0; bantu = false; kini = salahDi = -1; P.taruh({ x: GX - 7.4 }); alat.forEach((a, i) => { a.visible = q.unit.includes(i); }); gambar(); A.arena.tombol([]); A.pesan('Gerbang ini punya kode bunyi. Dengarkan!', 'This gate has a sound code. Listen!'); A.sesudahBicara(1.4, () => putarContoh(giliran)); },
+    mulai(t) { q = LP.bunyi(t); contoh = Array.from({ length: q.putaran * q.unit.length }, (_, i) => q.unit[i % q.unit.length]); jawaban = []; loncat = [0, 0, 0]; buka = mau = 0; bantu = false; kini = salahDi = -1; P.taruh({ x: GX - 7.4 }); alat.forEach((a, i) => { a.visible = q.unit.includes(i); }); gambar(); A.arena.tombol([]); A.pesan('Gerbang ini punya kode bunyi. Dengarkan!', 'This gate has a sound code. Listen!'); A.sesudahBicara(1.4, () => putarContoh(giliran));
+      // Alat di samping gerbang bisa disentuh langsung.
+      A.arena.ketuk(sentuh.filter((_, i) => alat[i].visible), o => { const v = o.userData.i; if (keadaan === 'giliran') A.jawab([...new Set(q.unit)].sort().indexOf(v)); else if (keadaan === 'beres') bunyikan(v); }); },
     maju(dt) {
       buka += (mau - buka) * (1 - exp(-dt * 3)); daun.forEach((d, i) => { d.rotation.y = (i ? -1 : 1) * buka * 1.5; }); alat.forEach((a, i) => { loncat[i] = max(0, loncat[i] - dt * 2.8); const s = tenang ? 0 : sin(loncat[i] * PI); a.position.y = .1 + s * .22; a.scale.set(1 + s * .12, 1 - s * .06 + s * .1, 1 + s * .12); });
       const l = A.lihat, tegak = A.tegak(), jalan = keadaan === 'beres'; l.incar.set(jalan && tegak ? P.x * .6 : 0, 2.35, -.6); l.arah.set(0, .2, 1); l.lebar = tegak ? 10.6 : 12.6; l.tinggi = 6.1; l.cepat = 3;
@@ -267,21 +274,28 @@ function tumpukan(A) {
   const kumpul = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m; }, mBadan = kumpul(tebal(badan, .72, .04), S(0xffffff, .35, { metalness: .15 }), N), mAtap = kumpul(tebal(atap, .6, .03), S(0xbfe6f5, .2, { metalness: .2 }), N), mRoda = kumpul(roda, S(0x26252c, .8), N * 4);
   const kartu = Array.from({ length: 5 }, () => { const p = A.papan(.95, .75, .3, 0x8a5a34); g.add(p.g); return p; }), beda = Array.from({ length: 4 }, () => { const p = A.papan(.62, .42, 0, 0xe09a10); g.add(p.g); return p; });
   const tulis = (p, s, w = '#fffaf0') => p.isi((c, W, H) => { c.fillStyle = w; c.fillRect(0, 0, W, H); c.fillStyle = TINTA; c.font = `900 ${H * .82}px ui-rounded,"Trebuchet MS",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, W / 2, H * .54); });
-  let q, mobil = [], jarak = 2, bantu = false, lompat = null, tinggi = [];
+  // Kotak sentuh yang tidak terlihat, satu untuk setiap tumpukan.
+  const sentuh = Array.from({ length: 5 }, (_, i) => { const m = letak(new THREE.BoxGeometry(1.7, 1, 1.2).translate(0, .5, 0), new THREE.MeshBasicMaterial({ visible: false }), false); m.receiveShadow = false; m.userData.i = i; return m; });
+  let hitung = 0, q, mobil = [], jarak = 2, bantu = false, lompat = null, tinggi = [];
   const xKe = i => (i - (q.urut.length - 1) / 2) * jarak, o = new THREE.Object3D(), c = new THREE.Color();
   function tumpuk(i, n, jatuh) { for (let k = 0; k < n; k++) mobil.push({ i, k, x: xKe(i), y: jatuh ? 6 + k * 1.5 : .05 + k * T, mau: .05 + k * T, v: 0, w: i % 4, jatuh, goyang: 0 }); }
   const bunyi = i => { if (i < 0 || i === q.lubang) return; mobil.filter(m => m.i === i).forEach(m => { m.goyang = 1; }); nada(300 + q.urut[i] * 45, .22); };
+  // Ketuk satu tumpukan untuk menghitung mobilnya satu per satu.
+  function hitungkan(i) {
+    const t = mobil.filter(m => m.i === i && !m.pergi).sort((a, b) => a.k - b.k); if (hitung || lompat || !t.length || t.some(m => m.y > m.mau)) return; hitung = 1; A.berhentiBaca();
+    t.forEach((m, k) => A.nanti(k * .38, () => { m.goyang = 1; nada(300 + (k + 1) * 45, .22); A.arena.angka(k + 1); })); A.nanti(t.length * .38, () => { hitung = 0; sebut(KATA[t.length], WORD[t.length]); });
+  }
   function meloncat() {
     const a = xKe(0) - 2.6, b = xKe(q.urut.length - 1) + 2.7, puncak = max(...q.urut) * T + 1.7; P.ke(a, 6, () => { hembus(300, 1.2, .3, 1800, 'bandpass'); letupan(); lompat = { a, b, puncak, u: 0, sudah: -1 }; A.pesan(`${A.P.sakti.ikon} ${A.P.sakti.nama[0]}!`, `${A.P.sakti.nama[1]}!`); }, 1);
   }
   return {
     mulai(t) {
-      q = LP.tumbuh(t); mobil = []; bantu = false; lompat = null; jarak = q.urut.length > 4 ? 2 : 2.2; q.urut.forEach((n, i) => { if (i !== q.lubang) tumpuk(i, n); }); P.taruh({ x: xKe(0) - 5.6 });
+      q = LP.tumbuh(t); mobil = []; hitung = 0; bantu = false; lompat = null; jarak = q.urut.length > 4 ? 2 : 2.2; q.urut.forEach((n, i) => { if (i !== q.lubang) tumpuk(i, n); }); P.taruh({ x: xKe(0) - 5.6 }); sentuh.forEach((m, i) => { m.position.set(xKe(min(i, q.urut.length - 1)), 0, -.1); m.scale.y = max(1, (q.urut[i] || 1) * T + .3); }); A.arena.ketuk(sentuh.slice(0, q.urut.length), o => hitungkan(o.userData.i));
       kartu.forEach((p, i) => { p.g.visible = i < q.urut.length; if (p.g.visible) { p.g.position.set(xKe(i), .5, 2.75); tulis(p, i === q.lubang ? '?' : q.urut[i], i === q.lubang ? '#ffd23f' : undefined); } }); beda.forEach((p, i) => { p.g.position.set(xKe(i + .5), 1.2, 2.6); if (i < q.urut.length - 1) tulis(p, `${q.beda > 0 ? '+' : '−'}${abs(q.beda)}`, '#ffd23f'); });
       const n = q.urut[q.lubang], pilih = angkaDekat(n), akhir = q.lubang === q.urut.length - 1;
       A.ajukan({ pilihan: pilih.map(k => [`<b class="besar">${k}</b>`, String(k)]), benar: pilih.indexOf(n), tanya: akhir ? ['Berapa mobil berikutnya?', 'How many cars come next?'] : ['Berapa mobil yang hilang?', 'How many cars are missing?'], jawab: [KATA[n], WORD[n]], sebut: q.urut.map((k, i) => i === q.lubang ? '' : KATA[k]).filter(Boolean).join(', '), n: q.urut.length, sorot: bunyi,
         saatBenar() { tumpuk(q.lubang, n, true); tulis(kartu[q.lubang], n); A.pesan(`Ya, ${KATA[n]} mobil!`, `Yes, ${WORD[n]} ${n > 1 ? 'cars' : 'car'}!`); bantu = true; A.catat(); A.sesudahBicara(1.7, meloncat, 4); },
-        saatSalah(i, lanjut) { tumpuk(q.lubang, pilih[i], true); A.nanti(1.6, () => { bantu = true; mobil.forEach(m => { if (m.jatuh !== undefined && m.i === q.lubang) { m.pergi = true; m.v = 0; } }); hembus(500, .4, .2, 1500, 'bandpass'); const naik = q.beda > 0; A.pesan(`Lihat, setiap kali ${naik ? 'bertambah' : 'berkurang'} ${KATA[abs(q.beda)]}.`, `Look, each time ${WORD[abs(q.beda)]} ${naik ? 'more' : 'fewer'}.`); A.sesudahBicara(1.4, () => { mobil = mobil.filter(m => !m.pergi); lanjut(); }, 5); }); } });
+        saatSalah(i, lanjut) { tumpuk(q.lubang, pilih[i], true); A.nanti(1.6, () => { bantu = true; mobil.forEach(m => { if (m.jatuh !== undefined && m.i === q.lubang) { m.pergi = true; m.v = 0; } }); hembus(500, .4, .2, 1500, 'bandpass'); const naik = q.beda > 0; A.pesan(`Lihat, setiap kali ${naik ? 'bertambah' : 'berkurang'} ${KATA[abs(q.beda)]}. Ketuk tumpukan untuk menghitung.`, `Look, each time ${WORD[abs(q.beda)]} ${naik ? 'more' : 'fewer'}. Tap a stack to count.`); A.sesudahBicara(1.4, () => { mobil = mobil.filter(m => !m.pergi); lanjut(); }, 5); }); } });
     },
     maju(dt, t) {
       for (const m of mobil) { m.goyang = max(0, m.goyang - dt * 2); if (m.pergi) { m.v += 20 * dt; m.y += m.v * dt; } else if (m.y > m.mau) { m.v += 24 * dt; m.y -= m.v * dt; if (m.y <= m.mau) { m.y = m.mau; m.v = 0; nada(260 + m.k * 40, .14); hembus(400, .08, .15, 150); } } }

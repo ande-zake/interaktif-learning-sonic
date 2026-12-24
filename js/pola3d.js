@@ -70,7 +70,7 @@ export function mulai() {
       tampilPilihan(); if (q.meleset > 2) bacakan(`Aku bantu: ${q.jawab[0]}. `, `It is ${q.jawab[1]}. `); else bacakan();
     }, q.meleset);
   }
-  const A = { arena, scene, taruh, pesan, lihat, P, efek, mesin, nanti, sesudahBicara, ubin, papan, kotakBulat, ajukan, S, V, bantu() { kotor = true; }, baca: (n, f) => { baca = { i: 0, n, t: -.35, f }; }, berhentiBaca: hentikanBaca, bacaKe: () => baca ? baca.i - 1 : -1, tegak: () => arena.kamera.aspect < 1 || $('kanvas').clientWidth < 600, // layar sempit: kamera mendekat dan mengikuti
+  const A = { arena, scene, taruh, pesan, lihat, P, efek, mesin, nanti, sesudahBicara, ubin, papan, kotakBulat, ajukan, jawab: i => jawab(i), S, V, bantu() { kotor = true; }, baca: (n, f) => { baca = { i: 0, n, t: -.35, f }; }, berhentiBaca: hentikanBaca, bacaKe: () => baca ? baca.i - 1 : -1, tegak: () => arena.kamera.aspect < 1 || $('kanvas').clientWidth < 600, // layar sempit: kamera mendekat dan mengikuti
     pakaiMedan(m) { medan = m || medanUtama; dasar.visible = !m; },
     // Tombol yang ditahan, sama seperti di Trek dan Reli.
     tombolGas(f, isi = label('Gas! 🚀', 'Go!'), kelas = '') { arena.tombol([[isi, '', () => {}, 'utama gas ' + kelas]]); const t = $('jawab').firstChild, nyala = e => { if (e.type === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); f(true); }, lepas = () => f(false); t.onpointerdown = e => { nyala(e); try { t.setPointerCapture(e.pointerId); } catch { /* tidak wajib */ } }; t.onpointerup = t.onpointercancel = t.onblur = t.onkeyup = lepas; t.onkeydown = nyala; t.oncontextmenu = e => e.preventDefault(); },
