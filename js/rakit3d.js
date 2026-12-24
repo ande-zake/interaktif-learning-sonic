@@ -11,9 +11,9 @@ export const KEPING = {
   dorong: ['⏩', 'pendorong', 'booster', () => [{ j: 'dorong', L: 2.4 }, lurus(2)]],
   lumpur: ['🟤', 'lumpur', 'mud', () => [lurus(6, ['lumpur', .5])]],
   api: ['🔥', 'lingkaran api', 'fire ring', () => [lurus(13, ['api', .36])]],
-  naga: ['🐲', 'naga', 'dragon', () => [lurus(8, ['naga', .5])]],
-  hiu: ['🦈', 'hiu', 'shark', () => [lurus(9, ['hiu', .5])]],
-  palu: ['🔨', 'palu', 'hammer', () => [lurus(5, ['palu', .5])]],
+  naga: ['🐲', 'naga', 'dragon', () => [lurus(11, ['naga', .6])]],
+  hiu: ['🦈', 'hiu', 'shark', () => [lurus(12, ['hiu', .6])]],
+  palu: ['🔨', 'palu', 'hammer', () => [lurus(8.5, ['palu', .65])]],
   air: ['💦', 'air terjun', 'waterfall', () => [lurus(4.5, ['air', .5])]],
   mobil: ['🚗', 'mobil tua', 'old car', () => [lurus(5.5, ['mobil', .5])]]
 };

@@ -98,7 +98,7 @@ function mulai() {
     if (!w || !h) return;
     renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix();
   }
-  new ResizeObserver(ukuran).observe(kanvas); kanvas.addEventListener('kualitas', ukuran); ukuran();
+  new ResizeObserver(ukuran).observe(kanvas); kanvas.addEventListener('ketajaman', ukuran); ukuran();
   taruhMobil(); tujuanKamera(); kamera.position.copy(kPos); incar.copy(kIncar);
 
   /* ---------- satu langkah permainan ---------- */

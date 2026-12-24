@@ -100,7 +100,7 @@ export function buatArena({ luas = 5.5, pohon = 14, awalPohon = -14, jarakPohon 
     const w = kanvas.clientWidth, h = kanvas.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); kamera.aspect = w / h; kamera.updateProjectionMatrix(); segera = true;
   }
-  new ResizeObserver(ukuran).observe(kanvas); kanvas.addEventListener('kualitas', ukuran); ukuran();
+  new ResizeObserver(ukuran).observe(kanvas); kanvas.addEventListener('ketajaman', ukuran); ukuran();
 
   // Butiran: konfeti, cipratan air, dan lumpur memakai kolam yang sama.
   const N = 160, butir = Array.from({ length: N }, () => ({ p: V(0, -9, 0), v: V(0, 0, 0), u: 0, a: 0, s: 0 }));

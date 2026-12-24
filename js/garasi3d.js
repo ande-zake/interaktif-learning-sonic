@@ -58,7 +58,7 @@ function mulai() {
     kendali.minDistance = jarak * .6; kendali.maxDistance = jarak * 1.25;
     kamera.position.sub(kendali.target).setLength(jarak).add(kendali.target);
   }
-  new ResizeObserver(ukuran).observe(kanvas); kanvas.addEventListener('kualitas', ukuran); ukuran();
+  new ResizeObserver(ukuran).observe(kanvas); kanvas.addEventListener('ketajaman', ukuran); ukuran();
 
   // Ngebut: roda berputar kencang lalu melambat, bodi bergetar halus.
   let laju = 0, gas = 0, waktu = 0;

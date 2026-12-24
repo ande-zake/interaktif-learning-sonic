@@ -22,16 +22,16 @@ export function buatStudio(kanvas, { luas = 3.6, bayangan = 2048 } = {}) {
   Object.assign(matahari.shadow.camera, { left: -luas, right: luas, top: luas, bottom: -luas, near: 1, far: 24 });
   scene.add(matahari, matahari.target, new THREE.HemisphereLight(0xdff2ff, 0xe0b98a, .25));
 
-  // Bila perangkat terasa berat: turunkan ketajaman, lalu matikan bayangan.
+  // Bila perangkat terasa berat: turunkan ketajaman sedikit, lalu lebih banyak, dan terakhir matikan bayangan.
   let lama = 0, hitung = 0, tahap = 0;
   function jagaKualitas(dt) {
-    if (tahap > 1 || dt <= 0 || dt > .25) return;
+    if (tahap > 2 || dt <= 0 || dt > .25) return;
     lama += dt; hitung++;
     if (lama < 2) return;
     const fps = hitung / lama; lama = hitung = 0;
-    if (fps > 26) return;
-    if (tahap++ === 0) { renderer.setPixelRatio(1); kanvas.dispatchEvent(new Event('kualitas')); }
-    else matahari.castShadow = false;
+    if (tahap === 0 && fps < 46) { tahap = 1; if (renderer.getPixelRatio() > 1.3) { renderer.setPixelRatio(1.3); kanvas.dispatchEvent(new Event('ketajaman')); } }
+    else if (tahap === 1 && fps < 28) { tahap = 2; renderer.setPixelRatio(Math.min(1, renderer.getPixelRatio())); kanvas.dispatchEvent(new Event('ketajaman')); }
+    else if (tahap === 2 && fps < 26) { tahap = 3; matahari.castShadow = false; kanvas.dispatchEvent(new Event('kualitas')); }
   }
   return { renderer, scene, matahari, jagaKualitas };
 }
