@@ -1,6 +1,6 @@
-# Riset dan rancangan: tantangan khas 12 kota
+# Riset dan rancangan: tantangan khas 20 kota
 
-24 Desember 2026. Status: kedua belas kota sudah dibuat. Belum dicoba di HP sungguhan.
+24 Desember 2026. Status: kedua puluh kota sudah dibuat. Bagian 1 sampai 6 ditulis untuk 12 kota pertama, bagian 7 untuk delapan kota tambahan. Belum dicoba di HP sungguhan.
 
 ## 1. Mengapa kota dulu terasa sama
 
@@ -87,6 +87,30 @@ Supaya truk lain tetap menarik, usul saya setiap truk unggul di satu tempat: Pau
 3. Palembang, Medan, Jakarta, Yogyakarta, dan Bandung.
 4. Denpasar, Labuan Bajo, Pontianak, Ambon, dan Jayapura.
 
+## 7. Delapan kota tambahan
+
+| Kota | Momen khas | Lompatan akhir | Soal yang menyatu |
+|---|---|---|---|
+| **Banda Aceh** | Truk naik **kapal feri** ke Pulau Weh. Pulau di kejauhan bergeser selama kapal berlayar | Mendarat di dekat Tugu Kilometer Nol | Hitung lumba-lumba supaya pintu feri turun |
+| **Padang** | Lewat di bawah **air terjun Lembah Anai**, lalu **Kelok Sembilan** | Mendarat di dekat batu Malin Kundang | Membaca "cabai", "nasi", "rumah" |
+| **Pekanbaru** | Berlomba dengan **perahu jalur** dan penari cilik di haluannya | Melompati ombak Bono | Hitung pendayung yang kurang |
+| **Jambi** | Hari menjadi **malam**: kunang-kunang, bulan, lalu semua lampu jembatan menyala | Melompati dua angsa | Hitung lampu |
+| **Bandar Lampung** | **Gajah** menyemburkan air dan memberi jalan | Lumba-lumba ikut melompat | Urutkan gajah dari kecil ke besar atau sebaliknya |
+| **Semarang** | **Enam pintu Lawang Sewu** terbuka satu per satu, dilihat dari belakang truk | Melompati Warak Ngendog dan telurnya | Hitung pintu, pola batik |
+| **Banjarmasin** | **Titian apung** bergoyang di tengah pasar terapung | Melompati jukung | Bandingkan jeruk dan pisang |
+| **Manado** | **Menyelam** di antara karang dan ikan, lalu bertemu penyu besar | Jalan **kolintang** yang berbunyi saat dilindas | Kata Inggris untuk hewan laut |
+
+Catatan ketepatan:
+- Tugu Kilometer Nol berada di Pulau Weh (Sabang), bukan di kota Banda Aceh. Permainan menyebut Pulau Weh. Tema tsunami sengaja tidak dipakai.
+- Kelok Sembilan dan Lembah Anai berada di Sumatera Barat, di luar kota Padang. Malin Kundang disebut sebagai cerita rakyat.
+- Pacu jalur berasal dari Kuantan Singingi, dan Bono dari Sungai Kampar. Keduanya di Riau, bukan di kota Pekanbaru.
+- Candi Muaro Jambi berada di luar kota Jambi. Bentuk candinya disederhanakan.
+- Way Kambas dan Anak Krakatau berada di wilayah Lampung, bukan di kota Bandar Lampung.
+- Lawang Sewu berarti "seribu pintu", hanya nama. Jumlah pintunya tidak benar-benar seribu.
+- Warak Ngendog disebut sebagai hewan khayalan.
+- Dari pengetahuan umum, belum dipastikan lewat pencarian: Malin Kundang di Pantai Air Manis, sepasang angsa sebagai lambang Jambi, tanjakan Gombel, lampu malam Gentala Arasy, dan kolintang dari Minahasa.
+- Alat musik daerah seperti rapai, talempong, dan panting tidak ditiru persis. Lagunya karangan sendiri dengan alat yang mirip warnanya.
+
 ## Sumber
 
 Kota:
@@ -104,6 +128,14 @@ Kota:
 - Pontianak: [Antara](https://www.antaranews.com/berita/179177/saat-bayangan-sirna-pukul-1151-wib), [detikKalimantan](https://www.detik.com/kalimantan/wisata/d-7925401/mengenal-tugu-khatulistiwa-dan-sederet-daya-tariknya), [meriam karbit, Mojok](https://mojok.co/terminal/5-keunikan-kota-pontianak/)
 - Ambon: [Tempo](https://en.tempo.co/amp/1535378/why-ambon-is-unescos-creative-city-of-music), [bambu gila](https://www.goodnewsfromindonesia.id/2025/08/11/bambu-gila-kesenian-bernuansa-mistis-dari-maluku)
 - Jayapura: [Setkab, Youtefa](https://setkab.go.id/jembatan-pelengkung-terpanjang-di-papua-presiden-jokowi-resmikan-jembatan-youtefa/), [Antara, tari di atas perahu](https://papua.antaranews.com/berita/705513/menparekraf-sandiaga-festival-danau-sentani-angkat-potensi-wisata-jayapura)
+- Banda Aceh: [Masjid Raya Baiturrahman](https://www.indonesia.travel/id-id/travel-ideas/pilgrimage/masjid-raya-baiturrahman/), [Tirto, Kilometer Nol](https://tirto.id/monumen-kilometer-nol-ikon-sabang-yang-berdiri-di-ujung-tebing-gZ2d), [Wikivoyage, Pulau Weh](https://en.wikivoyage.org/wiki/Pulau_Weh)
+- Padang: [Kelok 9](https://wikiwand.com/EN/Kelok_9), [Dangerous Roads](https://www.dangerousroads.org/asia/indonesia/kelok-sembilan)
+- Pekanbaru: [Pacu Jalur](https://en.wikipedia.org/wiki/Pacu_Jalur), [detikSumut, penari cilik](https://www.detik.com/sumut/berita/d-7991899/mengenal-penari-cilik-onjai-di-pacu-jalur-kuansing-yang-viral-ini-perannya), [Mongabay, Bono](https://mongabay.co.id/2013/02/11/mongabay-travel-gelombang-bono-idaman-peselancar-di-teras-hutan-incaran-pebisnis-kayu/)
+- Jambi: [Wikivoyage](https://en.wikivoyage.org/wiki/Jambi), [Gentala Arasy](https://wanderlog.com/place/details/5209630/gentala-arasy-tower)
+- Bandar Lampung: [detikSumbagsel, siger](https://www.detik.com/sumbagsel/budaya/d-7924832/mengenal-siger-lampung-mahkota-kepala-yang-jadi-ikon-lampung), [Liputan6](https://www.liputan6.com/hot/read/6199760/tempat-wisata-di-lampung)
+- Semarang: [Indonesia.travel](https://www.indonesia.travel/id-id/travel-ideas/culture/semarang-attractions-not-to-be-missed/), [CNN Indonesia](https://www.cnnindonesia.com/gaya-hidup/20201003124820-275-553964/menapak-jejak-sejarah-kota-semarang), [Warak Ngendog](https://en.wikipedia.org/wiki/Warak_ngendog)
+- Banjarmasin: [detikKalimantan, Lok Baintan](https://www.detik.com/kalimantan/wisata/d-8063763/pasar-terapung-lok-baintan-sejarah-daya-tarik-wisata-lokasi/amp), [Wikivoyage](https://en.wikivoyage.org/wiki/Banjarmasin)
+- Manado: [Indonesia.travel](https://www.indonesia.travel/id-id/travel-ideas/adventure/exciting-experiences-in-and-around-manado/), [Liputan6](https://www.liputan6.com/hot/read/6193592/tempat-wisata-di-manado)
 
 Teknik:
 - Suara dari derau dan filter: [DEV Community](https://dev.to/hexshift/how-to-create-procedural-audio-effects-in-javascript-with-web-audio-api-199e), [web.dev](https://web.dev/articles/webaudio-games)

@@ -42,6 +42,8 @@ function buatCenderawasih(scene, s = 1) {
   return { g, maju(t, cepat = 1) { sayap.forEach((p, i) => { p.rotation.x = (i ? -1 : 1) * (tenang ? .2 : .75 * sin(t * 9 * cepat)); }); ekor.rotation.y = tenang ? 0 : .14 * sin(t * 2.1); ekor.rotation.z = tenang ? 0 : .1 * sin(t * 3); } };
 }
 
+export { urut, acakI, PUTAR, BOLA, LIMAS, PUTIH, ikon, borongan, rumah, buatBidar, W4 };
+
 export const DUNIA = {
   palembang({ scene, MUKA, gerak, singkirkan, JB, LOMPAT, laut }) {
     const b = borongan(scene), [a, z] = laut[0], [p, q] = laut[1];

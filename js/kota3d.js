@@ -1,8 +1,9 @@
 // Kota di peta Indonesia. Setiap kota punya rintangan, soal, benda, warna, dan ikon sendiri.
-// Menambah kota: tambah satu baris di KOTA dan satu gambar di ikon3d.js.
-// rintangan: jembatan | angkat | tembok | gapura | teman | kabel | pinisi | ampera | batu | ondel | palang.
+// Menambah kota: tambah satu baris di KOTA, gambar di ikon3d.js, dan lagu di musik3d.js.
+// rintangan: jembatan | angkat | tembok | gapura | teman | kabel | pinisi | ampera | batu | ondel | palang |
+// feri | gajah | penyu | jalur | lawang | titian.
 // soal: pola | jumlah | kata | inggris | banding | ukuran | kabel | layar | lengkap | pasangan | bayangan | cermin.
-// jalur, laut, jembatan, rakit, hias, kerumunan, dan cerita: susunan jalan khas kota. Pemandangannya ada di dunia3d.js.
+// jalur, laut, jembatan, rakit, hias, kerumunan, dan cerita: susunan jalan khas kota. Pemandangannya ada di dunia3d.js dan dunia-lanjut3d.js.
 import { mulai as mulaiReli } from './reli3d.js';
 import { BATIK, BULU } from './soal3d.js';
 
@@ -41,7 +42,7 @@ export const KOTA = {
     kerumunan: [[17, 8, 6], [80, 8, 6], [103, 7, 5], [162, 9, 7], [178, 8, 6]],
     ajak: [['Tahan Gas! Masuk hutan pinus!', 'Hold Go! Into the pine forest!'], ['Tahan Gas! Naik ke kebun teh!', 'Hold Go! Up to the tea garden!'], ['Tahan Gas, temanmu butuh bantuan!', 'Hold Go, a friend needs help!']],
     cerita: [[47, ['Kita di kebun teh! Sejuk dan berkabut.', 'We are in a tea garden! It is cool and foggy.']], [60, ['Awas, turunannya curam dan berlumpur!', 'Down the steep, muddy hill!']]] },
-  yogyakarta: { nama: 'Yogyakarta', pulau: ['Jawa', 'Java'], letak: [110.37, -7.8], ikon: '🥁', sapa: ['Di dekat sini ada candi batu. Kain batik punya pola.', 'There are stone temples nearby. Batik cloth has patterns.'], warna: { tanah: 0x95908b, gelap: 0x585451, tepi: 0x7f8c5a, lumpur: 0x332a24, pasir: 0x9c9084, rumput: 0x8aa05e, semak: [0x7d9a4c, 0x93a860, 0x6b8543] }, warnaGapura: 0x8e8a86, tepiGapura: 0xb5b0a8,
+  yogyakarta: { nama: 'Yogyakarta', pulau: ['Jawa', 'Java'], letak: [109.75, -7.65], ikon: '🥁', sapa: ['Di dekat sini ada candi batu. Kain batik punya pola.', 'There are stone temples nearby. Batik cloth has patterns.'], warna: { tanah: 0x95908b, gelap: 0x585451, tepi: 0x7f8c5a, lumpur: 0x332a24, pasir: 0x9c9084, rumput: 0x8aa05e, semak: [0x7d9a4c, 0x93a860, 0x6b8543] }, warnaGapura: 0x8e8a86, tepiGapura: 0xb5b0a8,
     rintangan: [['tembok', 'kata'], ['gapura', 'pola'], ['teman', 'jumlah']], tema: { benda: ['🥁', 'gendang', 'drums'], motif: BATIK, kata: [['🥁', 'gen dang', 'drum'], ['🐎', 'ku da', 'horse'], ['🍛', 'na si', 'rice'], ['🤴', 'ra ja', 'king'], ['🎩', 'to pi', 'hat']] },
     peti: 'batu', namaTembok: ['batunya', 'rocks'], bata: ['#77757a', '#8b8786', '#67666c', '#96918e'], tempatIkon: [], rumput: 240,
     jalur: { X: [28, 82, 113], TURBO: 128, LOMPAT: [133, 137], TUMPUK: null, AKHIR: 186, UJUNG: 208, GUNDUK: [[8.5, 2.4, .75], [14, 2, .6], [19, 2, .5], [40, 2.6, .9], [69, 2.6, .85], [97, 2, .5], [100.6, 2, .5], [163, 2.6, .7], [172, 2, .5]], KUBANG: [] },
@@ -109,7 +110,72 @@ export const KOTA = {
     laut: { muka: -1, daftar: [[37, 71], [101, 128]], warna: [0x2b7f9e, 0x7fcfc4] }, perahuPijak: [[43.5, 48.5], [50, 55], [56.5, 61.5], [63, 67.5]], jembatan: { awal: 95, akhir: 135, tinggi: 1.7, lengkung: [[102, 114, 4.6], [114, 126, 4.6]] }, pandang: [[40, 70, 1.14], [98, 126, 1.3]],
     kerumunan: [[16, 8, 6], [32, 7, 5], [77, 7, 5], [152, 8, 6], [180, 10, 8], [200, 8, 6]],
     ajak: [['Tahan Gas! Kita ke Danau Sentani!', 'Hold Go! To Lake Sentani!'], ['Tahan Gas! Lompat dari perahu ke perahu!', 'Hold Go! Jump from boat to boat!'], ['Tahan Gas! Lewat Jembatan Youtefa!', 'Hold Go! Over Youtefa Bridge!']],
-    cerita: [[103, ['Jembatan Youtefa merah dan melengkung!', 'Youtefa Bridge is red and curved!']], [168, ['Terbang bersama burung cenderawasih!', 'Fly with the birds of paradise!']]] }
+    cerita: [[103, ['Jembatan Youtefa merah dan melengkung!', 'Youtefa Bridge is red and curved!']], [168, ['Terbang bersama burung cenderawasih!', 'Fly with the birds of paradise!']]] },
+  aceh: { nama: 'Banda Aceh', pulau: ['Sumatra', 'Sumatra'], letak: [95.95, 4.9], ikon: '🕌', sapa: ['Ini Masjid Raya Baiturrahman. Di sini ujung barat Indonesia.', 'This is the Baiturrahman Grand Mosque, at the western tip of Indonesia.'],
+    rintangan: [['tembok', 'kata'], ['feri', 'jumlah'], ['teman', 'pola']], tema: { benda: ['🐬', 'lumba-lumba', 'dolphins'], simbol: [['🐬', 'lumba-lumba', 'dolphin'], ['⚓', 'jangkar', 'anchor'], ['🐚', 'kerang', 'shell'], ['⭐', 'bintang', 'star']], kata: [['☕', 'ko pi', 'coffee'], ['🚢', 'ka pal', 'ship'], ['🏝️', 'pu lau', 'island'], ['⚓', 'jang kar', 'anchor'], ['🌊', 'om bak', 'wave']] },
+    peti: 'kayu', namaTembok: ['peti kopinya', 'coffee crates'], bata: ['#8a5a34', '#a06a3e', '#74492a', '#b57c4a'], tempatIkon: [], warna: { tanah: 0xb98553, gelap: 0x6e4526, rumput: 0x66ad50, tajuk: 0x3f9a45, bukit: [0x4c8f4e, 0x438545, 0x559a57, 0x488b4a] }, kelapa: true,
+    jalur: { X: [27, 71, 113], TURBO: 129, LOMPAT: [134, 138], TUMPUK: null, AKHIR: 188, UJUNG: 210, GUNDUK: [[9, 2.6, .7], [16, 2.2, .55], [101, 2.6, .8], [166, 2.4, .5], [177, 2.2, .4]], KUBANG: [[18, 22], [104, 108]] },
+    laut: { muka: -1.4, daftar: [[44, 88], [139.4, 151]], warna: [0x1478b0, 0x5fd0d6] }, jembatan: { awal: 39, akhir: 94, tinggi: .5, pagar: 0xf0892a }, pandang: [[46, 84, 1.24]], hias: { perahu: [[142, -7.4, .1, 1.1], [147, -9.2, -.1, 1.2]] },
+    kerumunan: [[20, 8, 6], [35, 7, 5], [98, 7, 5], [122, 8, 6], [163, 8, 6], [178, 8, 6]],
+    ajak: [['Tahan Gas! Kita ke pelabuhan!', 'Hold Go! To the harbor!'], ['Tahan Gas! Naik kapal feri!', 'Hold Go! Onto the ferry!'], ['Tahan Gas! Kita sampai di Pulau Weh!', 'Hold Go! We are on Weh Island!']],
+    cerita: [[47, ['Feri berlayar ke Pulau Weh. Tut, tuuut!', 'The ferry sails to Weh Island. Toot, toot!']], [152, ['Itu Kilometer Nol, ujung barat Indonesia!', 'That is Kilometer Zero, the western tip of Indonesia!']]] },
+  padang: { nama: 'Padang', pulau: ['Sumatra', 'Sumatra'], letak: [100.75, -.95], ikon: '🏠', sapa: ['Ini rumah gadang. Atapnya runcing seperti tanduk.', 'This is a rumah gadang. The roof looks like horns.'], warna: { tanah: 0xa8714a, gelap: 0x5f3b24, rumput: 0x55a04a, bukit: [0x3f8a4a, 0x377e42, 0x4a9453, 0x418849], tajuk: 0x3a9147 },
+    rintangan: [['teman', 'jumlah'], ['palang', 'kata'], ['tembok', 'inggris']], tema: { benda: ['🌶️', 'cabai', 'chilies'], kata: [['🌶️', 'ca bai', 'chili'], ['🍛', 'na si', 'rice'], ['🏠', 'ru mah', 'house'], ['🐃', 'ker bau', 'buffalo'], ['🥥', 'ke la pa', 'coconut'], ['🚗', 'mo bil', 'car']] },
+    peti: 'kayu', namaTembok: ['peti kelapanya', 'coconut crates'], bata: ['#d9a25e', '#5a9a3e', '#c98d4a', '#7db04e'], tempatIkon: [],
+    jalur: { X: [25, 86, 118], TURBO: 134, LOMPAT: [139, 143], TUMPUK: null, AKHIR: 194, UJUNG: 216, GUNDUK: [[9, 2.6, .7], [15, 2.2, .5], [36, 2.4, .7], [168, 2.4, .45], [181, 2.2, .4]], KUBANG: [[17, 20]] },
+    laut: { muka: -.32, daftar: [[42, 56, .6], [144.4, 156]], warna: [0x3d9fb4, 0xa6e0dc] }, jembatan: { awal: 60, akhir: 110, tinggi: 3.5, tiang: 0xd8d2c4 }, pandang: [[40, 57, 1.2], [64, 104, 1.34]],
+    kerumunan: [[16, 8, 6], [37, 7, 5], [113, 6, 5], [130, 8, 6], [173, 10, 8]],
+    ajak: [['Tahan Gas, terobos lumpurnya!', 'Hold Go, drive through the mud!'], ['Tahan Gas! Kita lewat air terjun!', 'Hold Go! Past the waterfall!'], ['Tahan Gas! Turun ke pantai!', 'Hold Go! Down to the beach!']],
+    cerita: [[43, ['Byuuur! Ada air terjun Lembah Anai!', 'Splash! This is the Anai Valley waterfall!']], [66, ['Ini Kelok Sembilan. Jalannya berkelok sembilan kali!', 'This is Kelok Nine. The road bends nine times!']], [157, ['Itu batu Malin Kundang dari cerita rakyat!', 'That is the Malin Kundang rock from a folk tale!']]] },
+  pekanbaru: { nama: 'Pekanbaru', pulau: ['Sumatra', 'Sumatra'], letak: [101.5, 1], ikon: '🛶', sapa: ['Riau punya pacu jalur, lomba perahu panjang. Penarinya anak-anak!', 'Riau has long boat races. Children dance at the front!'], warna: { tanah: 0xb0714a, gelap: 0x6a3d22, rumput: 0x6bb052 }, kelapa: true,
+    rintangan: [['tembok', 'kata'], ['jalur', 'lengkap'], ['teman', 'jumlah']], tema: { lengkap: ['dayung', 'pendayung', 'rowers', 'rower', 'Perahu jalur', 'The boat', 8], benda: ['🛶', 'perahu', 'boats'], kata: [['🛶', 'pe ra hu', 'boat'], ['🐟', 'i kan', 'fish'], ['🌊', 'om bak', 'wave'], ['🥁', 'gen dang', 'drum'], ['🍍', 'na nas', 'pineapple']] },
+    peti: 'kayu', namaTembok: ['peti nanasnya', 'pineapple crates'], bata: ['#f0b429', '#5a9a3e', '#e8a21e', '#d9a25e'], tempatIkon: [],
+    jalur: { X: [27, 72, 121], TURBO: 136, LOMPAT: [141, 145], TUMPUK: null, AKHIR: 196, UJUNG: 218, GUNDUK: [[9, 2.6, .7], [16, 2.2, .55], [112, 2, .5], [171, 2.6, .6], [183, 2.2, .45]], KUBANG: [[19, 23]] },
+    laut: { muka: -1.05, daftar: [[43, 101], [146.4, 159]], warna: [0x4f8f7c, 0xb2d2a4] }, pandang: [[46, 98, 1.2]],
+    kerumunan: [[15, 8, 6], [36, 9, 7], [107, 9, 7], [131, 8, 6], [168, 10, 8]],
+    ajak: [['Tahan Gas! Kita ke lomba perahu!', 'Hold Go! To the boat race!'], ['Tahan Gas! Berenang dan balapan!', 'Hold Go! Swim and race!'], ['Tahan Gas! Ayo kejar perahunya!', 'Hold Go! Catch the boats!']],
+    cerita: [[46, ['Ini pacu jalur dari Kuantan Singingi, Riau!', 'This is Pacu Jalur, the long boat race from Riau!']], [160, ['Hebat, kamu melompati Bono, ombak di sungai!', 'Great, you jumped over Bono, a wave in a river!']]] },
+  jambi: { nama: 'Jambi', pulau: ['Sumatra', 'Sumatra'], letak: [103.35, -1.45], ikon: '🌙', sapa: ['Jembatan Gentala Arasy berkelok di atas Sungai Batanghari.', 'Gentala Arasy Bridge curves over the Batanghari River.'], warnaGapura: 0xb5613f, tepiGapura: 0xd08a5e, warna: { tanah: 0xab7049, gelap: 0x633a22, rumput: 0x5fa64c },
+    rintangan: [['gapura', 'pola'], ['palang', 'jumlah'], ['tembok', 'kata']], tema: { benda: ['💡', 'lampu', 'lamps'], simbol: [['🌙', 'bulan', 'moon'], ['⭐', 'bintang', 'star'], ['🦢', 'angsa', 'swan'], ['🌸', 'bunga', 'flower']], kata: [['🌙', 'bu lan', 'moon'], ['⭐', 'bin tang', 'star'], ['🦢', 'ang sa', 'swan'], ['💡', 'lam pu', 'lamp'], ['🐟', 'i kan', 'fish']] },
+    namaTembok: ['tembok batanya', 'brick wall'], bata: ['#b5613f', '#a85636', '#c06c48', '#9a4c30'], tempatIkon: [], malam: [38, 108],
+    jalur: { X: [26, 79, 124], TURBO: 139, LOMPAT: [144, 148], TUMPUK: null, AKHIR: 198, UJUNG: 220, GUNDUK: [[8.5, 2.6, .7], [15, 2.2, .5], [115, 2, .5], [174, 2.6, .6], [186, 2.2, .45]], KUBANG: [[17, 21]] },
+    laut: { muka: -1.5, daftar: [[48, 99], [149.4, 161]], warna: [0x5f7f86, 0xa9c0a8] }, jembatan: { awal: 42, akhir: 106, tinggi: 1.7 }, pandang: [[46, 98, 1.26]],
+    kerumunan: [[14, 8, 6], [35, 8, 6], [112, 7, 5], [134, 8, 6], [168, 8, 6], [182, 8, 6]],
+    ajak: [['Tahan Gas! Kita ke candi bata!', 'Hold Go! To the brick temple!'], ['Tahan Gas! Hari mulai malam!', 'Hold Go! Night is coming!'], ['Tahan Gas! Matahari terbit lagi!', 'Hold Go! The sun is up again!']],
+    cerita: [[10, ['Candi Muaro Jambi dibuat dari bata merah.', 'Muaro Jambi temples are made of red bricks.']], [44, ['Malam tiba! Lihat, ada kunang-kunang!', 'It is night! Look, fireflies!']], [84, ['Lampunya menyala semua! Terang sekali!', 'All the lamps are on! So bright!']]] },
+  lampung: { nama: 'Bandar Lampung', pulau: ['Sumatra', 'Sumatra'], letak: [105.15, -5.15], ikon: '🐘', sapa: ['Ini Menara Siger. Siger adalah mahkota Lampung.', 'This is the Siger Tower. A siger is a crown from Lampung.'], ...PANTAI, warna: { ...PANTAI.warna, tanah: 0xc08a55, rumput: 0x74b356, pasir: 0xe9d3a2 },
+    rintangan: [['jembatan', 'pola'], ['gajah', 'ukuran'], ['tembok', 'kata']], tema: { benda: ['🐘', 'gajah', 'elephant'], simbol: [['🐘', 'gajah', 'elephant'], ['👑', 'mahkota', 'crown'], ['🍌', 'pisang', 'banana'], ['🐬', 'lumba-lumba', 'dolphin']], kata: [['🐘', 'ga jah', 'elephant'], ['👑', 'mah ko ta', 'crown'], ['🍌', 'pi sang', 'banana'], ['☕', 'ko pi', 'coffee'], ['🥥', 'ke la pa', 'coconut']] },
+    peti: 'gelondong', namaTembok: ['batang kayunya', 'logs'], bata: ['#a9743f', '#8a5a30', '#bb8850', '#97683a'], tempatIkon: [],
+    jalur: { X: [26, 82, 115], TURBO: 131, LOMPAT: [136, 140], TUMPUK: null, AKHIR: 192, UJUNG: 214, GUNDUK: [[9, 2.6, .7], [16, 2.2, .55], [37, 2.4, .7], [101, 2.6, .85], [167, 2.4, .5], [179, 2.2, .4]], KUBANG: [[41, 45], [104, 108]] },
+    laut: { muka: -.32, daftar: [[51, 65, .6], [141.4, 153]], warna: [0x2f93b8, 0x8ddcd6] }, pandang: [[48, 68, 1.2]],
+    kerumunan: [[15, 8, 6], [36, 8, 6], [97, 7, 5], [126, 8, 6], [170, 8, 6]],
+    ajak: [['Tahan Gas! Ini Lampung!', 'Hold Go! This is Lampung!'], ['Tahan Gas! Kita mandi bersama gajah!', 'Hold Go! Splash with the elephants!'], ['Tahan Gas! Kita ke pantai!', 'Hold Go! To the beach!']],
+    cerita: [[47, ['Gajah di Way Kambas suka mandi. Byuuur!', 'Way Kambas elephants love a bath. Splash!']], [154, ['Lumba-lumba ikut melompat! Itu Gunung Anak Krakatau.', 'The dolphins jumped too! That is Anak Krakatau.']]] },
+  semarang: { nama: 'Semarang', pulau: ['Jawa', 'Java'], letak: [111.05, -6.8], ikon: '🚪', sapa: ['Ini Lawang Sewu. Artinya seribu pintu!', 'This is Lawang Sewu. It means a thousand doors!'], warna: { tanah: 0x9a8f86, gelap: 0x6a615b, tepi: 0xb0a894, lumpur: 0x4a3a30, rumput: 0x7ab35e, bukit: [0x6a9f5a, 0x619552, 0x74a963, 0x689d58] }, rumput: 200,
+    rintangan: [['teman', 'pola'], ['lawang', 'jumlah'], ['tembok', 'kata']], tema: { benda: ['🚪', 'pintu', 'doors'], motif: BATIK, kata: [['🚪', 'pin tu', 'door'], ['🔑', 'kun ci', 'key'], ['🚆', 'ke re ta', 'train'], ['🥚', 'te lur', 'egg'], ['🐉', 'na ga', 'dragon']] },
+    bata: ['#c8654a', '#f0c46a', '#b5523c', '#fff3da'], tempatIkon: [],
+    jalur: { X: [26, 62, 139], TURBO: 154, LOMPAT: [159, 163], TUMPUK: null, AKHIR: 214, UJUNG: 236, GUNDUK: [[9, 2, .4], [15, 1.8, .35], [51, 2.2, .5], [130, 2, .4], [193, 2, .45], [201, 2, .4]], KUBANG: [[43, 47.5]] },
+    naik: [[93, 104, 3], [114, 124, -3]], pandang: [[92, 122, 1.16]], belakang: [[56, 101]],
+    kerumunan: [[20, 8, 6], [50, 7, 5], [90, 6, 4], [131, 8, 6], [150, 8, 6], [188, 9, 7]],
+    ajak: [['Tahan Gas! Kita ke Kota Lama!', 'Hold Go! To the Old Town!'], ['Tahan Gas! Kita ke Lawang Sewu!', 'Hold Go! To Lawang Sewu!'], ['Tahan Gas! Naik tanjakan ke bukit!', 'Hold Go! Up the steep hill!']],
+    cerita: [[34, ['Itu Gereja Blenduk. Kubahnya bulat besar!', 'That is Blenduk Church. It has a big round dome!']], [104, ['Atap merah itu Klenteng Sam Poo Kong.', 'The red roofs are Sam Poo Kong temple.']], [170, ['Itu Warak Ngendog, hewan khayalan yang bertelur!', 'That is Warak Ngendog, a make-believe animal with eggs!']]] },
+  banjarmasin: { nama: 'Banjarmasin', pulau: ['Kalimantan', 'Borneo'], letak: [114.85, -3.2], ikon: '🐒', sapa: ['Di sini ada pasar terapung. Orang berjualan di perahu.', 'There is a floating market here. People sell fruit on boats.'], warna: { tanah: 0xa56a44, gelap: 0x5f3820, rumput: 0x60a84c, tajuk: 0x3d9646 },
+    rintangan: [['teman', 'banding'], ['titian', 'jumlah'], ['tembok', 'kata']], tema: { benda: ['🍌', 'pisang', 'bananas'], lawan: [['🍊', 'jeruk', 'oranges'], ['🍌', 'pisang', 'bananas']], kata: [['🍌', 'pi sang', 'banana'], ['🐒', 'mo nyet', 'monkey'], ['🛶', 'sam pan', 'canoe'], ['🍉', 'se mang ka', 'watermelon'], ['👒', 'to pi', 'hat']] },
+    peti: 'kayu', namaTembok: ['peti buahnya', 'fruit crates'], bata: ['#f0892a', '#d9a25e', '#6fae3a', '#f3b71d'], tempatIkon: [],
+    jalur: { X: [26, 73, 121], TURBO: 137, LOMPAT: [142, 146], TUMPUK: null, AKHIR: 196, UJUNG: 218, GUNDUK: [[8.5, 2.6, .7], [15, 2.2, .55], [111, 2.2, .6], [172, 2.6, .6], [184, 2.2, .45]], KUBANG: [[17, 21], [174.8, 179]] },
+    laut: { muka: -1.05, daftar: [[44, 101], [147.4, 159]], warna: [0x86784c, 0xc3b485] }, apung: [[44, 101]], pandang: [[46, 98, 1.18]],
+    kerumunan: [[13, 7, 5], [39, 7, 5], [106, 6, 4], [132, 7, 5], [170, 10, 8], [184, 8, 6]],
+    ajak: [['Tahan Gas, terobos lumpurnya!', 'Hold Go, drive through the mud!'], ['Tahan Gas! Lewat titian apung!', 'Hold Go! Over the floating road!'], ['Tahan Gas! Jalannya bergoyang!', 'Hold Go! The road is bouncing!']],
+    cerita: [[47, ['Ini pasar terapung! Penjualnya naik jukung.', 'This is the floating market! The sellers ride small boats.']], [105, ['Itu bekantan. Hidungnya panjang!', 'Those are proboscis monkeys. They have long noses!']]] },
+  manado: { nama: 'Manado', pulau: ['Sulawesi', 'Sulawesi'], letak: [124.45, 1.05], ikon: '🐠', sapa: ['Laut Bunaken penuh ikan dan karang. Ayo menyelam!', 'Bunaken sea is full of fish and coral. Let us dive!'], ...PANTAI,
+    rintangan: [['jembatan', 'pola'], ['penyu', 'inggris'], ['tembok', 'jumlah']], tema: { benda: ['🐠', 'ikan', 'fish'], simbol: [['🐠', 'ikan', 'fish'], ['🐢', 'penyu', 'turtle'], ['🐙', 'gurita', 'octopus'], ['🐚', 'kerang', 'shell']], kata: [['🐠', 'i kan', 'fish'], ['🐢', 'pe nyu', 'turtle'], ['🐙', 'gu ri ta', 'octopus'], ['🦀', 'ke pi ting', 'crab'], ['🐚', 'ke rang', 'shell']] },
+    peti: 'pasir', namaTembok: ['istana pasirnya', 'sand castle'], bata: ['#ecd3a0', '#e2c387', '#f3dfb4', '#d9b878'], tempatIkon: [12], selam: [51, 102],
+    jalur: { X: [26, 80, 132], TURBO: 148, LOMPAT: [153, 157], TUMPUK: null, AKHIR: 212, UJUNG: 234, GUNDUK: [[9, 2.6, .7], [16, 2.2, .55]], KUBANG: [[18.5, 22]] },
+    naik: [[33, 42, 2.4], [48, 56, -2.4], [97, 106, 2.4], [115, 123, -2.4]], pandang: [[34, 50, 1.12], [54, 100, 1.1]],
+    laut: { muka: -1.05, daftar: [[158.4, 170]], warna: [0x1489bd, 0x63dccf] }, hias: { perahu: [[161.5, -7.4, .1, 1.1], [166, -9.2, -.1, 1.2]] },
+    kerumunan: [[17, 8, 6], [36, 6, 4], [142, 8, 6], [178, 8, 6], [194, 9, 7]],
+    ajak: [['Tahan Gas! Kita ke pantai!', 'Hold Go! To the beach!'], ['Tahan Gas! Ayo menyelam!', 'Hold Go! Let us dive!'], ['Tahan Gas! Naik lagi ke darat!', 'Hold Go! Back up to land!']],
+    cerita: [[57, ['Kita di bawah laut Bunaken! Lihat ikan dan karangnya!', 'We are under the sea at Bunaken! Look at the fish and coral!']], [174, ['Ini kolintang, alat musik kayu dari Minahasa!', 'This is a kolintang, a wooden instrument from Minahasa!']]] }
 };
 for (const id in KOTA) KOTA[id].id = id;
 

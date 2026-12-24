@@ -171,6 +171,13 @@ export function buatRakit(scene, x0, x1, tinggi) {
   kawanan(scene, new THREE.CylinderGeometry(1, 1, 1, 10), S(0xffffff, .55), d);
 }
 // Derek pelabuhan yang berdiri di belakang trek.
+// Titian apung: papan di atas tong yang naik turun mengikuti ombak. ubah(x) menggeser papan saat titian belum tersambung.
+export function buatTitian(scene, daftar, tinggi, celah = [], ubah = () => null) {
+  const xs = []; for (const [a, b] of daftar) for (let x = a + .3; x < b; x += .6) if (!celah.some(([p, q]) => x > p && x < q)) xs.push(x);
+  const papan = kawanan(scene, KOTAK, S(0xffffff, .8), xs.map((x, i) => ({ p: [x, 0, 0], w: [0xc08a52, 0xb07a44, 0xcb9a62][(i * 7) % 3] }))), xt = xs.filter((_, i) => i % 4 === 1), tong = kawanan(scene, new THREE.CylinderGeometry(1, 1, 1, 14).rotateX(PI / 2), S(0xffffff, .45), xt.flatMap((x, i) => [-2.6, 0, 2.6].map(z => ({ p: [x, 0, z], w: [0x1f7fd0, 0x2f9e6a, 0xf0892a][i % 3] })))), pagar = kawanan(scene, KOTAK, S(0xffffff, .6), xt.flatMap(x => [-3.7, 3.7].map(z => ({ p: [x, 0, z], w: 0xfffaf0 }))), false), o = new THREE.Object3D(); papan.frustumCulled = tong.frustumCulled = pagar.frustumCulled = false;
+  const letak = (m, n, x, y, z, sx, sy, sz, r) => { const u = ubah(x); o.position.set(x + (u?.[0] || 0), y + (u?.[1] || 0), z + (u?.[2] || 0)); o.rotation.set(0, 0, r); o.scale.set(sx, sy, sz); o.updateMatrix(); m.setMatrixAt(n, o.matrix); };
+  return { maju() { xs.forEach((x, i) => letak(papan, i, x, tinggi(x) - .08, 0, .55, .14, 7.6, Math.atan2(tinggi(x + .3) - tinggi(x - .3), .6))); xt.forEach((x, i) => { const y = tinggi(x); [-2.6, 0, 2.6].forEach((z, j) => letak(tong, i * 3 + j, x, y - .48, z, .36, .36, 1.5, 0)); [-3.7, 3.7].forEach((z, j) => letak(pagar, i * 2 + j, x, y + .2, z, .14, .5, .14, 0)); }); papan.instanceMatrix.needsUpdate = tong.instanceMatrix.needsUpdate = pagar.instanceMatrix.needsUpdate = true; } };
+}
 export function buatDerek(scene, daftar) {
   const b = []; for (const [x, z, w] of daftar) { for (const dx of [-1.4, 1.4]) for (const dz of [-.8, .8]) b.push({ p: [x + dx, 3, z + dz], s: [.24, 6, .24], w }); b.push({ p: [x, 6, z], s: [3.3, .34, 2], w }, { p: [x + 1.2, 6.4, z], s: [8.4, .3, .5], w }, { p: [x - .8, 7.6, z], s: [.22, 2.6, .3], w }, { p: [x - .6, 5.7, z], s: [1, .8, 1.1], w: 0xfffaf0 }, { p: [x + 3.4, 4.8, z], s: [.05, 3, .05], w: 0x2b2350 }, { p: [x + 3.4, 3, z], s: [2, .85, .9], w: 0x1f7fd0 }); for (const s of [[-.8, 8.8, 5.2, 6.5], [-.8, 8.8, -2.8, 6.5]]) { const q = tali(V(x + s[0], s[1], z), V(x + s[2], s[3], z), .05); b.push({ ...q, s: [.07, q.s[1], .07], w }); } }
   kawanan(scene, KOTAK, S(0xffffff, .5), b);

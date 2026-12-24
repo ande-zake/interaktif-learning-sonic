@@ -1,9 +1,10 @@
-// Rintangan khas kota: Jembatan Ampera, susunan batu Nias, ondel-ondel, dan palang jalan.
+// Rintangan khas kota: Jembatan Ampera, susunan batu Nias, ondel-ondel, palang jalan, pintu feri, keluarga gajah, penyu, perahu jalur, pintu Lawang Sewu, dan titian apung.
 // Setiap rintangan mengembalikan tempat berhenti (henti), tempat lewat, dan gerak saat jawaban meleset atau pas.
 import * as THREE from 'three';
 import { V, S, tenang } from './arena3d.js';
 import { nada, hembus } from './suara3d.js';
-import { kawanan, lembarDek, tali, KOTAK, TALI, ombak } from './khas3d.js';
+import { kawanan, lembarDek, tali, KOTAK, TALI, ombak, buatTitian } from './khas3d.js';
+import { buatGajah, buatPenyu, buatJalur, gabung } from './makhluk3d.js';
 
 const { sin, cos, abs, min, max, PI, exp } = Math;
 
@@ -23,7 +24,8 @@ export function buatOndel(scene, warna, putih) {
   kawanan(g, TALI, S(0xffffff, .6), lidi, false); scene.add(g); return g;
 }
 
-export function buatRintanganKhas({ scene, taruh, arena, dasar, JB, MUKA, nanti, LAJUR, efek, bulatKotak }) {
+export function buatRintanganKhas({ scene, taruh, arena, dasar, JB, MUKA, nanti, LAJUR, efek, bulatKotak, apungY }) {
+  const lembut = k => k * k * (3 - 2 * k);
   return {
     // Bagian tengah Ampera terangkat tinggi. Perahu bidar lewat di bawahnya sampai pendayungnya lengkap.
     ampera(x) {
@@ -59,6 +61,55 @@ export function buatRintanganKhas({ scene, taruh, arena, dasar, JB, MUKA, nanti,
       kawanan(scene, KOTAK, S(0xffffff, .5), [{ p: [x, y0 + .7, -4.75], s: [.55, 1.7, .55], w: 0xf3b71d }, { p: [x, y0 + 1.62, -4.75], s: [.7, .16, .7], w: 0x2b2350 }, { p: [x, y0 + .5, 4.75], s: [.3, 1.2, .3], w: 0xf3b71d }]);
       let s = 0, mau = 0, goyang = 0;
       return { henti: x - 2.9, lewat: x + 2.6, geser: .4, lebar: 12.6, pasang() { s = mau = goyang = 0; }, salah() { goyang = 1; hembus(500, .25, .15, 200); }, benar() { mau = 1; hembus(500, .7, .1, 1100, 'bandpass'); }, maju(dt) { goyang = max(0, goyang - dt * 1.6); s += (mau - s) * (1 - exp(-dt * 3.4)); g.rotation.x = -s * 1.42 + sin(goyang * 26) * goyang * .06; } };
+    },
+    // Pintu haluan feri: tegak selama berlayar, lalu rebah menjadi jalan ke dermaga.
+    feri(x) {
+      const g = new THREE.Group(), d = [{ p: [2.2, 0, 0], s: [4.4, .1, 7.2], w: 0x2f7fb8 }], y0 = dasar(x); scene.add(g); g.position.set(x + .9, y0 + .06, 0); for (let i = 0; i < 7; i++) d.push({ p: [.4 + i * .6, .065, 0], s: [.08, .04, 6.8], w: 0xe9eef2 }); for (const z of [-3.45, 3.45]) for (let i = 0; i < 9; i++) d.push({ p: [.25 + i * .49, .07, z], s: [.49, .05, .28], w: i % 2 ? 0x2b2350 : 0xf3b71d }); kawanan(g, KOTAK, S(0xffffff, .5), d);
+      let s = 1, mau = 1, goyang = 0, buk = false;
+      return { henti: x - 3.4, lewat: x + 6, lebar: 13.2, tinggi: 7.2, pasang() { s = mau = 1; goyang = 0; buk = false; }, salah() { goyang = 1; nada(131, .4); }, benar() { mau = 0; nada(147, .9); nada(185, .9); hembus(240, 1.5, .16, 520, 'bandpass'); }, selalu: true,
+        maju(dt) { goyang = max(0, goyang - dt * 1.4); s += THREE.MathUtils.clamp((mau - s) * 4, -.85, .85) * dt; if (!mau && s < .02 && !buk) { s = 0; buk = true; arena.goncang(.45); nada(98, .3); for (let i = 0; i < 6; i++) efek.asap(V(x + 5.2, y0 + .1, i - 2.5), V(.8, .5, 0), .5, 0xf2fbff, .8, .4); } g.rotation.z = s * 1.32 + (tenang ? 0 : sin(goyang * 24) * goyang * .05); } };
+    },
+    // Induk gajah dan dua anaknya menutup jalan. Setelah dibantu, mereka memberi jalan dan menyemburkan air.
+    gajah(x) {
+      const K = [[2.6, -.25, 1.42, 0x8d8f9c], [3, 2.35, .74, 0x9c9caa], [2.5, -3.1, .86, 0x969aa6]].map(([a, z, s, w], i) => ({ g: buatGajah(scene, s, w), a: x + a, z, s, i })); let pergi = 0, goyang = 0, semprot = 0;
+      return { henti: x - 3.4, lewat: x + 5, geser: 1.5, lebar: 13.6, tinggi: 7.2, pasang() { pergi = goyang = 0; }, salah() { goyang = 1; nada(233, .2); nada(196, .3, .2); }, benar() { pergi = .01; [392, 523, 659, 784].forEach((f, i) => nada(f, .16 + i * .05, i * .07)); hembus(900, .7, .2, 2600, 'bandpass'); }, selalu: true,
+        maju(dt, t) { goyang = max(0, goyang - dt); if (pergi) pergi += dt; K.forEach(k => { const u = lembut(min(1, max(0, (pergi - k.i * .12) / 1.75))), jalan = u > 0 && u < 1, putar = PI + (jalan || u === 1 ? .9 * min(1, u * 4) : 0) * (k.i === 1 ? -1.35 : -1); k.g.g.userData.y = .03; k.g.g.position.x = k.a + u * (k.i - 1) * 1.7 + (k.i === 1 ? u * 1.6 : 0); k.g.g.position.z = k.z + ((k.i === 1 ? -6.4 : k.i ? -8 : -7.6) - k.z) * u; k.g.g.rotation.y = u >= 1 ? PI + .75 : putar; k.g.g.rotation.z = tenang ? 0 : sin(goyang * 18) * goyang * .04; k.g.maju(dt, t + k.i, jalan ? 1.6 / k.s ** .5 : 0, u >= 1 || goyang > .3 ? 1 : 0); });
+          if (pergi > 1.9 && pergi < 6 && (semprot += dt * 26) > 1) { semprot = 0; const p = K[0].g.ujung(); for (let i = 0; i < 2; i++) efek.gumpal(p, V(-1.4 + Math.random() * 1.6, 4.4 + Math.random() * 1.6, 3.2 + Math.random() * 1.8), ['#ffffff', '#bdeaff', '#7fd0f2'][i], .05 + Math.random() * .05); } } };
+    },
+    // Penyu besar tertidur di jalan, lalu berenang pergi.
+    penyu(x) {
+      const k = buatPenyu(scene, 2.15), y0 = dasar(x) + .72; let pergi = 0, goyang = 0;
+      return { henti: x - 3.6, lewat: x + 4.4, geser: 1.2, lebar: 13.4, tinggi: 7, pasang() { pergi = goyang = 0; }, salah() { goyang = 1; nada(220, .3); }, benar() { pergi = .01; [523, 659, 784, 1047].forEach((f, i) => nada(f, .3, i * .1)); }, selalu: true,
+        maju(dt, t) { if (pergi) pergi += dt; goyang = max(0, goyang - dt); const u = lembut(min(1, pergi / 2.2)), r = min(1, max(0, (pergi - 1.6) / 9)); k.g.visible = r < 1; k.g.position.set(x + 2.5 + u * 1.6 + r * 34, y0 + u * 3.9 + r * 1.5 + (tenang ? 0 : .05 * sin(t * 1.5)), -.25 - u * 3.9 - r * 3); k.g.rotation.set(tenang ? 0 : .06 * sin(t * 1.3) + sin(goyang * 20) * goyang * .07, PI * .82 * (1 - lembut(min(1, pergi / 1.5))) + .12, pergi ? .35 * sin(u * PI) : 0); k.maju(t, pergi ? 1.2 : .25, pergi ? 1.6 : .6);
+          if (pergi && pergi < 2 && Math.random() < dt * 24) efek.asap(V(k.g.position.x + (Math.random() - .5) * 3, k.g.position.y, k.g.position.z + (Math.random() - .5) * 3), V(0, 1.6, 0), .2, 0xe6fbff, 1.2, .6); } };
+    },
+    // Perahu jalur melintang di sungai karena pendayungnya kurang. Setelah lengkap, perahunya ikut berlomba.
+    jalur(x) {
+      const k = buatJalur(scene, 8, 0xd8283c, 1); let pergi = 0, goyang = 0, laju = 0, px = x + 3.7, sampai = 999;
+      return { henti: x - 3.6, lewat: x + 6, geser: 2, lebar: 14.6, tinggi: 7.4, batasi(b) { sampai = b; }, pasang(s) { k.set(Math.round((s.terpasang ?? 5) * 8 / (s.total || 8))); pergi = goyang = laju = 0; px = x + 3.7; }, salah() { goyang = 1; hembus(300, .4, .15, 120); }, benar() { const n = k.isi(); for (let i = 0; i < n; i++) nanti(.2 + i * .22, () => nada(392 + i * 55, .2)); pergi = .01; }, selalu: true,
+        maju(dt, t, T) { if (pergi) pergi += dt; goyang = max(0, goyang - dt); const u = lembut(min(1, max(0, (pergi - .9) / 1.8))); if (pergi > 2.4) { const tuju = min(sampai, T[0].x + 4.6 + 1.6 * sin(t * .5)); laju += (THREE.MathUtils.clamp((tuju - px) * 1.3, 0, 13) - laju) * (1 - exp(-dt * 2.2)); px += laju * dt; }
+          const z = -.1 - 6.9 * u; k.g.position.set(px, MUKA + .3 + ombak(px, z, t), z); k.g.rotation.set(tenang ? 0 : .03 * sin(t * 1.7) + sin(goyang * 18) * goyang * .1, -.72 * (1 - u), .02 * sin(t * 1.3)); k.maju(dt, t, pergi > .9 ? 1 : .15, pergi ? 1.35 : .8);
+          if (laju > 3 && Math.random() < dt * 20) efek.asap(V(px - 3.4, MUKA + .1, z + (Math.random() - .5)), V(-.8, .3, 0), .4, 0xf2fdff, .8, .4); } };
+    },
+    // Lorong pintu besar. Setelah pintu pertama terbuka, pintu berikutnya membuka satu per satu di depan truk.
+    lawang(x) {
+      const N = 6, J = 4.6, b = new THREE.Shape(); b.moveTo(-3.95, 0); b.lineTo(-3.5, 0); b.lineTo(-3.5, 3); b.absellipse(0, 3, 3.5, 1.6, PI, 0, true); b.lineTo(3.5, 0); b.lineTo(5.1, 0); b.lineTo(5.1, 5.3); b.lineTo(-3.95, 5.3); b.closePath();
+      const kusen = new THREE.ExtrudeGeometry(b, { depth: .5, bevelEnabled: false, curveSegments: 14 }).translate(0, 0, -.25).rotateY(PI / 2), gx = Array.from({ length: N }, (_, i) => x + i * J), d = []; kawanan(scene, kusen, S(0xf6efdf, .7), gx.map(p => ({ p: [p, dasar(p) - .05, 0] })));
+      for (const p of gx) d.push({ p: [p, dasar(p) + 5.4, -.58], s: [.9, .22, 9.6], w: 0xc8654a }, { p: [p, dasar(p) + 5.68, -.58], s: [.6, .34, 9.2], w: 0xb5523c }, { p: [p, dasar(p) + 3.02, 0], s: [.34, .16, 7], w: 0x8a5230 }); kawanan(scene, KOTAK, S(0xffffff, .65), d);
+      // Kaca warna-warni berbentuk kipas di atas pintu.
+      const warnaKaca = [0xe83e52, 0xf3b71d, 0x2f9e6a, 0x1f7fd0];
+      for (let k = 0; k < 7; k++) { const a = PI / 7 * k + .02, s = new THREE.CircleGeometry(1, 5, a, PI / 7 * .88).scale(3.4, 1.5, 1).rotateY(PI / 2); kawanan(scene, s, S(warnaKaca[k % 4], .2, { side: THREE.DoubleSide, emissive: warnaKaca[k % 4], emissiveIntensity: .25 }), gx.map(p => ({ p: [p, dasar(p) + 3.1, 0] })), false); }
+      // Daun pintu: papan cokelat dengan panel, engselnya di tepi.
+      const papan = []; const G = (w, h, dp, y, z, c) => papan.push([new THREE.BoxGeometry(dp, h, w).translate(0, y, z), c]); G(3.42, 2.94, .14, 1.5, 1.71, 0x7d4a26); for (const y of [.62, 1.55, 2.42]) for (const z of [.95, 2.45]) G(1.2, .7, .2, y, z, 0x9a6236); G(.12, .4, .3, 1.45, 3.2, 0xf3b71d);
+      const daun = new THREE.InstancedMesh(gabung(papan), S(0xffffff, .6, { vertexColors: true, side: THREE.DoubleSide }), N * 2), o = new THREE.Object3D(), buka = Array(N).fill(0); daun.castShadow = daun.receiveShadow = true; daun.frustumCulled = false; scene.add(daun); let boleh = false, goyang = 0;
+      return { henti: x - 3.4, lewat: x + J * (N - 1) + 2.5, geser: 2.8, tegak: [.4, 8], lebar: 14.4, tinggi: 7.6, pasang() { boleh = false; buka.fill(0); goyang = 0; }, salah() { goyang = 1; nada(147, .15); nada(147, .15, .2); }, benar() { boleh = true; hembus(300, .8, .16, 700, 'bandpass'); }, selalu: true,
+        maju(dt, t, T) { goyang = max(0, goyang - dt * 1.5); gx.forEach((p, i) => { const mau = boleh && (i === 0 || T[0].x > p - 7.4); if (mau && !buka[i]) { nada([392, 440, 523, 587, 659, 784][i], .28); if (i) hembus(420, .25, .12, 160); } buka[i] = mau ? min(1, buka[i] + dt * (i ? 3.4 : 1.3)) : 0; const a = lembut(buka[i]) * 1.5 + (i ? 0 : sin(goyang * 30) * goyang * .03); for (const s of [0, 1]) { o.position.set(p, dasar(p), s ? 3.44 : -3.44); o.rotation.set(0, s ? PI - a : a, 0); o.scale.set(1, 1, 1); o.updateMatrix(); daun.setMatrixAt(i * 2 + s, o.matrix); } }); daun.instanceMatrix.needsUpdate = true; } };
+    },
+    // Titian apung terputus supaya perahu bisa lewat. Papannya kembali satu per satu.
+    titian(x) {
+      const L = 2.4, u = [1, 1, 1, 1]; let mau = 1, goyang = 0, lewat = 0; const bag = q => min(3, max(0, Math.floor((q - x + L) / (L / 2)))), t0 = buatTitian(scene, [[x - L, x + L]], apungY, [], q => { const k = lembut(u[bag(q)]); return k < .001 ? null : [0, 2.2 * sin(k * PI) - .28 * k, (bag(q) % 2 ? 1 : -1) * 9.4 * k]; });
+      return { henti: x - 4.6, lewat: x + 4.4, lebar: 13.4, tinggi: 7.2, pasang() { mau = 1; u.fill(1); goyang = 0; lewat = 0; }, salah() { goyang = 1; hembus(300, .4, .16, 120); }, benar() { mau = 0; lewat = .01; }, buka: () => u[3], selalu: true,
+        maju(dt) { goyang = max(0, goyang - dt); if (lewat) lewat += dt; u.forEach((k, i) => { if (!mau && lewat > .25 + i * .22) { const b = max(0, k - dt * 2.1); if (k > 0 && !b) { nada(262 + i * 65, .2); arena.goncang(.14); for (const z of [-3.6, 3.6]) efek.asap(V(x - L + (i + .5) * L / 2, MUKA + .2, z), V(0, .9, z * .2), .5, 0xf2fdff, .7, .45); } u[i] = b; } }); t0.maju(); } };
     }
   };
 }

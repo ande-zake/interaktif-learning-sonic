@@ -11,10 +11,10 @@ Game belajar berbasis web untuk anak 3–6 tahun: merakit mobil, menebak jarak l
 - `main3d.html?main=komodo`: melengkapi pola batu bersama Komodo
 - `main3d.html?main=trek`: trek lumpur dan gundukan untuk monster truck
 - `main3d.html?main=reli`: Reli Rawa, tiga rintangan lumpur dengan soal pola, penjumlahan, dan membaca
-- `main3d.html?main=peta`: peta Indonesia 3D dengan 12 kota. Geser untuk menjelajah, cubit untuk mendekat, ketuk kota untuk memilih
+- `main3d.html?main=peta`: peta Indonesia 3D dengan 20 kota. Geser untuk menjelajah, cubit untuk mendekat, ketuk kota untuk memilih
 - `main3d.html?main=kota&kota=jakarta`: tantangan satu kota
 - `docs/RANCANGAN.md`: riset dan rancangan
-- `docs/RISET-KOTA.md`: riset ciri khas 12 kota, suara NOS, lompatan terbang, dan penonton
+- `docs/RISET-KOTA.md`: riset ciri khas 20 kota, suara NOS, lompatan terbang, dan penonton
 - `docs/konsep-reli-lumpur.html`: konsep awal Reli Rawa dan NOS
 
 Semua tokoh, mobil, dan lintasan adalah karya orisinal. Tanpa iklan, akun, atau pelacak.
@@ -27,9 +27,9 @@ python -m http.server 8123 --bind 127.0.0.1
 
 Lalu buka `http://localhost:8123`.
 
-Sebelum commit, jalankan `sh alat/cek.sh` (periksa penulisan kode), lalu `python alat/versi.py` supaya browser mengambil file terbaru. Alat uji di konsol browser: `ujiReli()` (`alat/uji-reli.js`) memainkan satu reli, `ujiSemua([['kota','surabaya','naga',1]])` memainkan banyak kota dan truk, `foto(x)` (`alat/uji-sampai.js`) berhenti di satu titik, `tegak('medan', [[62, 'tanya']])` (`alat/uji-tegak.js`) menampilkan layar HP tegak, `ujiSoal()` (`alat/uji-soal.js`) memeriksa ratusan soal, dan `ujiBerat()` mengukur lama menggambar satu bingkai.
+Sebelum commit, jalankan `sh alat/cek.sh` (periksa penulisan kode), lalu `python alat/versi.py` supaya browser mengambil file terbaru. Alat uji di konsol browser: `ujiReli()` (`alat/uji-reli.js`) memainkan satu reli, `ujiSemua([['kota','surabaya','naga',1]])` memainkan banyak kota dan truk, `foto(x)` (`alat/uji-sampai.js`) berhenti di satu titik, `tegak('medan', [[62, 'tanya']])` (`alat/uji-tegak.js`) menampilkan layar HP tegak, `ujiSoal()` (`alat/uji-soal.js`) memeriksa ratusan soal, `fotoKota()` dan `film()` (`alat/uji-kota.js`) menyusun gambar adegan satu kota, dan `ujiBerat()` mengukur lama menggambar satu bingkai.
 
-Menambah kota: tambah satu baris di `js/kota3d.js` dan satu gambar di `js/ikon3d.js`. Susunan jalan sendiri memakai `jalur`, `laut`, `jembatan`, `rakit`, dan `hias` ditambah `naik` (lereng), `perahuPijak`, `pantul`, `gua`, dan `surya`. Pemandangan tiap kota ada di `js/dunia3d.js`, rintangan khas di `js/rintangan3d.js`, dan benda besar di `js/khas3d.js`. Menambah kekuatan: tambah satu isi di `KUASA`, `js/kuasa3d.js`, dan suaranya di `js/suara-kuasa3d.js`.
+Menambah kota: tambah satu baris di `js/kota3d.js`, satu gambar di `js/ikon3d.js`, dan satu lagu di `js/musik3d.js`. Susunan jalan sendiri memakai `jalur`, `laut`, `jembatan`, `rakit`, dan `hias` ditambah `naik` (lereng), `perahuPijak`, `pantul`, `gua`, `surya`, `malam` (langit malam), `selam` (bawah laut), `apung` (jalan terapung), dan `belakang` (kamera di belakang truk). Pemandangan tiap kota ada di `js/dunia3d.js` dan `js/dunia-lanjut3d.js`, rintangan khas di `js/rintangan3d.js`, benda besar di `js/khas3d.js`, dan hewan serta perahu di `js/makhluk3d.js`. Menambah kekuatan: tambah satu isi di `KUASA`, `js/kuasa3d.js`, dan suaranya di `js/suara-kuasa3d.js`.
 
 Musik tiap kota ada di `js/musik3d.js`. Melodinya dikarang sendiri; yang meniru daerah hanya warna bunyi dan tangga nadanya. Tombol suara berputar: 🎵 musik dan suara, 🔊 suara saja, 🔇 diam.
 

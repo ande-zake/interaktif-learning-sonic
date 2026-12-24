@@ -268,9 +268,9 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 
 **Reli:** dua teman ikut melaju. Ada tiga rintangan, dan setiap rintangan terbuka setelah satu soal dijawab. Jawaban pas mengisi tangki NOS, lalu anak menahan tombol untuk memakai kekuatan truknya. Tidak ada kata "salah", nyawa, atau batas waktu. Petunjuk bertambah setiap kali jawaban meleset.
 
-**Peta Indonesia:** 12 kota, masing-masing dengan rintangan, soal, dan ikon sendiri: Medan, Palembang, Jakarta, Bandung, Yogyakarta, Surabaya, Denpasar, Labuan Bajo, Pontianak, Makassar, Ambon, dan Jayapura. Kota yang selesai mendapat stempel. Garis pantai disederhanakan.
+**Peta Indonesia:** 20 kota, masing-masing dengan rintangan, soal, dan ikon sendiri: Banda Aceh, Medan, Padang, Pekanbaru, Jambi, Palembang, Bandar Lampung, Jakarta, Bandung, Semarang, Yogyakarta, Surabaya, Denpasar, Labuan Bajo, Pontianak, Banjarmasin, Makassar, Manado, Ambon, dan Jayapura. Kota yang selesai mendapat stempel. Garis pantai disederhanakan.
 
-**Jalan khas:** kedua belas kota punya susunan jalan, momen khas, dan lompatan akhir sendiri. Alasan dan catatan ketepatannya ada di `RISET-KOTA.md`.
+**Jalan khas:** kedua puluh kota punya susunan jalan, momen khas, dan lompatan akhir sendiri. Alasan dan catatan ketepatannya ada di `RISET-KOTA.md`.
 
 | Kota | Yang dilewati | Lompatan akhir |
 |---|---|---|
@@ -286,6 +286,14 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 | Makassar | Lumpur, mengapung di laut, layar pinisi, tebing karst | Melompati perahu |
 | Ambon | Tifa yang berbunyi dan memantulkan truk | Dari tifa raksasa |
 | Jayapura | Perahu ke perahu di Danau Sentani, Jembatan Youtefa | Bersama cenderawasih |
+| Banda Aceh | Peti kopi, naik kapal feri ke Pulau Weh, menurunkan pintu feri | Ke Tugu Kilometer Nol |
+| Padang | Air terjun Lembah Anai, jembatan Kelok Sembilan | Ke batu Malin Kundang |
+| Pekanbaru | Mengapung sambil berlomba dengan perahu jalur | Melompati ombak Bono |
+| Jambi | Gapura bata, malam di Sungai Batanghari, menyalakan lampu Gentala Arasy | Melompati dua angsa |
+| Bandar Lampung | Mandi bersama gajah, memberi jalan untuk keluarga gajah | Bersama lumba-lumba, dengan Menara Siger |
+| Semarang | Menembus deretan pintu Lawang Sewu dengan kamera di belakang truk, tanjakan ke Sam Poo Kong | Melompati Warak Ngendog dan telurnya |
+| Banjarmasin | Titian apung yang bergoyang di tengah pasar terapung, bekantan | Melompati jukung |
+| Manado | Menyelam di Bunaken, membangunkan penyu besar | Ke jalan kolintang yang berbunyi |
 
 **Musik:** setiap kota punya lagu karangan sendiri dengan warna alat musik daerahnya, misalnya saron dan bonang di Surabaya, saronen setelah tiba di Madura, serta kecapi, gandrang, dan puik-puik di Makassar. Musik mengecil dan tanpa gendang saat soal muncul, mengecil saat permainan berbicara, dan ramai saat NOS. Tiruan alat musiknya dibuat dengan sintesis, jadi belum tentu persis seperti aslinya.
 
