@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luncur 3D - Garasi Kilat</title>
+<link rel="stylesheet" href="css/garasi.css">
+<link rel="stylesheet" href="css/3d.css">
+<script type="importmap">
+{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/"}}
+</script>
+</head>
+<body class="luar">
+<header><h1>Luncur 3D</h1><a href="3d.html">🔧 Garasi 3D</a><button id="suara" aria-label="Suara">🔊</button></header>
+<div class="ruang">
+  <canvas id="kanvas" aria-label="Papan luncur 3D dengan sepuluh bendera angka"></canvas>
+  <div id="hitung" aria-hidden="true"></div>
+  <p id="kabar3d" role="status">Menyiapkan lintasan...</p>
+</div>
+<div id="alat3d" class="kendali3d" hidden>
+  <p id="pesan" aria-live="polite"></p>
+  <div id="angka" role="group" aria-label="Tebak bendera"></div>
+  <div id="tinggi" class="baris" role="group" aria-label="Tinggi papan"></div>
+  <div id="alas" class="baris" role="group" aria-label="Permukaan jalan"></div>
+  <button id="jalan" class="utama" disabled>Luncurkan!</button>
+</div>
+<script>
+  if (location.protocol === 'file:') document.getElementById('kabar3d').textContent = 'Versi 3D perlu dibuka lewat server lokal atau GitHub Pages.';
+</script>
+<script type="module" src="js/luncur3d.js"></script>
+</body>
+</html>

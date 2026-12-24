@@ -1,31 +1,14 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { buatStudio, bacaCat, simpanCat, CAT } from './studio3d.js';
 import { buatDurian } from './durian3d.js';
 
 const $ = id => document.getElementById(id);
-const CAT = [['hijau', '#3fa535'], ['merah', '#d9202e'], ['jingga', '#f26a12'], ['kuning', '#f2b50c'], ['biru', '#1a78d6'], ['ungu', '#7446d8']];
 const tenang = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function mulai() {
   const kanvas = $('kanvas');
-  const renderer = new THREE.WebGLRenderer({ canvas: kanvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-
-  const scene = new THREE.Scene();
-  const studio = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(studio, .03).texture;
-  scene.environmentIntensity = .55;
-  studio.dispose(); pmrem.dispose();
-
-  const matahari = new THREE.DirectionalLight(0xfff3df, 3.4);
-  matahari.position.set(4, 7, 4.5); matahari.castShadow = true;
-  matahari.shadow.mapSize.set(2048, 2048); matahari.shadow.bias = -.0004; matahari.shadow.normalBias = .02; matahari.shadow.radius = 5;
-  Object.assign(matahari.shadow.camera, { left: -3.6, right: 3.6, top: 3.6, bottom: -3.6, near: 1, far: 18 });
-  scene.add(matahari, new THREE.HemisphereLight(0xdff2ff, 0xe0b98a, .25));
+  const { renderer, scene, jagaKualitas } = buatStudio(kanvas);
 
   // Panggung putar dan lantai.
   const lantai = new THREE.Mesh(new THREE.PlaneGeometry(40, 40).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .22 }));
@@ -46,7 +29,7 @@ function mulai() {
     new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
   teduh.position.y = .006; scene.add(teduh);
 
-  const durian = buatDurian(CAT[0][1]);
+  const durian = buatDurian(CAT[bacaCat()][1]);
   scene.add(durian.mobil);
 
   const kamera = new THREE.PerspectiveCamera(32, 1, .1, 60);
@@ -68,13 +51,14 @@ function mulai() {
     kendali.minDistance = jarak * .6; kendali.maxDistance = jarak * 1.25;
     kamera.position.sub(kendali.target).setLength(jarak).add(kendali.target);
   }
-  new ResizeObserver(ukuran).observe(kanvas); ukuran();
+  new ResizeObserver(ukuran).observe(kanvas); kanvas.addEventListener('kualitas', ukuran); ukuran();
 
   // Ngebut: roda berputar kencang lalu melambat, bodi bergetar halus.
   let laju = 0, gas = 0, waktu = 0;
   const timer = new THREE.Timer(); timer.connect(document);
   renderer.setAnimationLoop(() => {
     timer.update();
+    jagaKualitas(timer.getDelta());
     const dt = Math.min(Math.max(timer.getDelta(), 0), .05);
     waktu += dt; gas = Math.max(0, gas - dt);
     const dulu = laju;
@@ -90,10 +74,11 @@ function mulai() {
     renderer.render(scene, kamera);
   });
 
-  $('warna').innerHTML = CAT.map(([n, c], i) => `<button data-i="${i}" aria-label="Cat ${n}" aria-pressed="${!i}" style="background:${c}">${i ? '' : '✓'}</button>`).join('');
+  const pilih = bacaCat();
+  $('warna').innerHTML = CAT.map(([n, c], i) => `<button data-i="${i}" aria-label="Cat ${n}" aria-pressed="${i === pilih}" style="background:${c}">${i === pilih ? '✓' : ''}</button>`).join('');
   $('warna').onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
-    durian.ubahWarna(CAT[b.dataset.i][1]);
+    durian.ubahWarna(CAT[b.dataset.i][1]); simpanCat(b.dataset.i);
     $('warna').querySelectorAll('button').forEach(x => { x.setAttribute('aria-pressed', x === b); x.textContent = x === b ? '✓' : ''; });
   };
   $('ngebut').onclick = () => { gas = 2.5; };

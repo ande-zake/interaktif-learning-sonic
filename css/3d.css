@@ -1,0 +1,37 @@
+/* Bersama untuk halaman 3D */
+body{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fff 0,#ffeccb 48%,#f3c98f 100%)}
+body.luar{background:linear-gradient(#8fd6f7,#e2f6fd 60%)}
+header a,.kelompok a{display:grid;place-items:center;min-height:56px;padding:0 18px;font-weight:700;color:var(--teks);text-decoration:none;border:3px solid var(--teks);border-radius:18px;background:var(--kertas)}
+.ruang{position:relative;flex:1;min-height:0}
+#kanvas{position:absolute;inset:0;width:100%;height:100%}
+#kabar3d{position:absolute;inset:0;display:grid;place-content:center;margin:0;padding:24px;text-align:center;font-size:1.2rem;font-weight:700}
+#alat3d{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;align-items:center;padding:10px 14px 16px}
+#warna{justify-content:center}
+.luar #kanvas{touch-action:manipulation}
+#hitung{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:5rem;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:3px var(--teks);pointer-events:none}
+.kendali3d{background:var(--kertas);border-top:4px solid var(--teks)}
+.kendali3d #pesan{flex-basis:100%;margin:0;font-size:1.15rem;min-height:1.4em}
+.kendali3d #angka{display:grid;flex-basis:100%;max-width:760px;margin:0;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.kendali3d #angka button{min-height:60px}
+.kendali3d .baris{gap:8px;flex-wrap:nowrap}
+.kendali3d .baris button{padding:4px 12px;min-height:60px}
+@media (max-width:640px){
+  .kendali3d #angka{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #alat3d{gap:8px 14px;padding:8px 12px 12px}
+  #warna{gap:8px}#warna button{width:50px;height:50px;min-width:0;min-height:0}
+  h1{font-size:1.2rem}header{flex-wrap:nowrap;padding:8px 12px}
+}
+/* HP mendatar: tombol pindah ke samping */
+@media (max-height:500px) and (orientation:landscape){
+  header{padding:4px 12px}h1{font-size:1.1rem}header a,header button{min-height:44px}
+  body.luar{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
+  .luar header{grid-column:1/-1}
+  .luar .kendali3d{border-top:0;border-left:4px solid var(--teks);gap:6px 8px;padding:6px 8px;align-content:center;overflow:auto}
+  .kendali3d #angka{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .kendali3d #angka button{min-height:44px}
+  .kendali3d .baris button{min-height:46px;min-width:52px;padding:2px 8px}
+  .kendali3d .baris svg{height:32px}
+  .kendali3d #pesan{font-size:.95rem}
+  .utama{min-height:50px}
+  #hitung{font-size:3.5rem}
+}
