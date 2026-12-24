@@ -82,7 +82,7 @@ export function mulai() {
   function bersihkan() { janji = []; hentikanBaca(); soal = null; kotor = false; $('kanvas').onclick = null; $('soal').hidden = true; $('soal').replaceChildren(); $('hitung').textContent = ''; mesin.diam(); for (const k in isi) isi[k].g.visible = false; A.pakaiMedan(null); }
   function menu() {
     bersihkan(); kini = null; P.taruh({ x: 0 }); $('judul').textContent = 'Bengkel Pola'; pesan('Mau main pola apa?', 'Pick a pattern game!');
-    arena.tombol(Object.entries(PERMAINAN).map(([id, m]) => [`<b class="ikon">${m.ikon}</b> ${label(...m.nama)}`, m.nama[0], () => buka(id), 'tema']));
+    arena.tombol(Object.entries(PERMAINAN).map(([id, m]) => { const t = buatTingkat('pola-' + id, 3).nilai(); return [`<b class="ikon">${m.ikon}${t ? `<i>${'★'.repeat(t)}</i>` : ''}</b> ${label(...m.nama)}`, `${m.nama[0]}${t ? `, ${t} bintang` : ''}`, () => buka(id), 'tema menu']; }));
   }
   function buka(id) { bersihkan(); const m = PERMAINAN[id]; if (!isi[id]) { const g = new THREE.Group(); scene.add(g); isi[id] = { id, g, tingkat: buatTingkat('pola-' + id, 3), ...m.buat({ ...A, g, letak: (geo, mat, bayang = true, induk = g) => taruh(geo, mat, bayang, induk) }) }; } kini = isi[id]; $('judul').textContent = m.nama[0]; babak(); }
   function babak() { const k = kini; bersihkan(); kini = k; k.beres = false; k.g.visible = true; k.mulai(k.tingkat.nilai()); arena.loncatKamera(); }

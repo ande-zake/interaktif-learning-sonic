@@ -80,11 +80,11 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
 @media (max-width:640px){#jawab:has(.panah){flex-wrap:nowrap;width:100%;gap:6px}#jawab .panah{min-width:50px;padding:4px}#jawab .kota{flex:1;min-width:0;padding:4px 6px;font-size:1.02rem;justify-content:center}#khusus:has(#ajar:not([hidden])){flex-wrap:wrap}#khusus:has(#ajar:not([hidden])) a{flex-basis:28%}}
 #jawab .deret{display:flex;gap:3px}#jawab .deret svg{width:26px;height:26px}
 /* Bengkel Pola */
-#jawab .ikon{font-size:1.7rem;line-height:1}
+#jawab .ikon{font-size:1.7rem;line-height:1;text-align:center}#jawab .ikon i{display:block;font-size:.72rem;letter-spacing:1px;font-style:normal;color:#a85f00}
 #soal .ulang{display:flex;gap:2px;padding:2px 4px;border:3px solid #e09a10;border-radius:12px;background:#ffe7a8}#soal .ulang:nth-child(even){border-color:var(--toska);background:#cfeeea}
-#soal .ulang u{display:flex;text-decoration:none;border-radius:8px}#soal .ulang img{width:26px;height:26px}#soal .ulang u.kini{background:#fff;outline:3px solid var(--teks)}
+#soal .ulang u{display:flex;text-decoration:none;border-radius:8px}#soal .ulang img{width:26px;height:26px}#soal .ulang b{all:unset;width:26px;height:26px;line-height:26px;text-align:center;font-weight:900}#soal .ulang u.kini{background:#fff;outline:3px solid var(--teks)}
 #soal:has(.ulang){gap:5px;flex-wrap:wrap;justify-content:center}
 #jawab .keping{flex-direction:column;gap:0;min-width:76px;padding:4px 8px;line-height:1.1;background:#fff}#jawab .kecil{min-width:56px;justify-content:center}#jawab .nama{font-size:.9rem;text-align:center}
 #jawab .papanan{min-width:0;min-height:52px;padding:4px 6px;background:#fff}
 #jawab .alatbunyi{flex-direction:column;gap:2px;min-width:112px}
-@media (max-width:640px){#jawab .keping{min-width:64px;padding:3px 5px}#jawab .nama{font-size:.78rem}#jawab .papanan{padding:2px 4px}#jawab .papanan svg{width:34px;height:34px}}
+@media (max-width:640px){#jawab .menu{flex:1 1 44%;min-width:0;padding:4px 6px;font-size:.98rem;justify-content:center}#jawab .keping{min-width:64px;padding:3px 5px}#jawab .nama{font-size:.78rem}#jawab .papanan{padding:2px 4px}#jawab .papanan svg{width:34px;height:34px}}

@@ -62,7 +62,9 @@ function jejak(A) {
   };
 }
 
-/* ---------- 2. Trek Buatanku: anak menyusun satu bagian, lalu bagian itu diulang tiga kali ---------- */
+/* ---------- 2. Trek Buatanku: anak menyusun satu bagian, lalu bagian itu diulang tiga kali ----------
+   Mulai tingkat 1, putaran kedua diteruskan sendiri oleh anak. Trek terakhir disimpan di perangkat. */
+const SIMPAN_TREK = 'garasi-kilat-trek';
 const JARAK = 5.4, G = 13;
 const gambarKeping = {
   gunduk(c) { c.beginPath(); c.moveTo(4, 38); c.bezierCurveTo(16, 38, 15, 10, 24, 10); c.bezierCurveTo(33, 10, 32, 38, 44, 38); c.closePath(); c.fillStyle = '#b57a45'; c.fill(); },
@@ -86,29 +88,43 @@ function buatan(A) {
   const gerbang = new THREE.Group(); g.add(gerbang); for (const z of [-2.5, 2.5]) letak(new THREE.CylinderGeometry(.12, .15, 3.6, 18).translate(0, 1.8, z), S(0x0d8f80, .4), true, gerbang); for (let i = 0; i < 20; i++) letak(new THREE.BoxGeometry(.12, .3, .52).translate(0, 3.2 + floor(i / 10) * .3, -2.34 + (i % 10) * .52), S((i + floor(i / 10)) % 2 ? 0x2b2350 : 0xfffaf0, .5), false, gerbang);
   const gb = new THREE.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? .17 : .36, a = PI / 2 + i * PI / 5; gb[i ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r); } gb.closePath(); const gBintang = new THREE.ExtrudeGeometry(gb, { depth: .08, bevelEnabled: true, bevelSize: .05, bevelThickness: .05, bevelSegments: 3 }).translate(0, 0, -.04), bBintang = S(0xffc21a, .25, { emissive: 0xff9d00, emissiveIntensity: .25 });
   const bintang = [0, 1, 2].map(() => letak(gBintang, bBintang));
-  let susun = [], keping = [], keadaan = 'susun', gas = false, vy = 0, ke = -1, akhir = 30, dapat = 0, cip = 0;
+  let susun = [], keping = [], keadaan = 'susun', gas = false, vy = 0, ke = -1, akhir = 30, dapat = 0, cip = 0, tingkat = 0, isi = 0, dicatat = false;
+  const trekLama = () => { try { const t = JSON.parse(localStorage.getItem(SIMPAN_TREK)); return Array.isArray(t) && t.length > 1 && t.length < 5 && t.every(id => Object.hasOwn(KEPING, id)) ? t : null; } catch { return null; } };
   const tanah = x => keping.reduce((y, k) => y + (abs(x - k.x) < 2.6 && !(k.jatuh > 0) ? KEPING[k.id].tinggi(x - k.x) : 0), .04), xKe = i => 4 + i * JARAK, apa = f => susun.map(f);
   const buangSemua = () => { keping.forEach(k => g.remove(k.g)); keping = []; };
-  function taruhKeping(id, i, tinggi = 4) { const q = new THREE.Group(); KEPING[id].buat(q); q.position.set(xKe(i), tinggi, 0); g.add(q); keping.push({ id, g: q, x: xKe(i), jatuh: tinggi, v: 0 }); }
-  const jalurIkon = () => { const s = $('soal'); s.hidden = false; s.innerHTML = [0, 1, 2].map(r => `<em class="ulang">${susun.map((id, i) => `<u data-i="${r * susun.length + i}">${ikonKeping(id, 30)}</u>`).join('')}</em>`).join(''); };
+  function taruhKeping(id, i, tinggi = 4) { const q = new THREE.Group(); KEPING[id].buat(q); q.position.set(xKe(i), tinggi, 0); g.add(q); keping.push({ id, g: q, x: xKe(i), jatuh: tinggi, v: 0, loncat: 0, naik: 0 }); }
+  const jalurIkon = (putaran = 3, ada = Infinity) => { const s = $('soal'); s.hidden = false; s.innerHTML = Array.from({ length: putaran }, (_, r) => `<em class="ulang">${susun.map((id, i) => { const k = r * susun.length + i; return `<u data-i="${k}"${k === ada ? ' class="kini"' : ''}>${k < ada ? ikonKeping(id, 30) : '<b>?</b>'}</u>`; }).join('')}</em>`).join(''); };
   function tampil() {
-    const penuh = susun.length > 3; A.arena.tombol([...Object.entries(KEPING).map(([id, k]) => [ikonKeping(id, 50) + `<span class="nama">${label(k.sebut[0], k.sebut[1])}</span>`, k.sebut[0], () => tambah(id), 'keping']), ['↩️', 'Lepas satu', hapus, 'keping kecil'], [label('Jadi! ✅', 'Ready!'), 'Trek selesai', jadi, 'utama']]);
-    const b = [...$('jawab').children]; b.slice(0, 4).forEach(x => { x.disabled = penuh; }); b[4].disabled = !susun.length; b[5].disabled = susun.length < 2;
+    const penuh = susun.length > 3, lama = !susun.length && trekLama(); A.arena.tombol([...Object.entries(KEPING).map(([id, k]) => [ikonKeping(id, 50) + `<span class="nama">${label(k.sebut[0], k.sebut[1])}</span>`, k.sebut[0], () => tambah(id), 'keping']), lama ? [`<b class="ikon">📂</b><span class="nama">${label('trek tadi', 'last track')}</span>`, 'Pakai trek terakhir', () => pakaiLama(lama), 'keping'] : ['↩️', 'Lepas satu', hapus, 'keping kecil'], [label('Jadi! ✅', 'Ready!'), 'Trek selesai', jadi, 'utama']]);
+    const b = [...$('jawab').children]; b.slice(0, 4).forEach(x => { x.disabled = penuh; }); b[4].disabled = !susun.length && !lama; b[5].disabled = susun.length < 2;
   }
   function tambah(id) { if (keadaan !== 'susun' || susun.length > 3) return; susun.push(id); taruhKeping(id, susun.length - 1); nada(KEPING[id].nada, .3); A.pesan(susun.length < 2 ? `${besarAwal(KEPING[id].sebut[0])}. Tambah lagi!` : `${besarAwal(apa(i => KEPING[i].sebut[0]).join(', '))}.`, susun.length < 2 ? `${besarAwal(KEPING[id].sebut[1])}. Add more!` : `${besarAwal(apa(i => KEPING[i].sebut[1]).join(', '))}.`); tampil(); }
   function hapus() { if (keadaan !== 'susun' || !susun.length) return; susun.pop(); g.remove(keping.pop().g); hembus(700, .2, .16, 1500, 'bandpass'); tampil(); }
   function jadi() {
-    if (keadaan !== 'susun' || susun.length < 2) return; keadaan = 'ulang'; A.arena.tombol([]); jalurIkon(); const n = susun.length; akhir = xKe(3 * n - 1) + 3.4; gerbang.position.x = akhir; gerbang.visible = true;
-    A.pesan('Susunanmu diulang tiga kali!', 'Your pattern repeats three times!'); for (let i = n; i < n * 3; i++) A.nanti(.9 + (i - n) * .34, () => { taruhKeping(susun[i % n], i); nada(KEPING[susun[i % n]].nada, .25); ke = i; });
-    A.nanti(1.5 + n * .68, () => { ke = -1; siapJalan(); });
+    if (keadaan !== 'susun' || susun.length < 2) return; if (tingkat) { A.arena.tombol([]); teruskan(susun.length); } else ulangi(susun.length);
   }
+  // Sisa putaran jatuh sendiri mulai keping ke-`dari`.
+  function ulangi(dari) {
+    keadaan = 'ulang'; A.arena.tombol([]); jalurIkon(); const n = susun.length; akhir = xKe(3 * n - 1) + 3.4; gerbang.position.x = akhir; gerbang.visible = true;
+    A.pesan('Susunanmu diulang tiga kali!', 'Your pattern repeats three times!'); for (let i = dari; i < n * 3; i++) A.nanti(.9 + (i - dari) * .34, () => { taruhKeping(susun[i % n], i); nada(KEPING[susun[i % n]].nada, .25); ke = i; });
+    A.nanti(1.5 + (n * 3 - dari) * .34, () => { ke = -1; siapJalan(); });
+  }
+  // Anak meneruskan polanya sendiri untuk satu putaran.
+  function teruskan(i) {
+    const n = susun.length; keadaan = 'terus'; isi = i; if (i === n * 2) return ulangi(i); jalurIkon(2, i);
+    const v = susun[i % n], ada = new Set(susun); if (ada.size < 2) ada.add(Object.keys(KEPING).find(id => id !== v)); const pilih = Object.keys(KEPING).filter(id => ada.has(id)), awal = i === n;
+    A.ajukan({ tetap: true, diam: !awal, kelas: 'keping', pilihan: pilih.map(id => [ikonKeping(id, 50) + `<span class="nama">${label(...KEPING[id].sebut)}</span>`, KEPING[id].sebut[0]]), benar: pilih.indexOf(v), tanya: awal ? ['Teruskan polamu! Apa berikutnya?', 'Keep your pattern going! What comes next?'] : ['Lalu apa lagi?', 'And then?'], jawab: KEPING[v].sebut, sebut: awal ? apa(id => KEPING[id].sebut[0]).join(', ') : '', n: awal ? n : 0, sorot(k) { if (k >= 0 && keping[k]) { keping[k].loncat = 1; nada(KEPING[keping[k].id].nada, .25); } },
+      saatBenar() { taruhKeping(v, i); nada(KEPING[v].nada, .3); A.nanti(.6, () => teruskan(i + 1)); },
+      saatSalah(k, lanjut) { taruhKeping(pilih[k], i); const s = keping[keping.length - 1], contoh = keping[i - n]; A.nanti(1.1, () => { s.naik = 1; s.v = 0; contoh.loncat = 1; nada(KEPING[v].nada, .3); hembus(500, .4, .2, 1500, 'bandpass'); }); A.nanti(1.9, () => { g.remove(s.g); keping.splice(keping.indexOf(s), 1); lanjut(); }); } });
+  }
+  function pakaiLama(t) { if (keadaan !== 'susun') return; susun = [...t]; susun.forEach((id, i) => taruhKeping(id, i, 4 + i * 1.4)); dicatat = true; ulangi(susun.length); }
   function siapJalan() { keadaan = 'jalan'; P.taruh({ x: -1.4 }); vy = 0; ke = -1; dapat = 0; gas = false; bintang.forEach((m, i) => { m.visible = true; m.scale.setScalar(1); m.userData.u = 0; m.position.set(xKe((i + 1) * susun.length - 1) + 2.7, 1.5, 0); }); A.pesan('Tahan Gas, coba trekmu!', 'Hold Go and drive your track!'); A.tombolGas(v => { gas = v; if (v) nada(180, .25); }); }
-  function sampai() { keadaan = 'beres'; gas = false; A.catat(); const satuJenis = new Set(susun).size < 2; P.ke(akhir + 3, 4); A.tuntas(satuJenis ? [`Semuanya ${KEPING[susun[0]].sebut[0]}`, `All ${KEPING[susun[0]].sebut[1]}`] : [`Polamu ${apa(i => KEPING[i].sebut[0]).join(', ')}, lalu berulang`, `Your pattern is ${apa(i => KEPING[i].sebut[1]).join(', ')}, again and again`], [[label('Jalan lagi 🔁', 'Drive again'), '', () => { siapJalan(); }]]); }
+  function sampai() { keadaan = 'beres'; gas = false; if (!dicatat) { dicatat = true; A.catat(); } try { localStorage.setItem(SIMPAN_TREK, JSON.stringify(susun)); } catch { /* tetap bisa main */ } const satuJenis = new Set(susun).size < 2; P.ke(akhir + 3, 4); A.tuntas(satuJenis ? [`Semuanya ${KEPING[susun[0]].sebut[0]}`, `All ${KEPING[susun[0]].sebut[1]}`] : [`Polamu ${apa(i => KEPING[i].sebut[0]).join(', ')}, lalu berulang`, `Your pattern is ${apa(i => KEPING[i].sebut[1]).join(', ')}, again and again`], [[label('Jalan lagi 🔁', 'Drive again'), '', () => { siapJalan(); }]]); }
   return {
-    mulai() { buangSemua(); susun = []; keadaan = 'susun'; ke = -1; gerbang.visible = false; bintang.forEach(m => { m.visible = false; }); P.taruh({ x: -1.4 }); A.pesan('Susun trekmu! Pilih dua sampai empat.', 'Build your track! Pick two to four.'); tampil(); },
+    mulai(t) { tingkat = t; dicatat = false; buangSemua(); susun = []; keadaan = 'susun'; ke = -1; gerbang.visible = false; bintang.forEach(m => { m.visible = false; }); P.taruh({ x: -1.4 }); A.pesan('Susun trekmu! Pilih dua sampai empat.', 'Build your track! Pick two to four.'); tampil(); },
     maju(dt, t) {
-      keping.forEach(k => { if (k.jatuh > 0) { k.v += 26 * dt; k.jatuh -= k.v * dt; if (k.jatuh <= 0) { k.jatuh = 0; hembus(300, .16, .22, 110); for (let i = 0; i < 6; i++) A.efek.asap(V(k.x + cos(i) * 1.6, .2, sin(i) * 1.4), V(cos(i) * 1.2, .5, sin(i) * 1.2), .5, 0xd8c3a0, .7, .35); } k.g.position.y = k.jatuh; } });
-      petak.forEach((m, i) => { m.visible = keadaan === 'susun' && i >= susun.length; m.material.opacity = i === susun.length ? .75 + (tenang ? 0 : .2 * sin(t * 4)) : .35; });
+      keping.forEach(k => { if (k.jatuh > 0) { k.v += 26 * dt; k.jatuh -= k.v * dt; if (k.jatuh <= 0) { k.jatuh = 0; hembus(300, .16, .22, 110); for (let i = 0; i < 6; i++) A.efek.asap(V(k.x + cos(i) * 1.6, .2, sin(i) * 1.4), V(cos(i) * 1.2, .5, sin(i) * 1.2), .5, 0xd8c3a0, .7, .35); } k.g.position.y = k.jatuh; } else if (k.naik) { k.v += 22 * dt; k.g.position.y += k.v * dt; } else if (k.loncat > 0) { k.loncat = max(0, k.loncat - dt * 2.2); k.g.position.y = tenang ? 0 : sin(k.loncat * PI) * .5; } });
+      petak.forEach((m, i) => { const terus = keadaan === 'terus'; m.visible = terus ? !i : keadaan === 'susun' && i >= susun.length; m.position.x = terus ? xKe(isi) : 4 + i * JARAK; m.material.opacity = terus || i === susun.length ? .75 + (tenang ? 0 : .2 * sin(t * 4)) : .35; });
       if (keadaan === 'jalan') {
         const s = P.sumbu, y = x => (tanah(x - s) + tanah(x + s)) / 2, miring = x => (tanah(x + s) - tanah(x - s)) / (2 * s), napak = P.y <= y(P.x) + .03, k = keping.findIndex(k => abs(P.x - k.x) < 1.9), id = k >= 0 ? keping[k].id : null, lambat = napak && (id === 'lumpur' ? 3 : id === 'air' ? 4 : 0);
         if (k !== ke && k >= 0) { ke = k; nada(KEPING[id].nada, .3); $('soal').querySelectorAll('u').forEach(e => e.classList.toggle('kini', +e.dataset.i === ke)); if (id === 'air' || id === 'lumpur') cebur(1.2); }
@@ -123,10 +139,11 @@ function buatan(A) {
       }
       const l = A.lihat, tegak = A.tegak(), n = susun.length;
       if (keadaan === 'susun') { const banyak = min(4, max(tegak ? 1.6 : 2.6, n + 1)); l.incar.set(4 + (banyak - 1) * JARAK / 2 - .9, .4, 0); l.arah.set(-.12, .7, 1); l.lebar = banyak * JARAK + (tegak ? 1.4 : 4); l.tinggi = 6.4; l.cepat = 3.4; }
+      else if (keadaan === 'terus') { const lebar = tegak ? min(14, (n + 1.4) * JARAK) : min(26, (n + 2) * JARAK); l.incar.set(xKe(isi) + JARAK * .8 - lebar / 2, .4, 0); l.arah.set(-.12, .7, 1); l.lebar = lebar; l.tinggi = 6.4; l.cepat = 3; }
       else if (keadaan === 'ulang') { l.incar.set(ke < 0 ? 4 : xKe(max(0, ke - .6)), .6, 0); l.arah.set(-.3, .6, 1); l.lebar = tegak ? 11 : 19; l.tinggi = 7; l.cepat = 3; }
       else { l.incar.set(P.x + (tegak ? .8 : 1.8), 1 + P.y * .5, 0); l.arah.set(-.34, .4, 1); l.lebar = tegak ? 6.4 : 10.5; l.tinggi = 5.6; l.cepat = 6; }
     },
-    ramai: () => keadaan === 'jalan', tambah, hapus, jadi, gas: v => { gas = v; }, ulangi() { if (keadaan === 'susun') A.pesan('Susun trekmu! Pilih dua sampai empat.', 'Build your track! Pick two to four.'); else A.arena.ucapLagi(); }, info: () => ({ keadaan, susun: susun.join(), dapat })
+    ramai: () => keadaan === 'jalan', tambah, hapus, jadi, gas: v => { gas = v; }, ulangi() { if (keadaan === 'susun') A.pesan('Susun trekmu! Pilih dua sampai empat.', 'Build your track! Pick two to four.'); else A.arena.ucapLagi(); }, info: () => ({ keadaan, terpasang: keping.length, susun: susun.join(), dapat })
   };
 }
 
@@ -309,11 +326,12 @@ function kembar(A) {
   };
 }
 
+// Urutannya dari yang paling ringan ke yang paling sulit.
 export const PERMAINAN = {
   buatan: { nama: ['Trek Buatanku', 'My Track'], ikon: '🛠️', buat: buatan },
   jejak: { nama: ['Jejak Ban', 'Tire Tracks'], ikon: '🐾', buat: jejak },
-  montir: { nama: ['Montir Jalan', 'Bridge Fixer'], ikon: '🔧', buat: montir },
   konvoi: { nama: ['Konvoi Truk', 'Truck Convoy'], ikon: '🚚', buat: konvoi },
+  montir: { nama: ['Montir Jalan', 'Bridge Fixer'], ikon: '🔧', buat: montir },
   klakson: { nama: ['Kode Klakson', 'Horn Code'], ikon: '📯', buat: klakson },
   tumpukan: { nama: ['Tumpukan Mobil', 'Car Stacks'], ikon: '🚗', buat: tumpukan },
   kembar: { nama: ['Aturan Kembar', 'Twin Rules'], ikon: '👯', buat: kembar }
