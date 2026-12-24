@@ -1,6 +1,6 @@
 # Riset dan rancangan: anak memilih treknya sendiri
 
-24 Desember 2026. Status: empat trek dengan rintangan, soal, bintang, penonton, dan musik sudah jadi (tombol Trek di garasi, `main3d.html?main=sirkuit`). Belum dicoba di HP sungguhan.
+24 Desember 2026. Status: empat trek dan Trek Buatanku, dengan tujuh rintangan, soal, bintang, penonton, dan musik, sudah jadi (tombol Trek di garasi, `main3d.html?main=sirkuit`). Belum dicoba di HP sungguhan.
 
 ## 1. Yang sudah ada
 
@@ -34,11 +34,11 @@ Belum ditemukan penelitian yang mengukur hasil belajar dari trek mobil mainan pa
 | **Trek Lumpur** | Gundukan dan kubangan | Menghitung bintang | Sudah ada, tinggal masuk menu |
 | **Lompat Jurang** | Jalan terputus, truk terbang ke seberang | Menebak jauh lompatan | Ide |
 | **Trek Malam** | Jalan menyala di gelap | Mencari dan mengingat warna | Ide |
-| **Sirkuit Buatanku** | Anak merangkai kepingan jadi trek sendiri | Merencanakan, pola, arah | Ide, paling besar |
+| **Sirkuit Buatanku** | Anak merangkai kepingan jadi trek sendiri | Merencanakan, membilang, urutan, nama benda dalam dua bahasa | Jadi |
 
 ## 5. Rintangan monster truck
 
-Permintaan orang tua: karena ini monster truck, trek berputarnya dicampur lumpur, lingkaran api, kepala naga, dan sejenisnya. Setiap trek sekarang memuat keempat rintangan pertama. Rintangan tidak melukai dan tidak menghentikan truk.
+Permintaan orang tua: karena ini monster truck, trek berputarnya dicampur lumpur, lingkaran api, kepala naga, dan sejenisnya. Setiap trek sekarang memuat enam rintangan. Rintangan tidak melukai dan tidak menghentikan truk.
 
 | Rintangan | Yang terjadi | Bisa dipakai untuk belajar | Keadaan |
 |---|---|---|---|
@@ -46,10 +46,10 @@ Permintaan orang tua: karena ini monster truck, trek berputarnya dicampur lumpur
 | **Lingkaran api** | Landaian melontarkan truk menembus lingkaran | Tinggi, bentuk lingkaran | Jadi |
 | **Kepala naga** | Naga mengembus asap, truk masuk ke mulut dan keluar di leher | Masuk dan keluar, di dalam dan di luar | Jadi |
 | **Mobil tua** | Gepeng dilindas, lalu mengembang lagi | Menghitung, warna | Jadi |
-| **Mulut hiu** | Rahang membuka dan menutup berirama | Pola irama | Ide |
-| **Palu ayun** | Palu busa berayun pelan ke kiri dan kanan | Kiri dan kanan, menunggu giliran | Ide |
+| **Mulut hiu** | Rahang mengatup berirama "hap, hap, diam", lalu terbuka saat truk datang | Pola irama | Jadi |
+| **Palu busa** | Palu berayun ke kiri dan kanan; kalau tersenggol, truk memantul "boing" | Kiri dan kanan, memilih waktu | Jadi |
 | **Jembatan goyang** | Papan bergoyang saat dilewati | Seimbang, berat dan ringan | Ide |
-| **Air terjun** | Truk berlumpur jadi bersih | Sebab dan akibat | Ide |
+| **Air terjun** | Truk berlumpur jadi bersih | Sebab dan akibat | Jadi |
 | **Gua kristal** | Lampu menyala mengikuti warna | Urutan warna | Ide |
 
 Batas saat ini: rintangan harus berada di jalan yang datar, dan setelah lompatan perlu jalan lurus sekitar tujuh satuan untuk mendarat.
@@ -61,8 +61,8 @@ Satu pertanyaan di garis mulai setiap putaran, jadi tidak memotong lajunya. Jawa
 ## 7. Urutan yang disarankan
 
 1. **Empat trek ditambah Trek Lumpur** dalam satu menu pilihan, dengan tombol di garasi, soal, penonton, bintang, dan musik. Selesai.
-2. **Rintangan baru**: mulut hiu, palu ayun, air terjun.
-3. **Sirkuit Buatanku**, memakai kepingan dan rintangan yang sama.
+2. **Rintangan baru**: mulut hiu, palu busa, air terjun. Selesai.
+3. **Trek Buatanku**, memakai kepingan dan rintangan yang sama. Selesai: sampai delapan kepingan dari sebelas jenis, belokan dan sambungan dibuat otomatis, 300 rakitan acak menutup tanpa jalan yang bertabrakan. Ada permintaan kecil yang boleh diabaikan, misalnya "Bisa pasang tiga naga?".
 4. **Lompat Jurang dan Trek Malam.**
 
 ## Sumber

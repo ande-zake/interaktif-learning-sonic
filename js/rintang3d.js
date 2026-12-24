@@ -1,14 +1,14 @@
-// Rintangan monster truck di atas jalur melengkung: kubangan lumpur, lompatan lingkaran api, terowongan kepala naga, dan mobil tua yang diremukkan.
+// Rintangan monster truck di atas jalur melengkung: kubangan lumpur, lompatan lingkaran api, terowongan kepala naga, mobil tua yang diremukkan, mulut hiu, palu busa, dan air terjun.
 // Tidak ada yang melukai atau menghentikan truk; setiap rintangan hanya mengubah rasa jalannya.
 import * as THREE from 'three';
 import { telur, balok, adonan, pahat } from './pahat3d.js';
 
 const { PI, sin, cos, min, max, abs, exp } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), S = (color, roughness, o = {}) => new THREE.MeshStandardMaterial({ color, roughness, ...o }), halus = THREE.MathUtils.smoothstep;
 const mewarnai = (g, f) => { const p = g.attributes.position, c = [], w = new THREE.Color(); for (let i = 0; i < p.count; i++) { w.set(f(p.getX(i), p.getY(i), p.getZ(i))); c.push(w.r, w.g, w.b); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; };
-export const NAMA = { lumpur: ['Lumpur! Ayo terobos!', 'Mud! Push through!'], api: ['Lompat lewat lingkaran api!', 'Jump through the fire ring!'], naga: ['Masuk ke mulut naga!', 'Into the dragon’s mouth!'], mobil: ['Remukkan mobil tua!', 'Crush the old cars!'] };
-export const SETENGAH = { lumpur: 2, api: 4.2, naga: 2.9, mobil: 1.9 };
+export const NAMA = { lumpur: ['Lumpur! Ayo terobos!', 'Mud! Push through!'], api: ['Lompat lewat lingkaran api!', 'Jump through the fire ring!'], naga: ['Masuk ke mulut naga!', 'Into the dragon’s mouth!'], mobil: ['Remukkan mobil tua!', 'Crush the old cars!'], hiu: ['Awas, mulut hiu! Hap!', 'Shark mouth! Chomp!'], palu: ['Palu busa! Boing!', 'Foam hammer! Boing!'], air: ['Mandi di air terjun!', 'Shower in the waterfall!'] };
+export const SETENGAH = { lumpur: 2, api: 4.2, naga: 2.9, mobil: 1.9, hiu: 3, palu: 1.2, air: 1 };
 
-let gNaga, gMobil;
+let gNaga, gMobil, gHiu, gRahang;
 // Kepala naga: mulutnya menganga ke arah datangnya truk, dan jalan menembus sampai ke leher.
 function kepalaNaga(warna) {
   const g = new THREE.Group(), pasang = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
@@ -35,6 +35,29 @@ function mobilTua(warna) {
   return g;
 }
 
+// Hiu: rahang atas berengsel di belakang, rahang bawah diam. Mulutnya mengatup berirama dan selalu terbuka saat truk datang.
+function kepalaHiu() {
+  const g = new THREE.Group(), atas = new THREE.Group(), pasang = (geo, m, induk = atas) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; induk.add(o); return o; }; atas.position.set(2, .9, 0); g.add(atas);
+  gHiu ||= pahat(adonan([[telur(.55, 1.75, 0, 2.2, 1.5, 1.85), 0], [telur(-1.55, 2.6, 0, 1.75, .62, 1.35), .55], [telur(2.4, 1.3, 0, 1.15, 1.25, 1.62), .5], [telur(.75, 3.25, 0, .8, .5, .2), .3], [telur(1.12, 3.75, 0, .42, .62, .13), .2], [balok(0, .72, 0, 6, 1.52, 1.36, .5), .14, 1]]), [-3.4, -.6, 0], [3.6, 4.5, 2.1], .085);
+  gRahang ||= pahat(adonan([[telur(-.5, -.1, 0, 2.5, .62, 2.05), 0], [balok(0, .9, 0, 6, 1.4, 1.36, .4), .12, 1]]), [-3.2, -.85, 0], [2.3, .75, 2.2], .085);
+  const punggung = new THREE.Color(0x3f7fb0), perut = new THREE.Color(0xf2f7fa), mulut = new THREE.Color(0xb8324a), c = new THREE.Color(), kulit = S(0xffffff, .35, { vertexColors: true });
+  const warnai = (x, y, z) => c.copy(perut).lerp(punggung, halus(y + .16 * x, 1.75, 2.3)).lerp(mulut, halus(1.46, 1.38, abs(z)) * halus(2.4, 2.24, y) * halus(1.1, .5, x));
+  pasang(mewarnai(gHiu.clone(), warnai), kulit).position.set(-2, -.9, 0); pasang(mewarnai(gRahang.clone(), (x, y, z) => c.copy(perut).lerp(mulut, halus(1.46, 1.38, abs(z)))), kulit, g);
+  const gigi = new THREE.ConeGeometry(.17, .46, 4).rotateX(PI), bawah = new THREE.ConeGeometry(.15, .38, 4), gading = S(0xffffff, .3), putih = S(0xffffff, .18), hitam = S(0x15101f, .2), insang = S(0x24507a, .5);
+  for (const a of [1, -1]) {
+    for (const [x, z, s] of [[-2.75, .22, 1], [-2.6, .62, 1.15], [-2.25, .98, 1.1], [-1.75, 1.22, 1], [-1.25, 1.38, .95], [-.75, 1.45, .85]]) { const o = pasang(gigi, gading); o.position.set(x - 2, 2.2 - .9, a * z); o.scale.setScalar(s); }
+    for (let i = 0; i < 5; i++) { const o = pasang(bawah, gading, g); o.position.set(-2.3 + i * .5, .36 + .05 * i, a * (1.38 + .28 * sin(PI * (i + .8) / 5.6))); }
+    const mata = new THREE.Group(); mata.position.set(-3.05, 2.25, a * 1.16); mata.rotation.y = a * .75; atas.add(mata); for (const [r, m, x] of [[.27, putih, 0], [.17, hitam, -.15]]) { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14), m); o.position.x = x; mata.add(o); } const kilau = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), putih); kilau.position.set(-.3, .08, 0); mata.add(kilau);
+    for (let i = 0; i < 3; i++) { const o = pasang(new THREE.CapsuleGeometry(.045, .62, 4, 8), insang); o.position.set(-.95 + i * .34, .95, a * (1.83 - i * .07)); o.rotation.z = .2; }
+  }
+  // Kolam di tanah dengan buih di tepinya.
+  const air = pasang(new THREE.CircleGeometry(3.6, 40).rotateX(-PI / 2).scale(1, 1, .92), S(0x2fa7d8, .12), g); air.position.y = -.235; air.castShadow = false; const buih = pasang(new THREE.TorusGeometry(3.55, .09, 8, 48).rotateX(PI / 2).scale(1, .6, .92), S(0xf4fcff, .6), g); buih.position.y = -.22;
+  g.userData.atas = atas; return g;
+}
+const matAir = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform float t; varying vec2 u; float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+    void main(){ float a=n(vec2(u.x*16.,u.y*2.4+t*3.2))*.6+n(vec2(u.x*34.,u.y*4.+t*4.6))*.4, buih=smoothstep(.55,.8,a)+smoothstep(.22,0.,u.y)*.7; gl_FragColor=vec4(mix(vec3(.25,.68,.9),vec3(1.),clamp(buih,0.,1.)),(.5+.4*buih)*smoothstep(0.,.05,min(u.x,1.-u.x)));\n#include <colorspace_fragment>\n }` });
+
 export function buatRintang(induk, jalur, { tenang = false, naga = 0x39a845 } = {}) {
   const M = new THREE.Matrix4(), O = { p: V(0, 0, 0), maju: V(1, 0, 0), atas: V(0, 1, 0) }, z = V(0, 0, 0), daftar = jalur.isi.map(([jenis, s]) => {
     const g = new THREE.Group(); jalur.di(s, O); z.crossVectors(O.maju, O.atas); g.applyMatrix4(M.makeBasis(O.maju, O.atas, z).setPosition(O.p)); induk.add(g);
@@ -49,7 +72,16 @@ export function buatRintang(induk, jalur, { tenang = false, naga = 0x39a845 } = 
       for (const a of [1, -1]) pasang(new THREE.CylinderGeometry(.09, .14, 1.9, 12), S(0xf4efe2, .7)).position.set(0, .8, a * 1.88);
       const lidah = new THREE.LatheGeometry([[0, -.12], [.13, -.06], [.17, .08], [.13, .28], [.06, .5], [0, .68]].map(([q, y]) => new THREE.Vector2(q, y)), 12), N = 26; r.api = [[0xff5a12, 1, .8], [0xffd23c, .62, 1]].map(([w, k, o]) => { const m = new THREE.InstancedMesh(lidah, new THREE.MeshBasicMaterial({ color: w, transparent: true, depthWrite: false, opacity: o, fog: false }), N); m.renderOrder = k < 1 ? 3 : 2; m.userData.k = k; m.frustumCulled = false; g.add(m); return m; });
     } else if (jenis === 'naga') { r.kepala = kepalaNaga(naga); g.add(r.kepala); }
-    else { r.mobil = [[-.62, 0x5aa9e6], [.62, 0xf28c38]].map(([x, w], i) => { const o = mobilTua(w); o.rotation.y = PI / 2 * (i ? 1 : -1); o.position.x = x; o.scale.setScalar(.98); g.add(o); return o; }); }
+    else if (jenis === 'hiu') { r.kepalaHiu = kepalaHiu(); g.add(r.kepalaHiu); r.fase = 0; }
+    else if (jenis === 'palu') {
+      const besi = S(0x2b2350, .5), kuning = S(0xffc93c, .4), merah = S(0xe8404f, .55); r.palu = new THREE.Group(); r.palu.position.y = 4.35; g.add(r.palu);
+      for (const x of [-.95, .95]) { for (const a of [1, -1]) pasang(new THREE.CylinderGeometry(.09, .12, 4.4, 12).translate(0, 2.15, 0), kuning).position.set(x, 0, a * 1.36); pasang(new THREE.CylinderGeometry(.1, .1, 2.9, 12).rotateX(PI / 2), kuning).position.set(x, 4.35, 0); } pasang(new THREE.CylinderGeometry(.1, .1, 2.1, 12).rotateZ(PI / 2), besi).position.y = 4.35;
+      const isi = (geo, m, y, z = 0) => { const o = new THREE.Mesh(geo, m); o.castShadow = true; o.position.set(0, y, z); r.palu.add(o); }; isi(new THREE.CylinderGeometry(.075, .075, 2.7, 12), besi, -1.35); isi(new THREE.CylinderGeometry(.52, .52, 1.05, 28).rotateX(PI / 2), merah, -2.95); for (const a of [1, -1]) isi(new THREE.SphereGeometry(.56, 26, 14).scale(1, 1, .5), kuning, -2.95, a * .56);
+    } else if (jenis === 'air') {
+      const batu = S(0x8d8a86, .95, { flatShading: true }), lumut = S(0x5f9d3c, .9, { flatShading: true }), geo = new THREE.IcosahedronGeometry(.62, 1); for (const a of [1, -1]) for (let i = 0; i < 6; i++) { const o = pasang(geo, i > 3 ? lumut : batu); o.position.set(.12 * sin(i * 3), .1 + i * .52, a * (1.85 - i * .035)); o.scale.set(1.05 - i * .04, .8, 1 - i * .05); o.rotation.set(i, i * 2, i * .7); }
+      for (let i = 0; i < 6; i++) { const o = pasang(geo, i % 2 ? lumut : batu); o.position.set(0, 3.25 + .12 * sin(i * 2), -1.7 + i * .68); o.scale.set(1.1, .62, .85); o.rotation.set(i * 1.3, i, i); }
+      const tirai = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.1).rotateY(PI / 2), matAir); tirai.position.set(0, 1.55, 0); tirai.renderOrder = 3; g.add(tirai); const genang = pasang(new THREE.CircleGeometry(1, 32).rotateX(-PI / 2).scale(1.2, 1, 1.1), S(0x6cc7ea, .1, { transparent: true, opacity: .7 }), false); genang.position.y = .014;
+    } else { r.mobil = [[-.62, 0x5aa9e6], [.62, 0xf28c38]].map(([x, w], i) => { const o = mobilTua(w); o.rotation.y = PI / 2 * (i ? 1 : -1); o.position.x = x; o.scale.setScalar(.98); g.add(o); return o; }); }
     return r;
   });
   const uk = V(1, 1, 1), q = new THREE.Quaternion(), P = V(0, 0, 0), X = V(1, 0, 0), beda = (a, b) => { const p = jalur.panjang; return ((a - b + p * 1.5) % p) - p / 2; };
@@ -64,6 +96,12 @@ export function buatRintang(induk, jalur, { tenang = false, naga = 0x39a845 } = 
         const kena = abs(x) < (r.jenis === 'mobil' ? 1.25 : .5); if (kena && !r.kena) tiba?.(r, 'kena'); r.kena = kena;
         if (r.mobil) { r.u += ((abs(x) < 1.3 || x > 0 && x < 9 ? 1 : 0) - r.u) * (1 - exp(-dt * (abs(x) < 1.3 ? 16 : 5))); r.mobil.forEach(m => m.scale.set(.98 + .1 * r.u, .98 - .5 * r.u, .98 + .12 * r.u)); }
         if (r.kepala) { r.u = max(0, r.u - dt * 1.6); if (kena && !tenang) r.u = 1; const k = .05 * sin(r.u * PI * 2) * r.u; r.kepala.scale.set(1 - k, 1 + k, 1 + k); r.kepala.position.y = tenang ? 0 : .03 * sin(t * 1.6); }
+        if (r.kepalaHiu) {
+          // Hap, hap, diam: irama mengatup. Terbuka lebar saat truk mendekat, lalu mengatup sesudah truk lewat.
+          r.fase += dt; const datang = x > -9 && x < 3.4, w = r.fase % 2.4, irama = tenang ? 1 : w < 1.2 ? abs(cos(w / .6 * PI)) : 1, buka = datang ? 1 : irama; r.u += (buka - r.u) * (1 - exp(-dt * (datang ? 9 : 18))); r.kepalaHiu.userData.atas.rotation.z = (1 - r.u) * .3 - .02;
+        }
+        if (r.palu) { r.ayun = (tenang ? .9 : 1.05 * sin(t * 2.1 + r.s)); r.palu.rotation.x = r.ayun; }
+        if (r.jenis === 'air') matAir.uniforms.t.value = tenang ? 0 : t;
         if (r.api) for (const m of r.api) { for (let i = 0; i < m.count; i++) { const a = i / m.count * PI * 2, f = tenang ? 1 : .85 + .3 * sin(t * 11 + i * 2.7) + .16 * sin(t * 17 + i * 5.1), c = cos(a), d = sin(a); q.setFromAxisAngle(X, Math.atan2(c, d * .75 + .55)); m.setMatrixAt(i, M.compose(P.set(m.userData.k < 1 ? .05 : 0, 1.72 + d * 1.8, c * 1.8), q, uk.set(m.userData.k * 1.2, m.userData.k * f, m.userData.k * 1.2))); } m.instanceMatrix.needsUpdate = true; }
       }
     }

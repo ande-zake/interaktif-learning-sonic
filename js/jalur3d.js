@@ -24,7 +24,7 @@ function rangkai(keping) {
   return { titik, dorong, loop, isi, ujung: [x, z] };
 }
 // Kepingan bertanda `pas` (satu lurus dan satu belok) dicari ukurannya sendiri supaya ujung trek bertemu pangkalnya.
-function tutup(keping) {
+export function tutup(keping) {
   const a = keping.find(k => k.pas && k.j === 'lurus'), b = keping.find(k => k.pas && k.j === 'belok'); if (!a || !b) return rangkai(keping);
   const e = .4, coba = (l, r) => { a.L = l; b.R = r; return rangkai(keping).ujung; };
   for (let i = 0; i < 8; i++) { const L = a.L, R = b.R, [x, z] = coba(L, R); if (hypot(x, z) < .15) break; const [x1, z1] = coba(L + e, R), [x2, z2] = coba(L, R + e), p = (x1 - x) / e, q = (x2 - x) / e, r = (z1 - z) / e, s = (z2 - z) / e, D = p * s - q * r; a.L = max(4, L - (x * s - q * z) / D); b.R = max(2.8, R - (p * z - r * x) / D); }
