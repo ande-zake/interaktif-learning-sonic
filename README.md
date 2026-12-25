@@ -2,7 +2,7 @@
 
 Game belajar berbasis web untuk anak 3–6 tahun: merakit mobil, menebak jarak luncur, dan mengenal angka.
 
-- `index.html`: garasi 3D berisi sepuluh truk, masing-masing dengan kekuatan NOS sendiri
+- `index.html`: garasi 3D berisi dua belas truk, masing-masing dengan kekuatan NOS sendiri
 - `luncur3d.html`: lintasan luncur 3D dengan tebakan bendera 1–10
 - `main3d.html?main=durian`: membaca huruf dan suku kata bersama Si Durian
 - `main3d.html?main=inggris`: kosakata bahasa Inggris dengan balon (warna, hewan, angka, makanan, kendaraan, frasa)

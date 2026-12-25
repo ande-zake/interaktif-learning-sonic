@@ -9,7 +9,7 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
 #warna,#pilihan3d{justify-content:center}
 #pilihan3d button{width:72px;height:72px;padding:0;font-size:2.3rem;line-height:1;display:grid;place-items:center}
 #pilihan3d svg{width:1.15em;height:1.15em}
-@media (max-width:640px){#pilihan3d{display:grid;grid-template-columns:repeat(5,auto);gap:8px}#pilihan3d button{width:60px;height:60px;min-width:0;min-height:0;font-size:2rem}}
+@media (max-width:640px){#pilihan3d{display:grid;grid-template-columns:repeat(6,minmax(0,60px));gap:6px;width:100%}#pilihan3d button{width:auto;height:56px;min-width:0;min-height:0;font-size:1.9rem}}
 .luar #kanvas{touch-action:manipulation}
 #hitung{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:5rem;line-height:1;font-weight:900;color:#fff;-webkit-text-stroke:3px var(--teks);pointer-events:none}
 .kendali3d{background:var(--kertas);border-top:4px solid var(--teks)}
@@ -40,7 +40,7 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
 #jawab .petunjuk{background:var(--kuning);outline:5px solid var(--toska);outline-offset:3px}
 #jawab .gas{min-width:min(340px,80vw);justify-content:center;font-size:1.6rem;touch-action:none}
 @media (max-width:640px){
-  #khusus{gap:6px;flex-wrap:nowrap;width:100%}#khusus a{flex:1 1 0;min-width:0;padding:3px 2px;font-size:.92rem;line-height:1.25;text-align:center;white-space:pre-line}#bahasa{padding:4px 10px;font-size:.9rem}
+  #khusus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;width:100%}#khusus a{min-width:0;padding:3px 2px;font-size:.92rem;line-height:1.25;text-align:center;white-space:pre-line}#bahasa{padding:4px 10px;font-size:.9rem}
   #jawab{gap:8px}#jawab .tema{min-height:56px;padding:4px 10px}#jawab .batu{padding:6px 10px}
   .kendali3d #angka{grid-template-columns:repeat(5,minmax(0,1fr))}
   #alat3d{gap:8px 14px;padding:8px 12px 12px}
@@ -53,7 +53,7 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
   body.luar,body.pamer{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
   .luar header,.pamer header{grid-column:1/-1}
   .pamer #alat3d{gap:6px 8px;padding:4px 8px;align-content:safe center;overflow:auto}
-  .pamer #pilihan3d,.pamer #warna{gap:6px}.pamer #pilihan3d{display:grid;grid-template-columns:repeat(5,auto)}.pamer #pilihan3d button{width:54px;height:54px;min-width:0;min-height:0;font-size:1.8rem}
+  .pamer #pilihan3d,.pamer #warna{gap:6px}.pamer #pilihan3d{display:grid;grid-template-columns:repeat(6,auto)}.pamer #pilihan3d button{width:48px;height:48px;min-width:0;min-height:0;font-size:1.8rem}
   .pamer #warna button{width:44px;height:44px;min-width:0;min-height:0}
   .pamer .kelompok{gap:8px;justify-content:center}.pamer .kelompok a{font-size:.95rem}.pamer .kelompok a,.pamer .kelompok button{min-height:44px;padding:0 12px}.pamer #khusus{gap:6px}.pamer #khusus a{padding:0 9px}
   .luar .kendali3d{border-top:0;border-left:4px solid var(--teks);gap:6px 8px;padding:6px 8px;align-content:safe center;overflow:auto}
@@ -77,7 +77,7 @@ header a,.kelompok a{white-space:nowrap;display:grid;place-items:center;min-heig
 #jawab .besar{font-size:2.1rem;line-height:1.1}
 @media (min-width:900px) and (min-height:501px){.luar .tanya{flex:0 1 auto}}
 #jawab .panah{min-width:64px;justify-content:center}#jawab .kota{font-size:1.15rem;text-align:center}
-@media (max-width:640px){#jawab:has(.panah){flex-wrap:nowrap;width:100%;gap:6px}#jawab .panah{min-width:50px;padding:4px}#jawab .kota{flex:1;min-width:0;padding:4px 6px;font-size:1.02rem;justify-content:center}#khusus:has(#ajar:not([hidden])){flex-wrap:wrap}#khusus:has(#ajar:not([hidden])) a{flex-basis:28%}}
+@media (max-width:640px){#jawab:has(.panah){flex-wrap:nowrap;width:100%;gap:6px}#jawab .panah{min-width:50px;padding:4px}#jawab .kota{flex:1;min-width:0;padding:4px 6px;font-size:1.02rem;justify-content:center}}
 #jawab .deret{display:flex;gap:3px}#jawab .deret svg{width:26px;height:26px}
 /* Sirkuit Mainan */
 .ruang::before{content:'';position:absolute;inset:0;background:linear-gradient(#41346f,#d9703f 55%,#ffc46b);opacity:0;transition:opacity 2s}.senja .ruang::before{opacity:1}

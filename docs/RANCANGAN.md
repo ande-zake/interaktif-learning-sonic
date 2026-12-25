@@ -299,7 +299,7 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 
 **Penonton:** bersorak saat NOS, lompatan, dan garis akhir. Mereka duduk dan diam saat soal muncul.
 
-**Kekuatan:** tampilan dan suaranya berbeda, tenaganya sama. Capung dan Naga bersayap, jadi lompatannya sekitar 1,5 dan 1,9 kali lebih jauh selama tombol ditahan. Paus paling cepat di air. Semua truk tetap bisa menyelesaikan semua kota.
+**Kekuatan:** tampilan dan suaranya berbeda, tenaganya sama. Ulat (yang menjadi kupu-kupu), Capung, dan Naga bersayap, jadi lompatannya lebih jauh selama tombol ditahan; Naga paling jauh. Paus paling cepat di air. Semua truk tetap bisa menyelesaikan semua kota.
 
 | Truk | Kekuatan | Nama Inggris |
 |---|---|---|
@@ -313,6 +313,8 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 | Capung Topan | 🔥 Topan Api | Fire Tornado |
 | Naga Es | ❄️ Badai Salju | Ice Blizzard |
 | Kalajengking Kilat | ⚡ Sengat Petir | Lightning Sting |
+| Ulat Pelangi | 🦋 Sayap Kupu | Butterfly Wings |
+| Kura-kura Roket | 🛡️ Perisai Putar | Spinning Shield |
 
 Petir berubah bentuk perlahan dan tidak berkedip terang. Bila perangkat diatur untuk mengurangi gerakan, animasi kekuatan dan gerak hiasan dimatikan.
 

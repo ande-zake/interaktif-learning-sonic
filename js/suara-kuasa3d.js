@@ -83,6 +83,18 @@ export const SUARA_KUASA = {
     mulai(a, k, t) { [0, .05, .13, .2].forEach(j => des(a, k, t + j, { f: 7000, sampai: 2200, lama: .06, keras: .3, jenis: 'highpass', naik: .001 })); nad(a, k, t, { f: 1700, sampai: 120, lama: .3, keras: .12, bentuk: 'square' }); },
     tahan: { derau: [{ f: 6800, q: .8, jenis: 'highpass', keras: .05, denyut: [50, .9, 'square'] }], nada: [{ f: 100, bentuk: 'square', keras: .035, saring: 3600, denyut: [50, .7, 'square'] }, { f: 201, bentuk: 'sawtooth', keras: .04, saring: 3200, ayun: [7, 4] }], butir: [14, (a, k, t) => { if (random() < .55) des(a, k, t, { f: acak(4200, 9000), lama: acak(.008, .05), keras: acak(.2, .7), jenis: 'highpass', naik: .001 }); else nad(a, k, t, { f: acak(900, 2600), sampai: 200, lama: .04, keras: .07, bentuk: 'square', naik: .001 }); }] },
     lepas(a, k, t) { nad(a, k, t, { f: 900, sampai: 60, lama: .35, keras: .1, bentuk: 'square' }); des(a, k, t + .1, { f: 8000, sampai: 3000, lama: .12, keras: .2, jenis: 'highpass' }); }
+  },
+  ulat: { // pegas melenting lalu kepak sayap kupu-kupu
+    kuat: 1.25,
+    mulai(a, k, t) { [0, .13, .26].forEach((j, i) => nad(a, k, t + j, { f: 190 + i * 70, sampai: 520 + i * 160, lama: .2, keras: .16, getar: 26, dalam: 50 })); des(a, k, t + .2, { f: 900, sampai: 4200, lama: .5, keras: .12, q: 1, naik: .2 }); },
+    tahan: { derau: [{ f: 1700, q: .9, jenis: 'bandpass', keras: .2, ayun: [1.3, 500], denyut: [12, .9] }], nada: [{ f: 294, bentuk: 'triangle', keras: .07, ayun: [6, 22], denyut: [6, .7] }], butir: [6, (a, k, t) => { const f = pilih([294, 370, 440, 494, 587]); nad(a, k, t, { f, sampai: f * 1.9, lama: .16, keras: .13, getar: 30, dalam: f * .09, naik: .004 }); }] },
+    lepas(a, k, t) { [587, 440, 294].forEach((f, i) => nad(a, k, t + i * .13, { f: f * 1.5, sampai: f * .6, lama: .22, keras: .14, getar: 22, dalam: 40 })); }
+  },
+  kura: { // roket menyala, tempurung berputar: wung-wung, dan ketukan kayu tok-tok
+    kuat: 1,
+    mulai(a, k, t) { des(a, k, t, { f: 200, sampai: 1600, lama: .7, keras: .3, q: .7, naik: .1 }); nad(a, k, t, { f: 98, sampai: 196, lama: .6, keras: .18, bentuk: 'triangle' }); [0, .1].forEach((j, i) => nad(a, k, t + j, { f: 520 - i * 130, sampai: 260, lama: .08, keras: .2, bentuk: 'triangle', naik: .001 })); },
+    tahan: { derau: [{ f: 420, q: .8, jenis: 'bandpass', keras: .24, ayun: [4.4, 210], denyut: [4.4, .7] }], nada: [{ f: 131, bentuk: 'sawtooth', keras: .13, saring: 900, ayun: [4.4, 16], denyut: [4.4, .85] }, { f: 197, bentuk: 'triangle', keras: .1, ayun: [4.4, 24], denyut: [4.4, .85] }], butir: [8.8, (a, k, t) => { const f = pilih([349, 466, 523]); nad(a, k, t, { f, sampai: f * .72, lama: .07, keras: .2, bentuk: 'triangle', naik: .001 }); des(a, k, t, { f: f * 3, lama: .02, keras: .12, q: 3, naik: .001 }); }] },
+    lepas(a, k, t) { nad(a, k, t, { f: 196, sampai: 62, lama: .9, keras: .18, bentuk: 'triangle', getar: 6, dalam: 14 }); [.25, .42, .66].forEach((j, i) => nad(a, k, t + j, { f: 466 - i * 70, sampai: 260, lama: .08, keras: .18, bentuk: 'triangle', naik: .001 })); }
   }
 };
 

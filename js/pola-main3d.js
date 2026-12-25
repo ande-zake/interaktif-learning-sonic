@@ -197,7 +197,7 @@ function montir(A) {
 }
 
 /* ---------- 4. Konvoi Truk: panggil dua truk berikutnya ---------- */
-const MIRIP = [['paus', 'naga', 'capung'], ['badak', 'gajah']]; // warnanya berdekatan, jadi tidak dipakai bersama
+const MIRIP = [['paus', 'naga', 'capung'], ['badak', 'gajah'], ['komodo', 'kura'], ['macan', 'kura']]; // warnanya berdekatan, jadi tidak dipakai bersama
 function konvoi(A) {
   const { letak, S, V, P, g } = A, TIPE = Object.keys(MOBIL3D).filter(k => !['durian', mobilDipilih()].includes(k)), asli = {}, SK = .33, KECIL = .19, POLOS = ['macan', 'komodo', 'gajah']; // badannya mudah dicat ulang untuk pola warna
   const tanda = [0, 1].map(() => { const p = A.papan(.9, .9); p.isi((c, W, H) => { c.fillStyle = '#ffd23f'; c.fillRect(0, 0, W, H); c.fillStyle = TINTA; c.font = `900 ${H * .8}px ui-rounded,"Trebuchet MS",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', W / 2, H * .54); }); g.add(p.g); return p.g; });

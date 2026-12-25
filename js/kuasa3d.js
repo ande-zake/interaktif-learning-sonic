@@ -2,6 +2,7 @@
 // Efek yang menempel di truk memakai satuan truk (tanah di y = 0). Batu dan kristal tumbuh di dunia.
 import * as THREE from 'three';
 import { buatSuaraKuasa } from './suara3d.js';
+import { HEKS } from './kebun3d.js';
 
 const { PI, sin, cos, min, max, abs, exp, random } = Math, V = (x, y, z) => new THREE.Vector3(x, y, z), TAU = PI * 2;
 const acakTetap = (i, n) => { const s = sin(i * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s); };
@@ -63,7 +64,10 @@ const CINCIN = () => gabung(Array.from({ length: 5 }, (_, i) => [new THREE.Torus
 const OMBAK = () => gabung([1, -1].map(s => [lembar(40, 18, (u, v) => { const h = THREE.MathUtils.smoothstep(u, 0, .42) * (1 - .3 * u), R = .12 + 1.05 * h, w = PI * 1.5 - v * PI * 1.22; return [2.3 - 6.2 * u, R + R * sin(w), s * (1.2 + .35 * u + R + R * cos(w))]; }), 0]));
 const CAKAR = () => gabung([1, -1].flatMap(s => [0, 1, 2].map(j => [lembar(34, 4, (u, v) => { const w = PI * (.9 - 1.12 * u), r = 1.5 + j * .42 + (v - .5) * .3 * sin(PI * u); return [.1 + cos(w) * r * 1.35, 1.75 + sin(w) * r * .8, s * (1.5 + .3 * sin(PI * u))]; }), j * .09 + (s > 0 ? 0 : .5)])));
 
-/* ---------- sepuluh kekuatan ---------- */
+// Kupu-kupu kecil dari empat helai sayap.
+const kupuG = () => new THREE.ShapeGeometry([1, -1].flatMap(s => { const a = new THREE.Shape(), b = new THREE.Shape(); a.moveTo(0, 0); a.bezierCurveTo(s * .04, .22, s * .3, .34, s * .33, .16); a.bezierCurveTo(s * .34, .04, s * .16, 0, 0, 0); b.moveTo(0, .01); b.bezierCurveTo(s * .14, .02, s * .27, -.06, s * .22, -.18); b.bezierCurveTo(s * .15, -.28, s * .05, -.16, 0, .01); return [a, b]; }), 8);
+
+/* ---------- dua belas kekuatan ---------- */
 const api = (e, p, warna, n = 1) => { for (let i = 0; i < n; i++) e.gumpal(p, V((random() - .5) * 5 - 2, 1.5 + random() * 3, (random() - .5) * 5), warna[Math.floor(random() * warna.length)], .03 + random() * .05); };
 export const KUASA = {
   durian: { nama: ['Hujan Duri', 'Spike Storm'], ikon: '🌵', 
@@ -85,7 +89,13 @@ export const KUASA = {
   naga: { nama: ['Badai Salju', 'Ice Blizzard'], ikon: '❄️', angkat: .4, percik: ['#ffffff', '#c9f3ff', '#8fdcff'],
     buat: () => [tumbuh(new THREE.ConeGeometry(.2, 1.15, 5, 1).translate(0, .5, 0), KACA(0x8fe2ff, .18), 34, ['#ffffff', '#c8f4ff', '#8fdcff'], { tinggi: 1.05 }), berputar(new THREE.OctahedronGeometry(.12, 0).scale(.6, 1.3, .6), KACA(0xdff8ff, .35), 60, ['#ffffff', '#bdeeff'], { r: 1.75 }), pusaran('#6fd0ff', '#ffffff', { besar: 1.6, kecil: .5 })] },
   kalajengking: { nama: ['Sengat Petir', 'Lightning Sting'], ikon: '⚡', percik: ['#e6c8ff', '#8ff6ff', '#ffffff'],
-    buat: () => [petir([[[-.35, 4, 0], [2.5, 2.1, 1.05]], [[-.35, 4, 0], [2.5, 2.1, -1.05]], [[-.35, 4, 0], [-1.9, 1.6, 1.2]], [[-.35, 4, 0], [-1.9, 1.6, -1.2]], [[2.6, 2, 1], [2.6, 2, -1]], [[-2.1, 1.5, .5], [-5, .4, .9]], [[-2.1, 1.5, -.5], [-5, .4, -.9]]], '#a64bff'), pusaran('#8a3cff', '#7ff4ff', { besar: 1.1 })] }
+    buat: () => [petir([[[-.35, 4, 0], [2.5, 2.1, 1.05]], [[-.35, 4, 0], [2.5, 2.1, -1.05]], [[-.35, 4, 0], [-1.9, 1.6, 1.2]], [[-.35, 4, 0], [-1.9, 1.6, -1.2]], [[2.6, 2, 1], [2.6, 2, -1]], [[-2.1, 1.5, .5], [-5, .4, .9]], [[-2.1, 1.5, -.5], [-5, .4, -.9]]], '#a64bff'), pusaran('#8a3cff', '#7ff4ff', { besar: 1.1 })] },
+  ulat: { nama: ['Sayap Kupu', 'Butterfly Wings'], ikon: '🦋', angkat: .6, percik: ['#ff7fb8', '#ffd12e', '#7fd8ff'],
+    buat: () => [berputar(kupuG(), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), 34, ['#ff7fb8', '#ffd12e', '#6fd0ff', '#b98bff', '#ff9a3c'], { besar: 1.5, r: 1.9, putar: 3.2, y: 2 }),
+      kulit(lembar(48, 12, (u, v) => [-1.9 - u * 6.6, v, (v - .5) * 1.9]), bahan('#ff7fb8', '#ffe27a', `c=.55+.45*cos(6.2832*(floor(vU.y*6.)/6.+vec3(0.,.67,.33))); c*=c; a=.92*smoothstep(0.,.05,vU.x)*pow(1.-vU.x,.7);`, 'float s=uv.x; p=vec3(-1.9-s*6.6*k,1.5+.55*sin(s*7.-t*6.)*s+s*.8,(uv.y-.5)*(1.9+s*1.1)); n=vec3(0.,1.,0.);', .92)), pusaran('#ff8fd0', '#fff2a8', { besar: 1.6, kecil: .7, dari: .2, panjang: 6, pekat: .55 })] },
+  kura: { nama: ['Perisai Putar', 'Spinning Shield'], ikon: '🛡️', guncang: .28, percik: ['#8ff0b0', '#ffd23f', '#3ad6a0'],
+    buat: () => [kulit(new THREE.SphereGeometry(1, 56, 36), bahan('#0fb98a', '#e2ff9a', `vec3 u=normalize((vP-vec3(.1,1.6,0.))/vec3(3.3,2.25,2.3)); ${HEKS('vec2(atan(u.z,u.x)/6.2831853*16.+t*1.9,asin(clamp(u.y,-1.,1.))*2.55)')} float tepi=smoothstep(.38,.47,hd), kilau=.5+.5*sin(t*5.+vP.x*2.6); c=mix(c1,c2,tepi*(.55+.45*kilau)); a=(tepi*.85+pow(1.-hadap,2.2)*.75+.1)*smoothstep(-.05,.3,vP.y);`, 'p=vec3(.1+p.x*3.3,1.6+p.y*2.25,p.z*2.3)*mix(.6,1.,k);', .6)),
+      berputar(new THREE.CylinderGeometry(.18, .18, .05, 6), new THREE.MeshPhysicalMaterial({ roughness: .2, metalness: .3, clearcoat: 1 }), 34, ['#3ad6a0', '#ffd23f', '#8ff0b0'], { r: 2, y: 1.6, putar: 7 }), kulit(CINCIN(), bahan('#12b886', '#fff2a0', 'a=sin(3.14159*vU.x)*.75; c=mix(c2,c1,vU.x);', 'float f=fract(t*1.2+fase); p=vec3(p.z*(1.+f*2.3)*1.2,.1,p.y*(1.+f*2.3)); vU.x=f;', .75))] }
 };
 export const kuasa = id => KUASA[id] || KUASA.macan;
 

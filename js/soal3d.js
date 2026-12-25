@@ -82,7 +82,7 @@ const emojiArah = (g, e, x, y, u, a = 1, b = 1) => { g.save(); g.translate(x, y)
 
 // Benda yang dipakai satu pola: batu berbentuk, emoji, atau motif kain. nama, en, warna papan, gambar, dan tombolnya.
 export const BUAH = [['🍌', 'pisang', 'banana'], ['🍎', 'apel', 'apple'], ['🍇', 'anggur', 'grapes'], ['🍉', 'semangka', 'watermelon'], ['🍓', 'stroberi', 'strawberry'], ['🍍', 'nanas', 'pineapple']];
-const TRUK_SOAL = [['🐯', 'macan', 'tiger'], ['🦏', 'badak', 'rhino'], ['🐘', 'gajah', 'elephant'], ['🦔', 'landak', 'hedgehog'], ['🐋', 'paus', 'whale'], ['🦎', 'komodo', 'komodo'], ['🐉', 'naga', 'dragon'], ['🦂', 'kalajengking', 'scorpion']];
+const TRUK_SOAL = [['🐯', 'macan', 'tiger'], ['🦏', 'badak', 'rhino'], ['🐘', 'gajah', 'elephant'], ['🦔', 'landak', 'hedgehog'], ['🐋', 'paus', 'whale'], ['🦎', 'komodo', 'komodo'], ['🐉', 'naga', 'dragon'], ['🦂', 'kalajengking', 'scorpion'], ['🐛', 'ulat', 'caterpillar'], ['🐢', 'kura-kura', 'turtle']];
 export function perangkat(tema = {}) {
   const isi = tema.simbol, M = tema.motif || BATU;
   return {

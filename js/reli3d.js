@@ -26,7 +26,7 @@ const JALUR = {
   KUBANG: [[20.5, 25.5], [46, 51.5], [82, 87], [146, 151]]
 };
 // Truk bersayap turun perlahan (satuan per detik) sehingga melompat lebih jauh.
-const SAYAP = { capung: 2.45, naga: 2 };
+const SAYAP = { capung: 2.45, naga: 2, ulat: 2.7 };
 const TRUK = Object.keys(MOBIL3D).filter(k => k !== 'durian');
 
 export const RAWA = {

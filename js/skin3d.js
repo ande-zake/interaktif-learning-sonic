@@ -1,5 +1,5 @@
 // Skin truk: motif badan, warna velg, dan jejak ban. Motif ditempelkan pada bentuk badan apa pun lewat letaknya di truk,
-// jadi satu gambar berlaku untuk kesepuluh truk. Semua gambar dibuat sendiri dengan kanvas.
+// jadi satu gambar berlaku untuk semua truk. Semua gambar dibuat sendiri dengan kanvas.
 import * as THREE from 'three';
 import { BATIK } from './soal3d.js';
 import { skinTruk } from './hadiah3d.js';
