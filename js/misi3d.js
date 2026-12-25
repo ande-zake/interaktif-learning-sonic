@@ -12,9 +12,9 @@ export const tingkatMisi = T;
 /* ---------- muka kotak ---------- */
 const papan = (g, u, w) => { g.fillStyle = w; g.fillRect(0, 0, u, u); g.strokeStyle = TINTA; g.lineWidth = u * .07; g.strokeRect(0, 0, u, u); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = u * .05; g.strokeRect(u * .08, u * .08, u * .84, u * .84); };
 const mukaBatu = b => (g, u) => { papan(g, u, b[1]); g.translate(u * .14, u * .14); g.scale(u * .72 / 48, u * .72 / 48); const p = new Path2D(b[2]); g.lineWidth = 3; g.lineJoin = 'round'; g.strokeStyle = TINTA; g.fillStyle = '#fffaf0'; g.fill(p); g.stroke(p); };
-const mukaEmoji = (e, w = '#fff3cf') => (g, u) => { papan(g, u, w); g.font = `${u * .6}px ${EMOJI}`; g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, u / 2, u * .54); };
-const mukaTeks = (s, w = '#fff3cf') => (g, u) => { papan(g, u, w); g.font = `800 ${u * (s.length > 2 ? .4 : s.length > 1 ? .52 : .66)}px ${HURUF}`; g.fillStyle = TINTA; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, u / 2, u * .54); };
-const CERAH = ['#ffd23f', '#8fd8ff', '#ffb3c7', '#b7e58a', '#ffc08a', '#d3bcff'];
+export const mukaEmoji = (e, w = '#fff3cf') => (g, u) => { papan(g, u, w); g.font = `${u * .6}px ${EMOJI}`; g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, u / 2, u * .54); };
+export const mukaTeks = (s, w = '#fff3cf') => (g, u) => { papan(g, u, w); g.font = `800 ${u * (s.length > 2 ? .4 : s.length > 1 ? .52 : .66)}px ${HURUF}`; g.fillStyle = TINTA; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, u / 2, u * .54); };
+export const CERAH = ['#ffd23f', '#8fd8ff', '#ffb3c7', '#b7e58a', '#ffc08a', '#d3bcff'];
 // Benda pola: batu berbentuk atau buah. Memberi muka kotak, gambar ubin, dan namanya.
 export const bendaPola = (jenis = 'batu') => jenis === 'batu' ? acak(BATU).map(b => ({ gambar: mukaBatu(b), ubin: gambarBatu(b, 40), nama: b[0], en: b[4], nada: b[3], serpih: [b[1], '#fffaf0'] })) : acak(BUAH).slice(0, 4).map(([e, n, en], i) => ({ gambar: mukaEmoji(e, CERAH[i]), ubin: `<b>${e}</b>`, nama: n, en, nada: [392, 494, 587, 330][i], serpih: [CERAH[i], '#fffaf0'] }));
 

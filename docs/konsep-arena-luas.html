@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rancangan Arena Raksasa - Garasi Kilat</title>
+<link rel="stylesheet" href="../css/garasi.css">
+<script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+<style>
+  body{background:#fff6e5;font-size:17px;line-height:1.55;-webkit-user-select:auto;user-select:auto}
+  header{background:#2b2350;color:#fff;padding:14px max(4vw,16px)}h1{font-size:clamp(1.4rem,4vw,2rem);line-height:1.15}
+  h2{font-size:clamp(1.4rem,3.2vw,1.95rem);line-height:1.2;margin:0 0 12px}h3{margin:0 0 2px;font-size:1.15rem}p{margin:0 0 12px;max-width:68ch}
+  .panggung{position:relative;background:#cdeefb}#kanvas{display:block;width:100%;height:clamp(400px,66vh,680px)}
+  #atas{position:absolute;inset:12px 12px auto;display:grid;justify-items:center;gap:8px;pointer-events:none}
+  #teks{margin:0;background:var(--kertas);border:3px solid var(--teks);border-radius:16px;padding:6px 16px;font-weight:800;font-size:clamp(1rem,2.6vw,1.3rem);line-height:1.3;text-align:center;max-width:min(100%,34em)}
+  #ubin{display:flex;gap:6px;justify-content:center}#ubin span{width:52px;height:52px;display:grid;place-items:center;background:var(--kertas);border:3px solid var(--teks);border-radius:14px;font-size:1.6rem;font-weight:800;line-height:1}#ubin svg{width:36px;height:36px}#ubin i{width:30px;height:30px;border-radius:50%;border:3px solid var(--teks)}#ubin .kosong{border-style:dashed}#ubin .nyala{background:var(--kuning)}
+  #contoh{background:#2b2350;padding:14px max(4vw,16px) 18px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}#contoh button{min-height:56px}
+  section{padding:clamp(30px,5vw,60px) max(4vw,16px)}section>*{max-width:1120px;margin-inline:auto}
+  .denah{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:start}#denah svg{display:block;width:100%;max-height:82vh}
+  .no{font:800 2.05px ui-rounded,"Nunito","Trebuchet MS",sans-serif;fill:#fff;text-anchor:middle}.nama{font:800 1.4px ui-rounded,"Nunito","Trebuchet MS",sans-serif;fill:#fffaf0;text-anchor:middle}.hurufdenah{font:800 9px ui-rounded,"Nunito","Trebuchet MS",sans-serif;fill:#2f7fe0;text-anchor:middle}.kecil{font:700 1px ui-rounded,"Nunito","Trebuchet MS",sans-serif;fill:#fffaf0}
+  .wilayah{margin:18px 0 8px;font-size:1.1rem}.tempat{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;gap:9px}.tempat li{counter-increment:n;position:relative;padding-left:48px;min-height:34px;padding-block:3px}.tempat li::before{content:counter(n);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--teks);color:#fff;font-weight:800}
+  .pasir{background:#ffe2ad}.gelap{background:#2b2350;color:#fff}.toska{background:#0b6f63;color:#fff}
+  .tantangan{display:grid;gap:22px;margin-top:22px}.tantangan article{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:6px 32px;border-top:3px solid var(--teks);padding-top:14px}.tantangan h3{font-size:1.3rem;line-height:1.25}.tantangan p{margin:0 0 4px}
+  .ronde{padding-left:1.3em;columns:2 300px;column-gap:48px;margin-block:0}.ronde li,.daftar li{margin-bottom:10px;break-inside:avoid;max-width:66ch}.daftar{padding-left:1.3em;margin-block:0}
+  @media(max-width:760px){.denah,.tantangan article{grid-template-columns:minmax(0,1fr)}#contoh button{flex:1 1 44%;padding:6px 8px}#ubin span{width:44px;height:44px;font-size:1.35rem}#ubin svg{width:30px;height:30px}}
+</style>
+</head>
+<body>
+<header><h1>Rancangan Stadion Remuk: Arena Raksasa</h1></header>
+<div class="panggung">
+  <canvas id="kanvas" aria-label="Contoh 3D arena yang lebih luas"></canvas>
+  <div id="atas"><p id="teks" aria-live="polite">Menyiapkan arena…</p><div id="ubin" hidden></div></div>
+</div>
+<div id="contoh">
+  <button data-m="keliling" aria-pressed="true">🏟️ Lihat arena</button>
+  <button data-m="setir">👆 Setir sendiri</button>
+  <button data-m="cincin">🔥 Lingkaran api</button>
+  <button data-m="naga">🐉 Naga lapar</button>
+  <button data-m="mobil">🚗 Lompat mobil</button>
+  <button data-m="cuci">🧼 Cuci truk</button>
+  <button data-m="hiu">🦈 Mulut hiu</button>
+  <button data-m="lava">🌋 Sungai lava</button>
+  <button data-m="jungkat">⚖️ Jungkat-jungkit</button>
+  <button data-m="boling">🎳 Boling</button>
+  <button data-m="piano">🎹 Jalan piano</button>
+  <button data-m="huruf">✏️ Tulis huruf</button>
+  <button data-m="rute">🧭 Rute pola</button>
+</div>
+<div hidden><div id="pesan"></div><div id="hitung"></div><div id="jawab"></div><div id="kabar3d"></div><div id="alat3d"></div><button id="main"></button><button id="ulang"></button><button id="suara"></button></div>
+
+<section>
+  <h2>Hampir 7 kali lebih luas, dengan sebelas tempat</h2>
+  <div class="denah">
+    <div id="denah"></div>
+    <div>
+      <p>Garis putus-putus adalah luas stadion yang sekarang. Halaman untuk menabrak kotak tetap di sana. Selebihnya baru: jalan tanah yang memutar ke sepuluh tempat aksi, dibagi menjadi tiga wilayah.</p>
+      <h3 class="wilayah">Tengah</h3>
+      <ol class="tempat">
+        <li><b>Halaman Remuk</b>, tempat semua misi yang sekarang</li>
+        <li><b>Tiga lingkaran api</b>, bisa dilompati dari dua arah</li>
+        <li><b>Kepala naga raksasa</b>, masuk dari mulut dan keluar dari leher</li>
+        <li><b>Deretan mobil</b>, satu sampai delapan mobil</li>
+      </ol>
+      <h3 class="wilayah">Kiri</h3>
+      <ol class="tempat" style="counter-reset:n 4">
+        <li><b>Cuci truk</b>: lumpur, sabun, air terjun</li>
+        <li><b>Mulut hiu</b> yang membuka dan menutup</li>
+        <li><b>Sungai lava</b> dengan gunung api raksasa</li>
+      </ol>
+      <h3 class="wilayah">Belakang dan kanan</h3>
+      <ol class="tempat" style="counter-reset:n 7">
+        <li><b>Jungkat-jungkit</b> untuk menimbang truk</li>
+        <li><b>Boling raksasa</b> dengan sepuluh pin</li>
+        <li><b>Jalan piano</b> yang berbunyi saat dilindas</li>
+        <li><b>Lapangan huruf</b> dari pasir</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="pasir">
+  <h2>Sebelas tantangan</h2>
+  <p>Aturannya sama seperti kotak jawaban: yang dilompati, dilindas, atau dimasuki truk adalah jawabannya. Kalau meleset, tetap ada kejadian seru, lalu anak boleh mencoba lagi. Setelah dua kali, panah menunjuk yang tepat.</p>
+  <div class="tantangan">
+    <article><h3>🔥 Lingkaran Pola</h3><div><p>Merah, biru, merah, biru, lalu apa? Truk melompati lingkaran yang tepat. Kalau meleset, apinya berubah jadi gelembung sabun.</p><p><b>Dilatih:</b> melanjutkan pola. Papan lingkaran juga bisa berisi suku kata atau perintah Inggris.</p></div></article>
+    <article><h3>🐉 Naga Lapar</h3><div><p>Naga meminta makanan: apel, pisang, apel, lalu apa? Truk mengambil buahnya dan mengantar ke mulut naga. Buah yang keliru ditiup kembali ke halaman.</p><p><b>Dilatih:</b> pola dan bahasa Inggris: “I want a banana!”</p></div></article>
+    <article><h3>🚗 Lompat Mobil</h3><div><p>Empat mobil berjajar, jadi gasnya empat kali. Kurang satu, truk mendarat di mobil keempat dan meremukkannya.</p><p><b>Dilatih:</b> membilang, lalu penjumlahan: “Tambah satu mobil, jadi berapa gas?”</p></div></article>
+    <article><h3>🧼 Cuci Truk</h3><div><p>Truk melewati lumpur, sabun, lalu air terjun. Anak menyusun gambarnya dulu: mana yang pertama, mana yang terakhir? Kalau urutannya tertukar, truk keluar masih berbusa.</p><p><b>Dilatih:</b> urutan kejadian.</p></div></article>
+    <article><h3>🦈 Mulut Hiu</h3><div><p>Buka, buka, tutup. Anak memperhatikan iramanya, lalu menekan gas saat mulutnya akan terbuka. Kalau terlalu cepat, hiu menyembur dan truk mundur sedikit.</p><p><b>Dilatih:</b> pola gerak dan menunggu giliran.</p></div></article>
+    <article><h3>🌋 Sungai Lava</h3><div><p>Anak mengetuk 5, 4, 3, 2, 1. Gunung meletus dan truk melompati lava.</p><p><b>Dilatih:</b> hitung mundur. Berikutnya mulai dari 10, atau lompat dua-dua.</p></div></article>
+    <article><h3>⚖️ Jungkat-jungkit</h3><div><p>Truk naik di satu ujung. Berapa kotak supaya papannya rata? Papan benar-benar miring ke sisi yang lebih berat.</p><p><b>Dilatih:</b> berat, ringan, dan sama berat.</p></div></article>
+    <article><h3>🎳 Boling Raksasa</h3><div><p>Truk mendorong bola ke sepuluh pin. Jatuh enam, sisa berapa?</p><p><b>Dilatih:</b> pengurangan dari 10. Angkanya berubah setiap kali main karena pinnya jatuh sungguhan.</p></div></article>
+    <article><h3>🎹 Jalan Piano</h3><div><p>Do, mi, do, mi. Truk melindas tuts berikutnya dan lagunya berbunyi.</p><p><b>Dilatih:</b> pola bunyi, nada tinggi dan rendah.</p></div></article>
+    <article><h3>✏️ Tulis Huruf</h3><div><p>Truk mulai dari angka 1 dan mengikuti titik-titik. Jejak bannya menjadi huruf, lalu hurufnya dibacakan.</p><p><b>Dilatih:</b> arah menulis huruf dan angka.</p></div></article>
+    <article><h3>🧭 Rute Pola</h3><div><p>Naga, api, api, naga, api, lalu ke mana? Anak menyetir polanya dari satu tempat ke tempat lain.</p><p><b>Dilatih:</b> pola yang sama dengan jurus, kali ini memakai seluruh arena.</p></div></article>
+  </div>
+</section>
+
+<section>
+  <h2>Satu ronde memakai satu wilayah</h2>
+  <p>Kalau sebelas tantangan muncul sekaligus, anak bingung dan rondenya terlalu lama. Jadi setiap ronde hanya membuka satu wilayah, dan ronde berikutnya pindah ke wilayah lain.</p>
+  <ol class="ronde">
+    <li>Kamera terbang ke wilayah hari ini.</li>
+    <li>Menabrak bebas di halaman.</li>
+    <li>Satu misi di Halaman Remuk, lalu jurus pertama.</li>
+    <li>Dua tantangan aksi dari wilayah itu.</li>
+    <li>Tembok Raksasa dan jurus penutup.</li>
+    <li>Kembang api dan satu mur emas, seperti sekarang.</li>
+  </ol>
+  <p style="margin-top:14px">Ada juga <b>Main Bebas</b>: semua tempat terbuka, tanpa soal.</p>
+</section>
+
+<section class="gelap">
+  <h2>Supaya arena besar tetap mudah</h2>
+  <ul class="daftar">
+    <li><b>Ketuk tempatnya, truk mencari jalannya.</b> Tombol bergambar untuk setiap tempat ada di bawah layar. Menyetir dengan jari tetap bisa kapan saja.</li>
+    <li><b>Truk lebih cepat di jalan tanah.</b> Dari halaman ke tempat mana pun perlu 5 sampai 9 detik.</li>
+    <li><b>Lompatannya dibantu.</b> Truk selalu lewat di tengah dan tidak pernah terbalik. Pegas dan bobotnya tetap dihitung saat mendarat.</li>
+    <li><b>Kamera hanya mendekat dan merendah.</b> Arahnya tidak pernah berbalik, supaya kiri dan kanan tetap sama bagi anak.</li>
+    <li><b>Gerak lambat sebentar</b> saat menembus api dan melewati lava. Ini mati bila HP disetel mengurangi gerakan.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Urutan pembuatan</h2>
+  <p>Semua tahap sudah dibuat dan bisa dimainkan di <a href="../main3d.html?main=stadion">Stadion Remuk</a>. Halaman ini adalah rancangan awalnya.</p>
+  <ol class="daftar">
+    <li><b>Arena luas, Lingkaran Pola, dan Naga Lapar</b>, untuk keempat suasana stadion.</li>
+    <li><b>Lompat Mobil dan Jungkat-jungkit.</b></li>
+    <li><b>Wilayah kiri:</b> Cuci Truk, Mulut Hiu, Sungai Lava.</li>
+    <li><b>Wilayah kanan:</b> Boling, Jalan Piano, Tulis Huruf.</li>
+    <li><b>Rute Pola dan Main Bebas</b>, terakhir, karena memakai semua tempat.</li>
+  </ol>
+</section>
+
+<section class="toska">
+  <h2>Bagian yang paling berisiko</h2>
+  <ul class="daftar">
+    <li><b>Kelancaran di HP.</b> Contoh ini baru dicoba di komputer. Tempat yang jauh dari kamera sudah tidak digambar, tetapi perintah gambarnya masih sekitar dua kali stadion sekarang, dan paling berat saat seluruh arena terlihat. Bagian yang diam akan digabung dulu. Kalau masih tersendat, penonton dikurangi.</li>
+    <li><b>Menulis dengan truk.</b> Truk besar sulit mengikuti lengkungan kecil. Hurufnya dibuat besar dan jalurnya longgar, tetapi ini perlu dicoba langsung oleh anak.</li>
+    <li><b>Lama ronde.</b> Dua tantangan tambahan membuat ronde lebih panjang. Kalau terlalu lama, cukup satu tantangan per ronde.</li>
+  </ul>
+</section>
+<script type="module">import { mulai } from './konsep-arena.js'; mulai();</script>
+</body>
+</html>

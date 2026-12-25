@@ -318,6 +318,30 @@ Bukti papan luncur berasal dari praktik kelas dan materi ajar, bukan uji terkont
 
 Petir berubah bentuk perlahan dan tidak berkedip terang. Bila perangkat diatur untuk mengurangi gerakan, animasi kekuatan dan gerak hiasan dimatikan.
 
+## 17. Arena Raksasa di Stadion Remuk
+
+Arena sekitar 6,8 kali stadion pertama, dengan halaman di tengah dan 11 tempat tantangan. Yang dilompati, dilindas, atau dimasuki adalah jawabannya.
+
+| Wilayah | Tempat | Yang dilatih |
+|---|---|---|
+| Naga (tengah) | Lingkaran Pola | Melanjutkan pola, suku kata, warna dan bentuk dalam bahasa Inggris |
+| | Naga Lapar | Pola buah, mendengar nama buah dalam bahasa Inggris |
+| | Lompat Mobil | Menghitung, tambah, dan kurang satu |
+| Lava (kiri) | Cuci Truk | Urutan kejadian, mendengar tiga perintah |
+| | Mulut Hiu | Pola irama buka dan tutup |
+| | Sungai Lava | Hitung mundur dan bilangan loncat |
+| Boling (kanan) | Jungkat-jungkit | Berat dan sama banyak |
+| | Boling | Menghitung pin yang jatuh, lalu sisanya |
+| | Jalan Piano | Pola nada |
+| | Tulis Huruf | Arah menulis huruf dan angka |
+| Semua | Rute Pola | Pola tempat; ikut sesudah beberapa ronde |
+
+- **Ronde:** kamera terbang ke wilayah hari ini, bebas menabrak di halaman, satu misi dan jurus, dua tantangan wilayah itu, Tembok Raksasa dan jurus penutup, lalu mur emas. Lamanya 2 sampai 3 menit bila lancar. Tempat yang paling lama tidak dimainkan didahulukan.
+- **Bila meleset:** selalu ada kejadian lucu, lalu coba lagi. Sesudah dua kali, panah menunjuk yang tepat. Sesudah tiga kali berturut-turut, pilihan yang keliru meredup. Di Lompat Mobil, permainan ikut menghitung.
+- **Main Bebas:** semua tempat terbuka tanpa pertanyaan. Ketuk tempatnya atau tombol gambarnya, dan truk mencari jalan sendiri.
+- **Gerak:** lompatan selalu lurus ke tengah dan tidak terbalik. Gerak lambat sebentar saat menembus api dan melewati lava, dan mati bila perangkat mengurangi gerakan.
+- **Beban gambar:** sekitar 140 sampai 185 perintah gambar dan 440 sampai 530 ribu segitiga di layar HP, dibanding 121 dan 430 ribu pada stadion pertama. Tempat dan penonton di luar pandangan tidak digambar.
+
 ## Sumber
 
 1. [Hirsh-Pasek dkk., Putting Education in "Educational" Apps](https://www.psychologicalscience.org/publications/educational-apps.html)

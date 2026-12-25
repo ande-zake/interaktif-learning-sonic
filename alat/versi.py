@@ -6,7 +6,7 @@ akar = pathlib.Path(__file__).resolve().parent.parent
 berkas = sorted([*akar.glob('js/*.js'), *akar.glob('css/*.css')])
 v = hashlib.sha256(b''.join(f.read_bytes().replace(b'\r', b'') for f in berkas)).hexdigest()[:8]
 peta = {'three': './vendor/three/three.module.js', 'three/addons/': './vendor/three/addons/'}
-peta |= {f'./js/{f.name}': f'./js/{f.name}?v={v}' for f in berkas if f.suffix == '.js' and "from '" in f.read_text(encoding='utf-8') or f.name in ('main3d.js', 'suara3d.js', 'logika-pola3d.js')}
+peta |= {f'./js/{f.name}': f'./js/{f.name}?v={v}' for f in berkas if f.suffix == '.js' and re.search(r'^(import|export)\b|\bimport\(', f.read_text(encoding='utf-8'), re.M)}
 for h in akar.glob('*.html'):
     s = h.read_text(encoding='utf-8')
     s = re.sub(r'(src|href)="((?:js|css)/[\w.-]+?)(?:\?v=\w+)?"', rf'\1="\2?v={v}"', s)

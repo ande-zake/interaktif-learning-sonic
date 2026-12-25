@@ -1,0 +1,21 @@
+// Uji Arena Raksasa di konsol main3d.html?main=stadion, setelah memuat alat/uji-sirkuit.js dan alat/uji-stadion.js.
+// Menjawab tantangan aksi. cara: 'pintar' selalu tepat, 'salah' keliru dua kali dulu, 'asal' menekan apa saja.
+window.jawabAksi = (cara, ingat) => {
+  const a = arena3d, T = a.tempat.tantangan(), o = T?.tunggu; if (!o) return; const b = typeof o.benar === 'function' ? o.benar() : o.benar, keliru = o.pilihan.filter(p => p.v !== b);
+  if (cara === 'asal') return void a.tempat.jawab(o.pilihan[Math.floor(Math.random() * o.pilihan.length)].v);
+  if (o.kini) { if (cara === 'salah' && ingat.n < 2 ? !o.kini() : o.kini()) { if (cara === 'salah' && ingat.n < 2) ingat.n++; a.tempat.jawab(b); } return; }
+  if (cara === 'salah' && ingat.n < 2 && keliru.length && T.jenis !== 'huruf') { ingat.n++; return void a.tempat.jawab(keliru[0].v); } a.tempat.jawab(b);
+};
+const kalaTutup = () => { if (!document.getElementById('main').hidden) document.getElementById('main').click(); arena3d.renderer.setAnimationLoop(null); };
+// Satu tantangan sampai selesai. Mengembalikan lamanya, berapa kali meleset, dan berapa kali truk terjepit.
+window.ujiAksi = (jenis, { t = 0, cara = 'pintar', batas = 150, wilayah, tiap } = {}) => {
+  const a = arena3d; kalaTutup(); a.mulaiRonde('tanah', wilayah || (['cuci', 'hiu', 'lava'].includes(jenis) ? 'kiri' : ['jungkat', 'boling', 'piano', 'huruf'].includes(jenis) ? 'kanan' : 'tengah')); for (let i = 0; i < 330; i++) a.langkah(1 / 60); a.mulaiAksi(jenis, t); const T = a.tempat.tantangan(), macet = a.tempat.st.macet, ingat = { n: 0 }; let jam = 0, jeda = 0;
+  while (a.info().keadaan === 'aksi' && jam < batas) { a.langkah(1 / 60); jam += 1 / 60; jeda += 1 / 60; if (jeda > .5) { jeda = 0; if (cara !== 'diam') jawabAksi(cara, ingat); } if (![a.Q.x, a.Q.y, a.Q.z, a.kamera.position.x].every(isFinite)) return jenis + ' NaN'; tiap?.(a.info(), jam); }
+  return `${jenis} t${t} ${cara} ${a.info().keadaan === 'aksi' ? 'BELUM SELESAI ' + JSON.stringify(a.info()) : jam.toFixed(0) + 's'} meleset ${T.meleset} terjepit ${a.tempat.st.macet - macet}${a.tempat.st.macet > macet ? ' ' + JSON.stringify(a.tempat.st.catatan.macet.slice(-2)) : ''}`;
+};
+// Potret satu bingkai: jalankan tantangan sampai syarat(info, detik) benar.
+window.potretAksi = (jenis, syarat, opsi = {}) => { const S = Symbol(); let h; try { h = ujiAksi(jenis, { ...opsi, tiap: (i, t) => { if (syarat(i, t)) throw S; } }); } catch (e) { if (e !== S) throw e; h = JSON.stringify(arena3d.info()); } const a = arena3d; a.renderer.render(a.scene, a.kamera); const { calls, triangles } = a.renderer.info.render; return `${h} gambar ${calls} segitiga ${Math.round(triangles / 1000)}k`; };
+window.beku = () => { document.getElementById('beku')?.remove(); const a = arena3d, K = a.renderer.domElement, c = document.createElement('canvas'); a.renderer.render(a.scene, a.kamera); c.width = K.width; c.height = K.height; c.getContext('2d').drawImage(K, 0, 0); c.id = 'beku'; c.style.cssText = `position:absolute;left:0;top:0;width:${K.clientWidth}px;height:${K.clientHeight}px;pointer-events:none`; K.after(c); const r = a.renderer.info.render; return `${r.calls} ${Math.round(r.triangles / 1000)}k`; };
+// Lembar potret: satu saat menunggu jawaban dan satu saat beraksi untuk setiap tantangan.
+window.lembarAksi = (daftar, { lebar = 380, kolom = 2, t = 0, saat = [['tunggu', 1.6], ['jalan', 1.6]], cara = 'pintar' } = {}) => { const G = []; for (const j of daftar) for (const [apa, lama] of saat) { let n = 0, sudah = false; const S = Symbol(); try { ujiAksi(j, { t, cara: apa === 'tunggu' ? 'diam' : cara, tiap: () => { const q = !!arena3d.tempat.tantangan()?.tunggu; if (q) sudah = true; n = apa === 'tunggu' ? q ? n + 1 / 60 : 0 : sudah && !q ? n + 1 / 60 : 0; if (n >= lama) throw S; } }); } catch (e) { if (e !== S) throw e; } const c = potretSirkuit(lebar), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 210, 22); g.fillStyle = '#000'; g.fillText(`${j} ${apa} ${arena3d.renderer.info.render.calls} ${Math.round(arena3d.renderer.info.render.triangles / 1000)}k`, 5, 17); G.push(c); } lembarSirkuit(G, kolom); };
+window.sampaiTunggu = (jenis, opsi = {}, lama = 1.6) => { let n = 0; const h = potretAksi(jenis, () => { n = arena3d.tempat.tantangan()?.tunggu ? n + 1 / 60 : 0; return n >= lama; }, { cara: 'diam', ...opsi }); beku(); return h; };
