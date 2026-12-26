@@ -12,7 +12,7 @@ import { sebut, label, tampil } from './bahasa3d.js';
 import { buatGelanggang, SUASANA } from './gelanggang3d.js';
 import { buatDunia } from './dunia-raksasa3d.js';
 import { buatAksi, TEMPAT, WILAYAH } from './aksi3d.js';
-import { A, tanah, tahanDinding, cariJalan, garisJari, jalurDi, keJalan, keluarLorong, lapangTerdekat, tertutup } from './ukuran-raksasa3d.js';
+import { A, tanah, tahanDinding, cariJalan, diCelah, garisJari, jalurDi, keJalan, keluarLorong, lapangTerdekat, tertutup } from './ukuran-raksasa3d.js';
 import { buatRemuk, WARNA_MOBIL, kayu } from './remuk3d.js';
 import { buatBerat, GRAV } from './berat3d.js';
 import { buatMisi, buatTembok, tingkatMisi } from './misi3d.js';
@@ -202,9 +202,12 @@ export function mulai() {
     return true;
   }
   // Menyetir langsung ke arah jari. Bangunan diputari hanya bila jalannya dekat, selain itu truk berhenti di depannya.
+  // Di celah bawah lingkaran api truk keluar lewat samping: sisi yang ditunjuk jari, atau yang terdekat bila jari menunjuk lurus ke landaian.
+  let sisi = 0;
   function setirJari(dt, licin) {
     const { x: tx, z: tz } = Q.tuju, d = hypot(tx - Q.x, tz - Q.z); let ax = tx, az = tz, jauh = d; const pintu = keluarLorong(Q.x, Q.z, tx, tz), garis = pintu ? null : garisJari(Q.x, Q.z, tx, tz);
-    const serasi = corong && ((corong.x - Q.x) * (tx - Q.x) + (corong.z - Q.z) * (tz - Q.z)) / (hypot(corong.x - Q.x, corong.z - Q.z) * d || 1); if (corong && tunjukJam > .15 && (serasi > .93 || corong.siap || garis && !garis[0])) { [ax, az] = [corong.x, corong.z]; jauh = max(2.4, hypot(ax - Q.x, az - Q.z)); rute = null; } else if (pintu) { [ax, az] = pintu; jauh = max(d, 2); rute = null; } else if (garis[0]) { rute = null; memutar = false; }
+    const serasi = corong && ((corong.x - Q.x) * (tx - Q.x) + (corong.z - Q.z) * (tz - Q.z)) / (hypot(corong.x - Q.x, corong.z - Q.z) * d || 1); if (corong && tunjukJam > .15 && (serasi > .93 || corong.siap || garis && !garis[0])) { [ax, az] = [corong.x, corong.z]; jauh = max(2.4, hypot(ax - Q.x, az - Q.z)); rute = null; } else if (pintu) { [ax, az] = pintu; jauh = max(d, 2); rute = null; } else if (garis[0]) { rute = null; memutar = false; sisi = 0; }
+    else if (diCelah(Q.x, Q.z, sisi ? .8 : 0) && !(abs(tx - Q.x) < 1 && diCelah(tx, tz, 1))) { const u = tx - Q.x, [kiri, , kanan] = A.cincin.x; if (!sisi || u * sisi < -1.5) sisi = abs(u) > 1 ? sign(u) : Q.x < (kiri + kanan) / 2 ? -1 : 1; [ax, az] = [sisi < 0 ? kiri - 3.8 : kanan + 3.8, A.cincin.z]; jauh = max(2.4, abs(ax - Q.x)); rute = null; memutar = true; }
     else { if ((cekRute -= dt) <= 0 || !rute) { cekRute = .3; rute = cariJalan(Q.x, Q.z, ...lapangTerdekat(tx, tz)); } while (rute.length > 1 && hypot(rute[0][0] - Q.x, rute[0][1] - Q.z) < 1.1) rute.shift(); let l = 0, px = Q.x, pz = Q.z; for (const [x, z] of rute) { l += hypot(x - px, z - pz); px = x; pz = z; } { const [rx, rz] = rute[0], u = ((rx - Q.x) * (tx - Q.x) + (rz - Q.z) * (tz - Q.z)) / (hypot(rx - Q.x, rz - Q.z) * d || 1); memutar = tertutup(Q.x, Q.z, .55, true) || l < d + (memutar ? 4.5 : 3.4) && u > (memutar ? .1 : .3); } if (memutar) { [ax, az] = rute[0]; jauh = l; } else { [, ax, az] = garis; jauh = hypot(ax - Q.x, az - Q.z); } }
     // Jari menetap di sebuah tempat, tetapi bangunannya menghalangi: truk diantar ke pintunya, sama seperti bila tempat itu diketuk.
     buntu = !corong && !pintu && !garis[0] && !memutar && jauh < .8 && tekan ? buntu + dt : 0; if (buntu > .5 && !usaiDi && ['bebas', 'bebasluas'].includes(keadaan)) { buntu = 0; const p = tempat.tempatDi(sinar.ray, kena.x, kena.z); if (p && kunjungi(...p)) { jalur = { jari: [...jariKini] }; return; } }

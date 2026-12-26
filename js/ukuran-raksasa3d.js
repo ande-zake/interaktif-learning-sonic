@@ -65,8 +65,10 @@ export function tahanDinding(Q) {
 const X0 = -31, Z0 = -33, NX = 63, NZ = 49, RUANG = .95;
 export function tertutup(x, z, r = RUANG, jari = false) {
   if (abs(x) > A.batas[0] - .4 || abs(z - A.tengah) > A.batas[1] - .4) return true; if (hypot(x - GUNUNG[0], z - GUNUNG[1]) < GUNUNG[2] + .3 || [...CAKAR, [K.air, K.z - 3.9, .1], [K.air, K.z + 3.9, .1]].some(([a, b, c]) => hypot(x - a, z - b) < c + r)) return true; if (x > KALI[0] - .3 && x < KALI[1] + .3 && z > KALI[2] && z < KALI[3] + .3) return true;
-  for (const l of LORONG) { const [p, q] = l.s === 'z' ? [z, x] : [x, z]; if (p > l.a - r && p < l.b + r + (l.arah ? .5 : 0) && abs(q - l.c) < l.luar + r) return true; } return !jari && (x > C.x[0] - 1.8 && x < C.x[2] + 1.8 && z > -15 && z < -8 || x > M.x - 1.5 && x < M.x + 1.5 && z < 0 && z > -12 || abs(x - A.piano.x) < 4 && z < 3 && z > -13.2 || abs(x - A.huruf.x) < 6 && abs(z - A.huruf.z) < 5);
+  for (const l of LORONG) { const [p, q] = l.s === 'z' ? [z, x] : [x, z]; if (p > l.a - r - (jari && l.arah < 0 ? .4 : 0) && p < l.b + r + (!l.arah ? 0 : jari && l.arah > 0 ? .4 : .5) && abs(q - l.c) < l.luar + r) return true; } return !jari && (x > C.x[0] - 1.8 && x < C.x[2] + 1.8 && z > -15 && z < -8 || x > M.x - 1.5 && x < M.x + 1.5 && z < 0 && z > -12 || abs(x - A.piano.x) < 4 && z < 3 && z > -13.2 || abs(x - A.huruf.x) < 6 && abs(z - A.huruf.z) < 5);
 }
+// Celah di bawah lingkaran api, diapit punggung landaian di depan dan belakang: jalan keluarnya hanya lewat samping.
+export const diCelah = (x, z, l = 0) => x > C.x[0] - 2.2 - l && x < C.x[2] + 2.2 + l && z > C.bibir[1] - .3 && z < C.bibir[0] + .3;
 const PETAK = new Uint8Array(NX * NZ), BIAYA = new Float32Array(NX * NZ); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = X0 + i, z = Z0 + j; PETAK[j * NX + i] = tertutup(x, z) ? 1 : 0; BIAYA[j * NX + i] = keJalan(x, z) < 1.6 ? 1 : 1.35; }
 const bebasDi = (x, z) => { let b = null, s = 1e9; const i0 = Math.round(x - X0), j0 = Math.round(z - Z0); for (let r = 0; r < 9 && !b; r++) for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) { if (i < 0 || j < 0 || i >= NX || j >= NZ || PETAK[j * NX + i]) continue; const d = hypot(X0 + i - x, Z0 + j - z); if (d < s) { s = d; b = [i, j]; } } return b; };
 // Lapangan huruf dan jalan piano tidak dilintasi sebagai jalan pintas, tetapi di dalamnya truk bebas bergerak.
@@ -81,9 +83,9 @@ export function garisJari(x0, z0, x1, z1) {
 }
 // Mulut tiap jalur atraksi: [tempat, nomor, x, z, arah x, arah z, panjang ancang-ancang, setengah lebar]. Jari yang menunjuk ke dalam jalur membuat truk meluncur sampai ujung.
 export const MULUT = [...C.x.flatMap((x, i) => [['cincin', i, x, 1.4, 0, -1, 4.4, 1.5], ['cincin', i, x, -21.9, 0, 1, 2.6, 1.3]]), ['naga', 0, A.naga.x, 1, 0, -1, 5.6, 1.5], ['mobil', 0, M.x, 6.6, 0, -1, 3, 1.1], ['hiu', 0, A.hiu.x, 3.4, 0, -1, 2.6, 1.5], ['cuci', 0, -12.6, A.cuci.z, -1, 0, 2, 1.5], ['lava', 0, -12.4, L.z, -1, 0, 2, 1.4], ['lava', 0, -30.4, L.z, 1, 0, 1.6, 1.2], ['jungkat', 0, A.jungkat.x + A.jungkat.L + 3.4, A.jungkat.z, -1, 0, 2, 1.3], ['boling', 0, A.boling.x, -13.6, 0, -1, 1.6, 1.8]];
-// Jalur yang ditunjuk jari, bila truk ada di depannya. Mengembalikan { m: mulut, siap: truk sudah lurus di jalurnya, x, z: titik berikutnya untuk masuk ke jalur }.
+// Jalur yang ditunjuk jari, bila truk ada di depannya. Truk yang sudah telanjur di kaki landaian juga siap: atraksinya mengambil ancang-ancang sendiri. Mengembalikan { m: mulut, siap: truk sudah lurus di jalurnya, x, z: titik berikutnya untuk masuk ke jalur }.
 export function jalurDi(x, z, jx, jz, a) {
-  let b = null, dekat = 1.5; for (const m of MULUT) { const [, , mx, mz, ux, uz, p, l] = m, s = (x - mx) * ux + (z - mz) * uz, w = abs((x - mx) * uz - (z - mz) * ux), t = (jx - mx) * ux + (jz - mz) * uz, k = abs((jx - mx) * uz - (jz - mz) * ux); if (k > dekat || t < p + .4 || t > p + 20 || s < -7 || s > p || w > 6) continue; dekat = k; const n = max(-1, min(p, s + 2)); b = { m, siap: s > -1.6 && w < l && cos(a) * ux - sin(a) * uz > .6, x: mx + ux * n, z: mz + uz * n }; }
+  let b = null, dekat = 1.5; for (const m of MULUT) { const [, , mx, mz, ux, uz, p, l] = m, s = (x - mx) * ux + (z - mz) * uz, w = abs((x - mx) * uz - (z - mz) * ux), t = (jx - mx) * ux + (jz - mz) * uz, k = abs((jx - mx) * uz - (jz - mz) * ux); if (k > dekat || t < p + .4 || t > p + 20 || s < -7 || s > p + 2 || w > (s > p && m[0] !== 'cincin' ? l : 6)) continue; dekat = k; const n = max(-1, min(p, s + 2)); b = { m, siap: s > p || s > -1.6 && w < l && cos(a) * ux - sin(a) * uz > .6, x: mx + ux * n, z: mz + uz * n }; }
   return b;
 }
 // Truk di dalam lorong atau di atas landaian keluar lewat ujungnya dulu, sebab sisinya berdinding.
