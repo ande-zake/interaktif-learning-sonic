@@ -343,16 +343,19 @@ Arena sekitar 6,8 kali stadion pertama, dengan halaman di tengah dan 11 tempat t
 - **Gerak:** lompatan selalu lurus ke tengah dan tidak terbalik. Gerak lambat sebentar saat menembus api dan melewati lava, dan mati bila perangkat mengurangi gerakan.
 - **Beban gambar:** sekitar 140 sampai 185 perintah gambar dan 440 sampai 530 ribu segitiga di layar HP, dibanding 121 dan 430 ribu pada stadion pertama. Tempat dan penonton di luar pandangan tidak digambar.
 
-## 18. Turun ke Pantai: jelajah jalanan (rancangan)
+## 18. Turun ke Pantai: jelajah jalanan
 
-Permintaan orang tua: game monster truck yang menelusuri jalanan dengan tampilan dan gerak semulus video papan luncur dari Higgsfield. Rancangan dan contoh yang bisa dimainkan ada di `docs/konsep-jelajah.html`. Belum menjadi permainan di garasi.
+Permintaan orang tua: game monster truck yang menelusuri jalanan dengan tampilan dan gerak semulus video papan luncur dari Higgsfield, lalu tombol transparan seperti konsol dan rute penuh sampai kembali ke garasi. Permainannya di `main3d.html?main=jelajah`, rancangan awalnya di `docs/konsep-jelajah.html`.
 
-- **Cara main:** truk berjalan dan menikung sendiri, anak menggeser satu jari ke kiri atau kanan. Kamera rendah di belakang truk mengikuti arah jalan, bukan arah badan truk.
-- **Belajar:** tiga gerbang jawaban di jalan. Truk melambat sendiri menjelang gerbang. Tepat berarti NOS, meleset berarti gerbang bergoyang dan jawabannya disebut.
-- **Teknik:** fisika truk, mobil penyok, dan kotak memakai modul stadion. Jalan adalah satu garis lengkung, dan tinggi tanah dihitung dari jarak ke garis itu. Pemandangan dibagi per ruas supaya yang di luar pandangan tidak digambar.
-- **Hasil uji di komputer:** satu perjalanan sekitar 90 detik. Arah pandang kamera berubah paling banyak 0,003 radian per bingkai. Beban gambar di ukuran HP sekitar 150 sampai 210 perintah gambar dan 470 sampai 750 ribu segitiga, lebih berat dari stadion, jadi perlu diringankan sesudah dicoba di HP.
-- **Urutan:** rasa menyetir di HP, satu rute lengkap, cabang dan tugas mengantar, lalu Bukit Teh, Kota Malam, dan Lembah Naga.
-- **Uji:** muat `alat/uji-jelajah.js` di halaman contoh, lalu `ujiJelajahJalan('pintar')`, `'salah'`, `'goyang'`, atau `'diam'`.
+- **Rute (sekitar 840 langkah, 3 menit):** garasi, kampung, kambing menyeberang, dua lompatan lingkaran api, pantai, masuk laut, terumbu karang, kolom gelembung, gua naga laut, naik ke pulau, garasi.
+- **Kemudi:** truk berjalan dan menikung sendiri. Tuas kiri menggeser truk selama ditahan, dan jari di jalan menunjuk langsung tempat yang dituju. Papan ketik dan gamepad juga bisa.
+- **Tombol:** Lompat, NOS, Klakson, Putar. Lambangnya buatan sendiri, bukan lambang merek konsol. Di dalam air, Lompat yang ditekan berulang membuat truk berenang naik dan tuas tetap berlaku selama melayang. NOS punya tiga isian: bintang dan jawaban tepat mengisinya.
+- **Tidak bisa macet:** kambing menyingkir sendiri bila klakson tidak ditekan, dan jalur menyempit sendiri di lingkaran api, gua naga, dan garasi. Tanpa menyentuh apa pun truk tetap pulang.
+- **Belajar:** lima gerbang di jalan, soalnya baru setiap perjalanan dan tingkatnya menyesuaikan: pola, jumlah, suku kata awal, hewan laut dalam bahasa Inggris, banyak dan sedikit. Tepat berarti NOS, meleset berarti gerbang bergoyang dan jawabannya disebut. Setiap perjalanan memberi satu mur.
+- **Teknik:** garis jalan di `js/jalan-pantai3d.js`, pemandangan `js/dunia-pantai3d.js`, isi jalan dan laut `js/isi-pantai3d.js`, soal `js/soal-jalan3d.js`, tombol `js/tombol3d.js`, alur `js/jelajah3d.js`. Pohon dan rumah yang jauh memakai bentuk sederhana.
+- **Beban gambar di ukuran HP:** sekitar 160 sampai 280 perintah gambar dan 400 sampai 580 ribu segitiga.
+- **Uji:** muat `alat/uji-jelajah.js`, lalu `ujiJelajah('pintar')`, `'salah'`, `'goyang'`, atau `'diam'`. `potoJelajah(560)` berhenti di satu tempat.
+- **Berikutnya:** jalan bercabang dan mengantar barang, lalu Bukit Teh, Kota Malam, dan Lembah Naga.
 
 ## Sumber
 

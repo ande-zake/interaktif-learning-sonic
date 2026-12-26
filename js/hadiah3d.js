@@ -6,6 +6,7 @@ const bulat = x => Number.isInteger(x) && x > 0 ? x : 0;
 const st = (() => { const d = baca(); return { mur: bulat(d.mur), ronde: bulat(d.ronde), punya: Array.isArray(d.punya) ? d.punya.filter(x => typeof x === 'string') : [], skin: d.skin && typeof d.skin === 'object' && !Array.isArray(d.skin) ? d.skin : {} }; })();
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(st)); } catch { /* tetap bisa main */ } };
 export const mur = () => st.mur, ronde = () => st.ronde, punya = id => st.punya.includes(id);
+export function tambahMur() { st.mur++; simpan(); return st.mur; }
 export function selesaiRonde() { st.mur++; st.ronde++; simpan(); return st.mur; }
 // Membuka satu barang. Mengembalikan 0 bila berhasil, atau berapa mur lagi yang kurang.
 export function buka(id, harga) { if (punya(id)) return 0; if (st.mur < harga) return harga - st.mur; st.mur -= harga; st.punya.push(id); simpan(); return 0; }

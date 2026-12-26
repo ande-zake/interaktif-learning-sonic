@@ -59,7 +59,7 @@ const matAir = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, 
     void main(){ float a=n(vec2(u.x*16.,u.y*2.4+t*3.2))*.6+n(vec2(u.x*34.,u.y*4.+t*4.6))*.4, buih=smoothstep(.55,.8,a)+smoothstep(.22,0.,u.y)*.7; gl_FragColor=vec4(mix(vec3(.25,.68,.9),vec3(1.),clamp(buih,0.,1.)),(.5+.4*buih)*smoothstep(0.,.05,min(u.x,1.-u.x)));\n#include <colorspace_fragment>\n }` });
 
 // Lidah api berjajar. letak(i, P) mengisi titik dan mengembalikan sudut miringnya.
-function buatApi(g, N, letak, besar = 1) {
+export function buatApi(g, N, letak, besar = 1) {
   const lidah = new THREE.LatheGeometry([[0, -.12], [.13, -.06], [.17, .08], [.13, .28], [.06, .5], [0, .68]].map(([q, y]) => new THREE.Vector2(q, y)), 10), M = new THREE.Matrix4(), q = new THREE.Quaternion(), P = V(0, 0, 0), uk = V(1, 1, 1), X = V(1, 0, 0);
   const lapis = [[0xff5a12, 1, .8], [0xffd23c, .62, 1]].map(([w, k, o]) => { const m = new THREE.InstancedMesh(lidah, new THREE.MeshBasicMaterial({ color: w, transparent: true, depthWrite: false, opacity: o, fog: false }), N); m.renderOrder = k < 1 ? 3 : 2; m.userData.k = k; m.frustumCulled = false; g.add(m); return m; });
   return (t, nyala, tenang) => { for (const m of lapis) { m.visible = nyala > .02; if (!m.visible) continue; for (let i = 0; i < N; i++) { const k = m.userData.k * besar, f = tenang ? 1 : .85 + .3 * sin(t * 9 + i * 2.7) + .16 * sin(t * 14 + i * 5.1); q.setFromAxisAngle(X, letak(i, P)); if (m.userData.k < 1) P.x += .05; m.setMatrixAt(i, M.compose(P, q, uk.set(k * 1.2 * nyala, k * f * nyala, k * 1.2 * nyala))); } m.instanceMatrix.needsUpdate = true; } };
