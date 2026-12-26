@@ -12,7 +12,7 @@ import { sebut, label, tampil } from './bahasa3d.js';
 import { buatGelanggang, SUASANA } from './gelanggang3d.js';
 import { buatDunia } from './dunia-raksasa3d.js';
 import { buatAksi, TEMPAT, WILAYAH } from './aksi3d.js';
-import { A, tanah, tahanDinding, cariJalan, keJalan, keluarLorong, lapangTerdekat } from './ukuran-raksasa3d.js';
+import { A, tanah, tahanDinding, cariJalan, garisJari, jalurDi, keJalan, keluarLorong, lapangTerdekat, tertutup } from './ukuran-raksasa3d.js';
 import { buatRemuk, WARNA_MOBIL, kayu } from './remuk3d.js';
 import { buatBerat, GRAV } from './berat3d.js';
 import { buatMisi, buatTembok, tingkatMisi } from './misi3d.js';
@@ -27,7 +27,7 @@ const JAUH = [[-27.6, 13.6], [-15, 13.8], [-16.2, -9.6], [-28.4, -9.6], [-5, -25
 const dekatSudut = (a, b) => { let d = (b - a) % (2 * PI); if (d > PI) d -= 2 * PI; if (d < -PI) d += 2 * PI; return d; };
 
 export function mulai() {
-  const arena = buatArena({ musik: true, luas: 14, polos: true, kabut: [70, 190] }), { scene, kamera, pesan, lihat } = arena, id = mobilDipilih(), kanvas = $('kanvas'); kanvas.style.touchAction = 'none';
+  const arena = buatArena({ musik: true, luas: 14, polos: true, kabut: [70, 190] }), { scene, kamera, pesan, lihat } = arena, id = mobilDipilih(), kanvas = $('kanvas'), goncangAsli = arena.goncang; arena.goncang = k => goncangAsli(k * .62); kanvas.style.touchAction = 'none';
   const truk = buatMobil(id), mobil = new THREE.Group(); truk.mobil.scale.setScalar(SK); mobil.add(truk.mobil); scene.add(mobil);
   const efek = buatEfek(scene, kamera, arena.renderer, tenang), nos = pasangNos(truk), sakti = pasangKuasa(id, truk, scene, { tenang }), mesin = buatMesin(), sorak = buatSorak(), musik = buatMusik('stadion'), R = buatRemuk(scene, tanah, { efek, tenang, batas: [A.batas[0] + .7, A.batas[1] + .7, A.tengah] }), D = buatDunia(arena, efek);
   // Bayangan ikut kamera. Bidang dekatnya dimundurkan supaya gunung dan lingkaran api yang tinggi tetap berbayang.
@@ -43,7 +43,9 @@ export function mulai() {
   const isiUbin = (i, html) => { const e = layar.children[i]; if (e) { if (html) e.innerHTML = html; e.classList.remove('kosong', 'bayang'); e.classList.add('baru'); } tandaiUbin(); }, putaranUbin = () => { if (layar.dataset.satuan) layar.classList.add('putaran'); };
   const kataMisi = ([a, b, o = {}]) => o.inggris ? tampil(a, b, [[a, 'en']]) : pesan(a, b, o);
   const penunjuk = new THREE.Group(); { const m = S(0xffd23f, .35, { emissive: 0xff9d00, emissiveIntensity: .5 }), k = new THREE.Mesh(new THREE.ConeGeometry(.42, .7, 20).rotateX(PI), m), b = new THREE.Mesh(new THREE.CylinderGeometry(.17, .17, .6, 16).translate(0, .6, 0), m); k.castShadow = b.castShadow = true; penunjuk.add(k, b); penunjuk.visible = false; scene.add(penunjuk); }
-  const cincin = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .9, depthWrite: false })); cincin.visible = false; cincin.renderOrder = 3; scene.add(cincin);
+  const cincin = new THREE.Mesh(new THREE.RingGeometry(.42, .56, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .9, depthWrite: false })); cincin.visible = false; cincin.renderOrder = 4; { const tepi = new THREE.Mesh(new THREE.RingGeometry(.35, .63, 40).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0x2b2350, transparent: true, opacity: .9, depthWrite: false })); tepi.renderOrder = 3; cincin.add(tepi); } scene.add(cincin);
+  // Tanda panah kecil di tanah, dari truk ke arah yang ditunjuk jari.
+  const rambu = (() => { const buat = (p, w, o) => { const m = new THREE.InstancedMesh(new THREE.ShapeGeometry(new THREE.Shape(p.map(q => new THREE.Vector2(...q)))).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: w, transparent: true, opacity: .95, depthWrite: false }), 5); m.frustumCulled = false; m.renderOrder = o; return m; }, m = buat([[-.24, -.42], [.06, -.42], [.38, 0], [.06, .42], [-.24, .42], [.08, 0]], 0xffd23f, 4), tepi = buat([[-.42, -.52], [.1, -.52], [.5, 0], [.1, .52], [-.42, .52], [-.04, 0]], 0x2b2350, 3); tepi.instanceMatrix = m.instanceMatrix; m.add(tepi); m.visible = false; scene.add(m); return m; })(), oR = new THREE.Object3D();
   const riak = new THREE.Mesh(new THREE.TorusGeometry(1, .09, 8, 64).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: 0xfff3c0, transparent: true, depthWrite: false })); riak.visible = false; scene.add(riak);
   const pusar = new THREE.Group(); for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.TorusGeometry(1.2 + (i % 3) * .5 + i * .06, .05, 6, 30, PI * 1.2).rotateX(PI / 2).rotateY(i * 2.1).translate(0, .3 + i * .22, 0), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffffff : 0xbfe9ff, transparent: true, opacity: .6, depthWrite: false })); pusar.add(m); } pusar.visible = false; scene.add(pusar);
 
@@ -110,7 +112,7 @@ export function mulai() {
       o.isi.forEach((b, i) => { b.item = null; if (o.mobil) { Q.tuju = V(b.p.x + F.x * .25, 0, b.p.z + F.z * .25); nanti(1.6, () => R.gepengkan(b)); efek.cebur(b.p, 8, .7, ['#cfd6de', '#ffd23f']); } else if (!i) R.pecah(b, F, 1.5); else { R.bangun(b, V(F.x * .12, 0, F.z * .12)); nanti(.35 + i * .22, () => R.pecah(b, V(b.v.x, 0, b.v.z), 1.2)); } });
       const [a, b] = misi.ucap(ke); isiUbin(misi.isi(ke)); nada([523, 587, 659, 784, 880][min(4, ke)], .3); if (misi.angka) arena.angka(misi.angka(ke)); ke++;
       if (ke < misi.langkah) { if (misi.lanjut) nanti(.5, () => kataMisi(misi.lanjut(ke))); else sebut(a || b, b || a); } else { if (!misi.lanjut && misi.jenis !== 'hitung') sebut(a || b, b || a); beres(); }
-    } else { Q.pantul = .55; Q.v = -2.7; Q.vx = cos(Q.a) * Q.v; Q.vz = -sin(Q.a) * Q.v; Q.gas = 0; Q.vMiring -= .5; Q.tuju = Q.kunci = null; hentak(-1.6); nada(170, .13); nada(118, .24, .09); for (const b of o.isi) { R.goyang(b, .9); b.kena = .7; } arena.goncang(.25); if (sengaja) { meleset++; diam = 0; if (meleset > 1) { tunjuk(); if (misi.satuan) layar.classList.add('putaran'); } pesan(...(meleset > 1 ? ['Boing! Ikuti panahnya!', 'Boing! Follow the arrow!'] : ['Boing! Karet! Coba kotak lain!', 'Boing! Rubber! Try another box!'])); } }
+    } else { Q.pantul = .55; Q.v = -2.7; Q.vx = cos(Q.a) * Q.v; Q.vz = -sin(Q.a) * Q.v; Q.gas = 0; Q.vMiring -= .5; Q.tuju = Q.kunci = null; beban = 0; if (tekan) rehat = [...jariKini]; hentak(-1.6); nada(170, .13); nada(118, .24, .09); for (const b of o.isi) { R.goyang(b, .9); b.kena = .7; } arena.goncang(.25); if (sengaja) { meleset++; diam = 0; if (meleset > 1) { tunjuk(); if (misi.satuan) layar.classList.add('putaran'); } pesan(...(meleset > 1 ? ['Boing! Ikuti panahnya!', 'Boing! Follow the arrow!'] : ['Boing! Karet! Coba kotak lain!', 'Boing! Rubber! Try another box!'])); } }
   }
   const tunjuk = () => { const o = item.find(o => o.hidup && benarkah(o)); penunjuk.visible = !!o; if (o) penunjuk.userData = { x: o.x, z: o.z, y: max(...o.isi.map(b => b.tujuY + .5 * b.s)) + .9 }; };
   function beres() { keadaan = 'jeda'; tingkatMisi(misi.jenis).catat(!meleset); belajar.push(misi); semangat = 1; const m = misi; nanti(.7, () => { arena.rayakan(V(Q.x, 2, Q.z)); kataMisi(m.akhir); for (const o of item) if (o.hidup) for (const b of o.isi) { b.item = null; if (!o.mobil) nanti(random() * .5, () => R.pecah(b, V(0, 0, 0), .9)); } item = []; }); nanti(4.2, lanjut); }
@@ -169,34 +171,67 @@ export function mulai() {
 
   /* ---------- kemudi ---------- */
   const sinar = new THREE.Raycaster(), jari = new THREE.Vector2(), bidang = new THREE.Plane(V(0, 1, 0), 0), kena = V(0, 0, 0); let tekan = false, api = 0;
+  // jariJam: lama jari menekan. jariJauh: sejauh apa jari bergeser di layar. rehat: sesudah memantul dari kotak, jari perlu digeser dulu supaya truk tidak menabrak terus.
+  let jariJam = 0, jariJauh = 0, jariAwal = [0, 0], rehat = null, ketuk = null, jalur = null, lawan = 0, rute = null, cekRute = 0, memutar = false, lajuJari = LAJU, bidik = null;
   const LUWES = ['cincin', 'naga', 'cuci', 'rute'], bolehKemudi = () => !aksi && (['bebas', 'misi', 'siapjurus', 'jeda', 'bebasluas'].includes(keadaan) && !tempat.sibuk() || keadaan === 'aksi' && !!tempat.tantangan()?.tunggu && LUWES.includes(tempat.tantangan().jenis));
+  const jepitArena = (x, z) => [max(-A.batas[0] + .6, min(A.batas[0] - .6, x)), max(A.tengah - A.batas[1] + .6, min(A.tengah + A.batas[1] - .6, z))], keTanah = () => { kamera.updateMatrixWorld(); sinar.setFromCamera(jari, kamera); return !!sinar.ray.intersectPlane(bidang, kena); };
   function arahkan(e, awal) {
-    const r = kanvas.getBoundingClientRect(); sinar.setFromCamera(jari.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), kamera); if (!sinar.ray.intersectPlane(bidang, kena)) return;
-    if (keadaan === 'aksi' && tempat.sentuh(sinar.ray, kena.x, kena.z, awal)) return;
-    if (awal && ['bebas', 'bebasluas'].includes(keadaan)) { const p = tempat.tempatDi(sinar.ray, kena.x, kena.z); if (p && kunjungi(...p)) return; if (tempat.sibuk() && !tempat.dalamAksi() && !Q.terbang) tempat.batal(); }
-    if (!bolehKemudi()) return; const [tx, tz] = lapangTerdekat(max(-A.batas[0] + .6, min(A.batas[0] - .6, kena.x)), max(A.tengah - A.batas[1] + .6, min(A.tengah + A.batas[1] - .6, kena.z))); if (!Q.tuju || Q.kunci || hypot(Q.tuju.x - tx, Q.tuju.z - tz) > .2) Q.tuju = V(tx, 0, tz); Q.kunci = null; diam = min(diam, 6);
+    const r = kanvas.getBoundingClientRect(); jari.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); if (awal) { jariAwal = [e.clientX, e.clientY]; jariJam = jariJauh = 0; ketuk = rehat = usaiDi = null; } jariJauh = max(jariJauh, hypot(e.clientX - jariAwal[0], e.clientY - jariAwal[1])); if (rehat && hypot(e.clientX - rehat[0], e.clientY - rehat[1]) > 18) rehat = null; jariKini = [e.clientX, e.clientY]; if (!keTanah()) return;
+    if (keadaan === 'aksi' && tempat.sentuh(sinar.ray, kena.x, kena.z, awal)) { ketuk = 'jawab'; return; }
+    // Ketukan singkat pada satu tempat mengantar truk ke sana. Jari yang ditahan atau digeser selalu berarti mengemudi.
+    if (awal && ['bebas', 'bebasluas'].includes(keadaan)) { ketuk = tempat.tempatDi(sinar.ray, kena.x, kena.z); if (tempat.sibuk() && !tempat.dalamAksi() && !Q.terbang) tempat.batal(); }
+    if (!bolehKemudi() || rehat) return; const [tx, tz] = jepitArena(kena.x, kena.z); if (!Q.tuju || Q.kunci || hypot(Q.tuju.x - tx, Q.tuju.z - tz) > .2) Q.tuju = V(tx, 0, tz); Q.kunci = null; diam = min(diam, 6);
     // Ketukan pada benda misi langsung menuju benda itu.
     if (keadaan === 'misi') { let b = null, jarak = 1.05; for (const o of item) if (o.hidup) for (const k of o.isi) { const d = sinar.ray.distanceToPoint(k.p) / k.s; if (d < jarak) { jarak = d; b = o; } } if (b) { Q.kunci = b; Q.tuju.set(b.x, 0, b.z); } } if (awal) nada(330, .05);
   }
-  kanvas.addEventListener('pointerdown', e => { tekan = true; try { kanvas.setPointerCapture(e.pointerId); } catch { /* tidak wajib */ } arahkan(e, true); }); kanvas.addEventListener('pointermove', e => { if (tekan) arahkan(e); }); for (const n of ['pointerup', 'pointercancel']) kanvas.addEventListener(n, () => { tekan = false; });
-  const panah = new Set(); addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { panah.add(e.key); e.preventDefault(); } }); addEventListener('keyup', e => panah.delete(e.key)); addEventListener('blur', () => panah.clear());
+  let jariKini = [0, 0], corong = null, mundurJari = false, usaiDi = null, buntu = 0, tunjukJam = 0, tunjukLalu = null;
+  // Jari diangkat: ketukan singkat berarti "pergi ke sana", sedangkan sesudah menyetir truk mengerem dan berhenti.
+  function lepasJari() {
+    if (!tekan) return; tekan = false; const singkat = jariJam < .55 && jariJauh < 18; if (singkat && Array.isArray(ketuk) && ['bebas', 'bebasluas'].includes(keadaan) && !tempat.sibuk() && kunjungi(...ketuk)) return;
+    if (!Q.tuju || Q.kunci || !bolehKemudi()) return; Q.tuju = singkat ? V(...(([x, z]) => [x, 0, z])(lapangTerdekat(Q.tuju.x, Q.tuju.z))) : null;
+  }
+  // Setiap bingkai selama jari menempel: titik di bawah jari dihitung ulang, sebab kameranya ikut berjalan.
+  function pandu(dt) {
+    if (panah.size) { const x = panah.has('ArrowRight') - panah.has('ArrowLeft'), z = panah.has('ArrowDown') - panah.has('ArrowUp'); if (!x && !z) return false; kena.set(Q.x + x * 4.6 / hypot(x, z), 0, Q.z + z * 4.6 / hypot(x, z)); if (tempat.sibuk() && !tempat.dalamAksi() && ['bebas', 'bebasluas'].includes(keadaan) && !jalur) tempat.batal(); } else if (!tekan) { jalur = null; return false; } else { jariJam += dt; if (ketuk === 'jawab' || !keTanah()) return false; }
+    // Truk sedang meluncur di satu jalur, lalu jari menunjuk ke arah lain: jari yang menang.
+    if (jalur) { if (!tempat.sibuk()) { jalur = null; usaiDi = [...jariKini]; } else if (jalur.jari) { if (hypot(jariKini[0] - jalur.jari[0], jariKini[1] - jalur.jari[1]) > 36 && !tempat.dalamAksi() && !Q.terbang) { tempat.batal(); jalur = null; } else return false; } else { const u = (kena.x - Q.x) * jalur[4] + (kena.z - Q.z) * jalur[5], d = hypot(kena.x - Q.x, kena.z - Q.z); lawan = u < d * .35 && d > 1 ? lawan + dt : 0; if (lawan > .18 && !tempat.dalamAksi() && !Q.terbang && keadaan !== 'aksi') { tempat.batal(); jalur = null; } else return false; } }
+    if (!bolehKemudi() || Q.kunci || rehat || Q.pantul) return false; const [x, z] = jepitArena(kena.x, kena.z); (Q.tuju ||= V(0, 0, 0)).set(x, 0, z); diam = min(diam, 6);
+    // Jari yang sebentar saja menetap di satu jalur, misalnya lingkaran api, membawa truk masuk ke jalur itu.
+    const bebas = ['bebas', 'bebasluas'].includes(keadaan), uji = keadaan === 'aksi' && tempat.tantangan()?.jenis === 'cincin', m = bebas || uji ? jalurDi(Q.x, Q.z, x, z, Q.a) : null; if (usaiDi && hypot(jariKini[0] - usaiDi[0], jariKini[1] - usaiDi[1]) > 36) usaiDi = null; corong = m && (bebas ? !usaiDi : m.m[0] === 'cincin') ? m : null; tunjukJam = corong && corong.m === tunjukLalu ? tunjukJam + dt : 0; tunjukLalu = corong?.m;
+    if (corong?.siap && tunjukJam > .22 && !Q.terbang) { const [n, i] = corong.m; if (bebas ? kunjungi(n, i) : tempat.jawab(i)) { if (bebas) jalur = corong.m; lawan = 0; corong = null; Q.tuju = null; return false; } }
+    return true;
+  }
+  // Menyetir langsung ke arah jari. Bangunan diputari hanya bila jalannya dekat, selain itu truk berhenti di depannya.
+  function setirJari(dt, licin) {
+    const { x: tx, z: tz } = Q.tuju, d = hypot(tx - Q.x, tz - Q.z); let ax = tx, az = tz, jauh = d; const pintu = keluarLorong(Q.x, Q.z, tx, tz), garis = pintu ? null : garisJari(Q.x, Q.z, tx, tz);
+    const serasi = corong && ((corong.x - Q.x) * (tx - Q.x) + (corong.z - Q.z) * (tz - Q.z)) / (hypot(corong.x - Q.x, corong.z - Q.z) * d || 1); if (corong && tunjukJam > .15 && (serasi > .93 || corong.siap || garis && !garis[0])) { [ax, az] = [corong.x, corong.z]; jauh = max(2.4, hypot(ax - Q.x, az - Q.z)); rute = null; } else if (pintu) { [ax, az] = pintu; jauh = max(d, 2); rute = null; } else if (garis[0]) { rute = null; memutar = false; }
+    else { if ((cekRute -= dt) <= 0 || !rute) { cekRute = .3; rute = cariJalan(Q.x, Q.z, ...lapangTerdekat(tx, tz)); } while (rute.length > 1 && hypot(rute[0][0] - Q.x, rute[0][1] - Q.z) < 1.1) rute.shift(); let l = 0, px = Q.x, pz = Q.z; for (const [x, z] of rute) { l += hypot(x - px, z - pz); px = x; pz = z; } { const [rx, rz] = rute[0], u = ((rx - Q.x) * (tx - Q.x) + (rz - Q.z) * (tz - Q.z)) / (hypot(rx - Q.x, rz - Q.z) * d || 1); memutar = tertutup(Q.x, Q.z, .55, true) || l < d + (memutar ? 4.5 : 3.4) && u > (memutar ? .1 : .3); } if (memutar) { [ax, az] = rute[0]; jauh = l; } else { [, ax, az] = garis; jauh = hypot(ax - Q.x, az - Q.z); } }
+    // Jari menetap di sebuah tempat, tetapi bangunannya menghalangi: truk diantar ke pintunya, sama seperti bila tempat itu diketuk.
+    buntu = !corong && !pintu && !garis[0] && !memutar && jauh < .8 && tekan ? buntu + dt : 0; if (buntu > .5 && !usaiDi && ['bebas', 'bebasluas'].includes(keadaan)) { buntu = 0; const p = tempat.tempatDi(sinar.ray, kena.x, kena.z); if (p && kunjungi(...p)) { jalur = { jari: [...jariKini] }; return; } }
+    // Moncongnya terhalang dan jari ada di belakang: truk mundur dulu sampai cukup lega untuk berputar.
+    { const hx = cos(Q.a), hz = -sin(Q.a), u = ((tx - Q.x) * hx + (tz - Q.z) * hz) / (d || 1); mundurJari = u < (mundurJari ? .1 : -.35) && d > 1 && !garisJari(Q.x, Q.z, Q.x + hx * (mundurJari ? 2.6 : 1.5), Q.z + hz * (mundurJari ? 2.6 : 1.5))[0] && garisJari(Q.x, Q.z, Q.x - hx * 1.4, Q.z - hz * 1.4)[0]; if (mundurJari) { bidik = [tx, tz]; Q.poros = false; Q.belok *= exp(-dt * 6); Q.tarik(dt, -2.6, licin, 1); return; } }
+    const maks = keadaan === 'misi' ? LAJU : diHalaman() ? LAJU + .5 : 6.3; lajuJari += (maks - lajuJari) * (1 - exp(-dt * 2)); const laju = min(lajuJari, 2.5 * max(0, jauh - .5)); bidik = [ax, az]; if (laju < .1) { Q.genggam = licin; Q.lepas(dt); } else Q.kemudi(dt, ax - Q.x, az - Q.z, laju, false, licin, true);
+  }
+  kanvas.addEventListener('pointerdown', e => { tekan = true; try { kanvas.setPointerCapture(e.pointerId); } catch { /* tidak wajib */ } arahkan(e, true); }); kanvas.addEventListener('pointermove', e => { if (tekan) arahkan(e); }); for (const n of ['pointerup', 'pointercancel']) kanvas.addEventListener(n, lepasJari);
+  const panah = new Set(); addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { panah.add(e.key); e.preventDefault(); } }); addEventListener('keyup', e => { if (panah.delete(e.key) && !panah.size && !Q.kunci) Q.tuju = null; }); addEventListener('blur', () => { if (panah.size) Q.tuju = null; panah.clear(); });
   // Saat menuju satu benda, truk memutari kotak lain yang berdiri di jalurnya.
   function hindari(K, dx, dz) {
     if (!K || K.tembok) return [dx, dz]; const d = hypot(dx, dz), ux = dx / d, uz = dz / d; let b = null, dekat = d - .8;
     for (const o of item) if (o !== K && o.hidup) { const ox = o.x - Q.x, oz = o.z - Q.z, u = ox * ux + oz * uz, w = ox * -uz + oz * ux; if (u > -.4 && u < dekat && abs(w) < 1.9) { dekat = u; b = { ox, oz, w }; } }
     if (!b) return [dx, dz]; const s = b.w > 0 ? -1 : 1; return [b.ox - uz * s * 2.3, b.oz + ux * s * 2.3];
   }
-  let lurus = null;
+  let lurus = null, beban = 0;
+  // Laju yang hilang karena tabrakan dibayar dalam sekejap yang halus, bukan dalam satu bingkai.
+  function seretLaju(dt) { if (beban < .002) { beban = 0; return; } const k = beban * (1 - exp(-dt * 13)), f = exp(-k); beban -= k; for (const n of ['v', 'vx', 'vz']) Q[n] *= f; }
   function gerakTruk(dt) {
-    if (panah.size && (keadaan === 'bebasluas' || keadaan === 'bebas') && tempat.sibuk() && !tempat.dalamAksi()) tempat.batal(); if (panah.size && bolehKemudi()) { const x = panah.has('ArrowRight') - panah.has('ArrowLeft'), z = panah.has('ArrowDown') - panah.has('ArrowUp'); if (x || z) { Q.tuju = V(Q.x + x * 2.6, 0, Q.z + z * 2.6); Q.kunci = null; jalan = [[Q.tuju.x, Q.tuju.z]]; tujuLama = Q.tuju; } }
-    if (dt <= 0) return; Q.pantul = max(0, Q.pantul - dt); const licin = Q.pantul ? 2 : G.W.licin; Q.bebas = !!aksi; if (tempat.sibuk() && !(Q.tuju && bolehKemudi())) { tempat.kemudi(dt, licin); Q.maju(dt); tahanJatuh(tahanDinding(Q), dt); return; }
+    if (dt <= 0) return; Q.pantul = max(0, Q.pantul - dt); bidik = null; const dipandu = pandu(dt); seretLaju(dt); const licin = Q.pantul ? 2 : G.W.licin; Q.bebas = !!aksi; if (tempat.sibuk() && !(Q.tuju && bolehKemudi())) { tempat.kemudi(dt, licin); Q.maju(dt); tahanJatuh(tahanDinding(Q), dt); return; }
     if (aksi) { Q.gas = 0; Q.belok *= exp(-dt * 4); }
     else if (Q.tuju && !Q.pantul && !Q.terbang && (bolehKemudi() || keadaan === 'kode')) {
       const K = Q.kunci;
       // Ke tembok, truk melengkung dulu supaya datang dari depan. Begitu dekat, ia langsung menuju kotaknya agar tidak berputar-putar.
       if (K?.tembok) { if (Q.z < 1.3 || abs(Q.x - K.x) < .4) lurus = K; } else lurus = null;
       const serong = K?.tembok && lurus !== K ? min(3.6, max(0, abs(Q.x - K.x) - .2) * 3.2) : 0, [dx, dz] = hindari(K, Q.tuju.x - Q.x, Q.tuju.z + serong - Q.z);
-      let d; if (K) { const pintu = keluarLorong(Q.x, Q.z, Q.tuju.x, Q.tuju.z); d = pintu ? Q.kemudi(dt, pintu[0] - Q.x, pintu[1] - Q.z, LAJU, false, licin) : Q.kemudi(dt, dx, dz, LAJU, false, licin); } else { if (Q.tuju !== tujuLama) { tujuLama = Q.tuju; jalan = cariJalan(Q.x, Q.z, Q.tuju.x, Q.tuju.z); } while (jalan.length > 1 && hypot(jalan[0][0] - Q.x, jalan[0][1] - Q.z) < 1.7) jalan.shift(); const akhir = jalan.length < 2, [px, pz] = jalan[0]; d = Q.kemudi(dt, px - Q.x, pz - Q.z, keadaan === 'kode' ? 2.4 : keadaan === 'misi' ? LAJU : keJalan(Q.x, Q.z) < 1.8 && !diHalaman() ? 7.2 : LAJU + .5, akhir, licin); if (akhir && d < .4 && !tekan) Q.tuju = null; }
+      let d; if (dipandu && !K) { tujuLama = null; setirJari(dt, licin); } else if (K) { const pintu = keluarLorong(Q.x, Q.z, Q.tuju.x, Q.tuju.z); d = pintu ? Q.kemudi(dt, pintu[0] - Q.x, pintu[1] - Q.z, LAJU, false, licin, true) : Q.kemudi(dt, dx, dz, LAJU, false, licin, true); } else { if (Q.tuju !== tujuLama) { tujuLama = Q.tuju; jalan = cariJalan(Q.x, Q.z, Q.tuju.x, Q.tuju.z); } while (jalan.length > 1 && hypot(jalan[0][0] - Q.x, jalan[0][1] - Q.z) < 1.7) jalan.shift(); const akhir = jalan.length < 2, [px, pz] = jalan[0]; d = Q.kemudi(dt, px - Q.x, pz - Q.z, keadaan === 'kode' ? 2.4 : keadaan === 'misi' ? LAJU : keJalan(Q.x, Q.z) < 1.8 && !diHalaman() ? 7.2 : LAJU + .5, akhir, licin, true); bidik = [px, pz]; if (akhir && d < .4 && !tekan) Q.tuju = null; }
     } else { Q.genggam = licin; Q.lepas(dt); }
     Q.maju(dt); if (misi?.jenis === 'tembok' && keadaan === 'misi' && !Q.terbang && Q.z < HZ - 1.5) { Q.z = HZ - 1.5; Q.vz = max(0, Q.vz); } tahanJatuh(tahanDinding(Q), dt);
   }
@@ -215,11 +250,11 @@ export function mulai() {
   }
   // Kotak yang tertabrak keras pecah menjadi papan, yang tersenggol pelan hanya terdorong. Setiap tabrakan memakan sedikit laju truk.
   R.saatTruk = (o, keras) => {
-    if (o.jenis.startsWith('kotak')) { if (keras < (o.p.y > Q.y + .85 ? 4 : 2)) { if (keras > .8 && jam - (o.bunyi || -9) > .3) { o.bunyi = jam; nada(120 + random() * 50, .08); } return; } R.pecah(o, V(Q.vx * .85, 0, Q.vz * .85), .8 + keras * .08); skor(.03); if (!aksi) { for (const k of ['v', 'vx', 'vz']) Q[k] *= .955; Q.badan.vp -= .12; } if (bunyi <= 0) { bunyi = .06; hembus(1500 + random() * 900, .26, .24, 220); nada(84 + random() * 40, .13); } arena.goncang(.13); }
+    if (o.jenis.startsWith('kotak')) { if (keras < (o.p.y > Q.y + .85 ? 4 : 2)) { if (keras > .8 && jam - (o.bunyi || -9) > .3) { o.bunyi = jam; nada(120 + random() * 50, .08); } return; } R.pecah(o, V(Q.vx * .85, 0, Q.vz * .85), .8 + keras * .08); skor(.03); if (!aksi) { beban = min(.7, beban + .046); Q.badan.vp -= .09; } if (bunyi <= 0) { bunyi = .06; hembus(1500 + random() * 900, .26, .24, 220); nada(84 + random() * 40, .13); } arena.goncang(.13); }
     else if (keras > .7 && jam - (o.bunyi || -9) > .4) { o.bunyi = jam; if (!o.dihitung) { o.dihitung = 1; skor(.02); } if (bunyi <= 0) { bunyi = .07; nada(200 + random() * 160, .08); hembus(700, .12, .14, 260); } }
   };
   // Mobil mulai remuk di bawah roda: bunyi logam, kaca berhamburan, laju truk tertahan, dan mobilnya sedikit terseret.
-  R.saatInjak = o => { skor(.07); brak(); hembus(3200, .3, .12, 900); arena.goncang(.2); if (!aksi) { for (const k of ['v', 'vx', 'vz']) Q[k] *= .86; } o.v.x += Q.vx * .3; o.v.z += Q.vz * .3; o.w.y += (random() - .5) * .8; if (!tenang) for (let i = 0; i < 9; i++) efek.gumpal(V(o.p.x + (random() - .5) * .9, o.p.y + .2, o.p.z + (random() - .5) * .9), V((random() - .5) * 3 + Q.vx * .3, 1 + random() * 1.8, (random() - .5) * 3 + Q.vz * .3), ['#cfe9f5', '#dfe6ec', '#8a93a5'][i % 3], .035); };
+  R.saatInjak = o => { skor(.07); brak(); hembus(3200, .3, .12, 900); arena.goncang(.2); if (!aksi) beban = min(.7, beban + .15); o.v.x += Q.vx * .3; o.v.z += Q.vz * .3; o.w.y += (random() - .5) * .8; if (!tenang) for (let i = 0; i < 9; i++) efek.gumpal(V(o.p.x + (random() - .5) * .9, o.p.y + .2, o.p.z + (random() - .5) * .9), V((random() - .5) * 3 + Q.vx * .3, 1 + random() * 1.8, (random() - .5) * 3 + Q.vz * .3), ['#cfe9f5', '#dfe6ec', '#8a93a5'][i % 3], .035); };
   const skor = n => { if (['bebas', 'misi', 'bebasluas'].includes(keadaan)) semangat = min(1, semangat + n); };
 
   /* ---------- gerak setiap bingkai ---------- */
@@ -238,13 +273,14 @@ export function mulai() {
     const laju = Q.v, semprot = aksi && ['khas', 'roket'].includes(aksi.j.id) || api > 0 || Q.terbang && tempat.sibuk() ? 1 : keadaan === 'kode' ? .3 : abs(laju) > 1 ? .2 : 0, khas = aksi?.j.id === 'khas' ? 1 : 0; truk.roda.forEach(r => { r.rotation.z -= r.userData.arah * (keadaan === 'kode' && kode && !Q.tuju ? 7 : laju) / SK / truk.jari * dt; }); nos.maju(dt, t, semprot, efek, SK, tenang); truk.gerak?.(dt, tenang ? 0 : abs(laju) / SK, t, nos.nilai()); { const b = Q.badan, k = tenang ? .3 : 1; if (truk.sandar) truk.sandar(b.y / SK * k); else truk.badan.position.y = yBadan + b.y / SK * k * .4; truk.badan.rotation.z = b.p * k; truk.badan.rotation.x = b.r * k; } sakti.maju(dt, t, khas, { x: Q.x, z: Q.z, v: laju, skala: SK, tanah }, efek, arena.goncang);
     if (!tenang && !Q.terbang && abs(laju) > 2 && random() < dt * 16) efek.asap(V(Q.x - c * .9 + (random() - .5) * .6, Q.y + .1, Q.z + s * .9 + (random() - .5) * .6), V(-Q.vx * .15, .4, -Q.vz * .15), .42, G.W.debu, .8, .3);
     efek.maju(dt, tanah); pusar.visible = aksi?.j.id === 'topan' && !tenang; if (pusar.visible) { pusar.position.set(Q.x, Q.y, Q.z); pusar.rotation.y = -t * 9; }
-    cincin.visible = !!Q.tuju && bolehKemudi(); if (cincin.visible) { cincin.position.set(Q.tuju.x, tanah(Q.tuju.x, Q.tuju.z) + .05, Q.tuju.z); const k = (Q.kunci ? 1.7 : 1) * (1 + (tenang ? 0 : .1 * sin(t * 8))); cincin.scale.set(k, 1, k); } if (penunjuk.visible) { const u = penunjuk.userData; penunjuk.position.set(u.x, u.y + .25 * abs(sin(t * 3.4)), u.z); }
+    cincin.visible = !!Q.tuju && bolehKemudi(); if (cincin.visible) { cincin.position.set(Q.tuju.x, tanah(Q.tuju.x, Q.tuju.z) + .05, Q.tuju.z); const k = (Q.kunci ? 1.7 : 1) * (1 + (tenang ? 0 : .1 * sin(t * 8))); cincin.scale.set(k, 1, k); } { const [ax, az] = bidik || [Q.tuju?.x, Q.tuju?.z], dx = ax - Q.x, dz = az - Q.z, d = hypot(dx, dz); rambu.visible = cincin.visible && !Q.terbang && d > 2; if (rambu.visible) { const n = min(5, Math.floor((d - .8) / .9)), geser = tenang ? 0 : t * 1.6 % 1; for (let i = 0; i < 5; i++) { const l = 1.3 + (i + geser) * .9, x = Q.x + dx / d * l, z = Q.z + dz / d * l; oR.position.set(x, tanah(x, z) + .06, z); oR.rotation.y = Math.atan2(-dz, dx); oR.scale.setScalar(i < n ? min(1, (i + geser) * 2, max(0, (d - .5 - l) * 2)) : 0); oR.updateMatrix(); rambu.setMatrixAt(i, oR.matrix); } rambu.instanceMatrix.needsUpdate = true; } }
+    if (penunjuk.visible) { const u = penunjuk.userData; penunjuk.position.set(u.x, u.y + .25 * abs(sin(t * 3.4)), u.z); }
     if (jatuhMur) { jatuhMur.t += dtAsli; const k = min(1, jatuhMur.t / 1.1); murEmas.position.set(Q.x, 7 - 3.9 * (1 - (1 - k) ** 3), Q.z); murEmas.rotation.y = t * 2.6; }
     if (abs(semangat - tampilLama) > .004) { tampilLama = semangat; tampilSemangat(); }
     const ramai = ['rayakan', 'selesai', 'jurus'].includes(keadaan) ? 1 : keadaan === 'kode' ? .1 : keadaan === 'pilih' ? .25 : .25 + semangat * .6; sorakan += (ramai - sorakan) * (1 - exp(-dtAsli * 3)); G?.penonton.maju(dtAsli, t, Q.terbang && tempat.sibuk() ? 1 : sorakan, keadaan === 'kode'); sorak.atur(keadaan === 'pilih' ? 0 : sorakan * .8, dtAsli); musik.maju(aksi ? 2 : keadaan === 'pilih' || keadaan === 'kode' ? 0 : 1, keadaan === 'kode' ? .4 : .9); if (['pilih', 'selesai'].includes(keadaan)) mesin.diam(); else mesin.atur(min(1, .07 + abs(laju) / 10 + max(0, Q.gas) * .07), semprot > .5 ? 1 : 0);
     // Kamera mengikuti dari atas depan dan tidak pernah berputar.
     const tg = tegak(), dekat = keadaan === 'kode' || keadaan === 'rayakan' || keadaan === 'selesai'; let L, H;
-    const pas = !dekat && keadaan !== 'misi' && keadaan !== 'jurus' ? tempat.kamera(tg) : null;
+    const pas = !dekat && keadaan !== 'misi' && keadaan !== 'jurus' && (tempat.sibuk() || Q.terbang) ? tempat.kamera(tg) : null;
     if (keadaan === 'pilih') { lihat.incar.set((tg ? 13 : 3) * sin(t * (tg ? .22 : .12)), 1, A.tengah + 2); lihat.arah.set(.4 * sin(t * .1), .8, 1); L = tg ? 40 : 66; H = 42; }
     // Pembuka: kamera terbang ke wilayah hari ini, lalu turun ke truk.
     else if (keadaan === 'terbang') { const u = max(0, sisa / TERBANG); if (u > .42) { const [x, z] = { tengah: [1.5, -9], kiri: [-21, -6], kanan: [16, -13] }[wilayah]; lihat.incar.set(x, 1.5, z); lihat.arah.set(.25, .85, 1); L = tg ? 24 : 38; H = 26; } else { lihat.incar.set(0, .8, HZ - 1); lihat.arah.set(-.2, .7, 1); L = tg ? 13 : 18; H = 12; } }
@@ -252,7 +288,8 @@ export function mulai() {
     else if (keadaan === 'misi' || misi) { const tb = misi?.jenis === 'tembok', z = Q.z - HZ; lihat.incar.set(tb ? Q.x * .12 : Q.x * .25, .3, HZ + (tb ? z * .25 : .1 + z * (tg ? .3 : .25))); lihat.arah.set(0, tb ? .72 : 1.02, 1); L = tb ? (tg ? 13.2 : 17) : tg ? 10.8 : 17.5; H = tb ? 9.5 : tg ? 14 : 12.6; }
     else if (pas) { lihat.incar.set(...pas.incar); lihat.arah.set(...pas.arah, 1); L = pas.L; H = pas.H; }
     else if (diHalaman()) { const bx = tg ? 9 : 7; lihat.incar.set(max(-bx, min(bx, Q.x + Q.vx * .25)), Q.y * .5 + .3, HZ + max(-5, min(4, Q.z - HZ + Q.vz * .2))); const jauh = keadaan === 'bebasluas'; lihat.arah.set(0, jauh ? .72 : .95, 1); L = (tg ? 9.6 : 14.5) * (jauh ? 1.3 : 1); H = aksi ? 11.5 : jauh ? 13 : 9.8; }
-    else { lihat.incar.set(max(-27, min(27, Q.x + Q.vx * .3)), Q.y * .5 + 1.2, max(-30, min(12, Q.z - 1.5))); lihat.arah.set(0, .74, 1); L = tg ? 11 : 17; H = 12; }
+    else { lihat.incar.set(max(-27, min(27, Q.x + Q.vx * .3)), Q.y * .5 + 1.2, max(-30, min(12, Q.z - 1.5))); // Di belakang naga dan hiu, kamera naik supaya truknya tetap terlihat.
+      const balik = (x, z, l, a, b) => max(0, min(1, (l - abs(Q.x - x)) / 2)) * max(0, min(1, (a - Q.z) / 3, (Q.z - b) / 3)); lihat.arah.set(0, .84 + 1.3 * max(balik(A.naga.x, 0, 7.5, -12, -27), balik(A.hiu.x, 0, 6, -7, -18)), 1); L = tg ? 11.5 : 17; H = 12.6; }
     { const a = (dekat ? 'dekat' : keadaan === 'pilih' ? keadaan : keadaan === 'terbang' ? keadaan + (sisa / TERBANG > .42) : misi ? misi.jenis : pas ? 'tempat' + (tempat.tantangan()?.tunggu ? 1 : 0) : 'jalan') + (keadaan === 'kode'); if (a !== adegan) { adegan = a; seret = .12; } seret += (3.4 - seret) * (1 - exp(-dtAsli * 1.7)); } lihat.lebar += (L - lihat.lebar) * (1 - exp(-dtAsli * 2.6)); lihat.tinggi += (H - lihat.tinggi) * (1 - exp(-dtAsli * 2.6)); lihat.cepat = seret + 1.4;
     // Titik incar ikut dihaluskan, jadi kamera berangkat dan berhenti perlahan, tidak ikut tersentak saat truk menabrak.
     { const k = 1 - exp(-dtAsli * 5); incarHalus.lerp(lihat.incar, k); arahHalus.lerp(lihat.arah, k); lihat.incar.copy(incarHalus); lihat.arah.copy(arahHalus); } arena.suasana.z = lihat.incar.z; luasBayangan(lihat.lebar > 25 ? 40 : 14); D.saring(kamera, lihat.lebar > 25 ? '' : tempat.tutup());

@@ -339,6 +339,7 @@ Arena sekitar 6,8 kali stadion pertama, dengan halaman di tengah dan 11 tempat t
 - **Ronde:** kamera terbang ke wilayah hari ini, bebas menabrak di halaman, satu misi dan jurus, dua tantangan wilayah itu, Tembok Raksasa dan jurus penutup, lalu mur emas. Lamanya 2 sampai 3 menit bila lancar. Tempat yang paling lama tidak dimainkan didahulukan.
 - **Bila meleset:** selalu ada kejadian lucu, lalu coba lagi. Sesudah dua kali, panah menunjuk yang tepat. Sesudah tiga kali berturut-turut, pilihan yang keliru meredup. Di Lompat Mobil, permainan ikut menghitung.
 - **Main Bebas:** semua tempat terbuka tanpa pertanyaan. Ketuk tempatnya atau tombol gambarnya, dan truk mencari jalan sendiri.
+- **Kemudi:** truk terus menuju jari selama jari menempel, dan tanda panah di tanah menunjukkan arahnya. Jari diangkat berarti mengerem, ketukan singkat berarti "pergi ke sana". Jari yang menunjuk ke dalam satu jalur, misalnya lingkaran api, membawa truk masuk sampai ujungnya; bila jari pindah sebelum masuk, jari yang menang. Bangunan hanya diputari bila dekat. Saat anak menyetir, kamera tidak memutar dan truk selalu punya ruang di layar ke segala arah.
 - **Gerak:** lompatan selalu lurus ke tengah dan tidak terbalik. Gerak lambat sebentar saat menembus api dan melewati lava, dan mati bila perangkat mengurangi gerakan.
 - **Beban gambar:** sekitar 140 sampai 185 perintah gambar dan 440 sampai 530 ribu segitiga di layar HP, dibanding 121 dan 430 ribu pada stadion pertama. Tempat dan penonton di luar pandangan tidak digambar.
 

@@ -74,27 +74,29 @@ export function buatAksi(X) {
   const isiMobil = (n, dari = 6) => { R.kosongkan(o => o.lajur); isiLajur = n; for (let i = 0; i < n; i++) { const o = R.tambah('mobil', M.x, zMobil(i), { s: 1, w: WARNA_MOBIL[i % 6], putar: i % 2 ? PI : 0, dari, tunda: i * .1 }); if (o) o.lajur = 1; } };
 
   /* ---------- melewati tiap tempat, dipakai Main Bebas, Rute Pola, dan akhir tantangan ---------- */
+  // Truk yang datang karena dikemudikan jari sudah lurus di jalurnya, jadi ia langsung meluncur tanpa kembali ke titik awal.
+  const sudahLurus = (s, c, dari, sampai, a, l = 1.6) => { const p = s === 'z' ? Q.z : Q.x, q = s === 'z' ? Q.x : Q.z; return abs(q - c) < l && p > min(dari, sampai) && p < max(dari, sampai) && abs(bedaSudut(a)) < .95; };
   const LEWAT = {
-    *cincin(i = 1) { const x = C.x[i], depan = Q.z > C.z; if (depan) yield* ke(x, 2, 0, 1.2); else { yield* ke(x, -22.7, 4.4, .9); yield* hadap(U, x, -22); } yield* lurus('z', x, depan ? -19.9 : -2.6, 5); },
-    *naga() { yield* ke(N.x, 1.6, 0, 1.2); yield* lurus('z', N.x, -20, 3.8); },
-    *mobil(n) { if (!isiLajur || R.semua.some(o => o.lajur && o.gepeng > .2)) isiMobil(4); if (n >= 0) gas = n; else gas = isiLajur; yield* ke(M.x, 8, 0, 1.1); yield* hadap(NAIK, M.x, 7); deru(.8); yield* lurus('z', M.x, -12.8, 5.6); },
+    *cincin(i = 1) { const x = C.x[i], depan = Q.z > C.z; if (sudahLurus('z', x, depan ? 3 : -23.6, depan ? -3.6 : -19.2, depan ? NAIK : U)) ; else if (depan) yield* ke(x, 2, 0, 1.2); else { yield* ke(x, -22.7, 4.4, .9); yield* hadap(U, x, -22); } yield* lurus('z', x, depan ? -19.9 : -2.6, 5); },
+    *naga() { if (!sudahLurus('z', N.x, 2.8, -5.4, NAIK)) yield* ke(N.x, 1.6, 0, 1.2); yield* lurus('z', N.x, -20, 3.8); },
+    *mobil(n) { if (!isiLajur || R.semua.some(o => o.lajur && o.gepeng > .2)) isiMobil(4); if (n >= 0) gas = n; else gas = isiLajur; if (!sudahLurus('z', M.x, 8.4, 3.4, NAIK)) { yield* ke(M.x, 8, 0, 1.1); yield* hadap(NAIK, M.x, 7); } deru(.8); yield* lurus('z', M.x, -12.8, 5.6); },
     *stasiun(n) { const x = K[n], timur = Q.x > x, d = { lumpur: 3, sabun: 2.9, air: 2.3 }[n], z = K.z; yield* ke(x + (timur ? d : -d), z, n === 'lumpur' ? 0 : 4, .8); yield* hadap(timur ? PI : 0, Q.x, z); yield* lurus('x', z, x + (timur ? -d : d) * .92, n === 'sabun' ? 2.2 : 2.8); },
     *cuci() { for (const n of ['lumpur', 'sabun', 'air']) yield* LEWAT.stasiun(n); },
-    *hiu() { yield* ke(H.x, 4.2, 0, 1); yield* hadap(NAIK, H.x, 3.4); D.hiu.buka = 1; yield* lurus('z', H.x, -13, 4.8); D.hiu.buka = 0; D.hiu.gigit(); yield* diam(.8); D.hiu.buka = 1; },
-    *lava() { const timur = Q.x > L.x; yield* ke(timur ? -11.8 : -31, L.z, 0, .9); yield* hadap(timur ? PI : 0, Q.x, L.z); D.lava.panas(.8); deru(.8); yield* diam(.5); yield* lurus('x', L.z, timur ? -28.8 : -15, 5); D.lava.panas(0); },
+    *hiu() { if (!sudahLurus('z', H.x, 5.2, .6, NAIK)) { yield* ke(H.x, 4.2, 0, 1); yield* hadap(NAIK, H.x, 3.4); } D.hiu.buka = 1; yield* lurus('z', H.x, -13, 4.8); D.hiu.buka = 0; D.hiu.gigit(); yield* diam(.8); D.hiu.buka = 1; },
+    *lava() { const timur = Q.x > L.x; if (!sudahLurus('x', L.z, timur ? -10.6 : -32, timur ? -14.6 : -28.8, timur ? PI : 0)) { yield* ke(timur ? -11.8 : -31, L.z, 0, .9); yield* hadap(timur ? PI : 0, Q.x, L.z); } D.lava.panas(.8); deru(.8); yield* diam(.5); yield* lurus('x', L.z, timur ? -28.8 : -15, 5); D.lava.panas(0); },
     *naikJungkat() { const j = D.jungkat; j.kotak(0); yield* ke(J.x + J.L + 4, J.z, 0, .9); yield* hadap(PI, J.x + J.L + 3, J.z); yield* lurus('x', J.z, j.ujung + .35, 2.2); st.tahan = [j.ujung, J.z]; },
     *turunJungkat() { D.jungkat.kotak(0); yield* diam(.7); st.tahan = null; yield* lurus('x', J.z, J.x - J.L - 2.2, 3); },
     *jungkat() { D.jungkat.timbang(3); yield* LEWAT.naikJungkat(); for (const n of [1, 2, 3]) { yield* diam(.7); D.jungkat.kotak(n); } yield* diam(1.6); yield* LEWAT.turunJungkat(); },
-    *siapBoling() { yield* ke(B.x, -13.4, 0, 1); yield* hadap(NAIK, B.x, -14.2); },
+    *siapBoling() { if (sudahLurus('z', B.x, -12, -16.4, NAIK, .5)) return; yield* ke(B.x, -13.4, 0, 1); yield* hadap(NAIK, B.x, -14.2); },
     *gelinding(geser) { yield* lurus('z', B.x + geser, -19.2, 7); yield* tunggu(() => D.boling.tenang() && D.boling.digulirkan(), 6); },
     *keluarBoling() { yield* mundur(() => Q.z > -14.6); },
     *boling() { if (D.boling.jatuh()) D.boling.siap(); yield* LEWAT.siapBoling(); yield* LEWAT.gelinding(satu([0, 0, .4, -.4])); yield* LEWAT.keluarBoling(); },
-    *piano() { yield* ke(P.x, 5.4, 0, 1); yield* hadap(NAIK, P.x, 4.8); const k = [1, 0, 1, 2, 1, 1]; for (let i = 0; i < P.baris; i++) yield* keTuts(P.x + (k[i] - 1) * P.kolom, D.piano.z(i)); yield* lurus('z', Q.x, -13.8, 3.6); },
+    *piano() { if (!sudahLurus('z', P.x, 6.8, 3, NAIK)) { yield* ke(P.x, 5.4, 0, 1); yield* hadap(NAIK, P.x, 4.8); } const k = [1, 0, 1, 2, 1, 1]; for (let i = 0; i < P.baris; i++) yield* keTuts(P.x + (k[i] - 1) * P.kolom, D.piano.z(i)); yield* lurus('z', Q.x, -13.8, 3.6); },
     *huruf() { D.huruf.siap(); yield* ke(F.x - 4.4, F.z - 3, 0, .8); D.huruf.tulis = true; for (const [x, z] of [[3, -3], [3.6, 0], [-3, .4], [-3.4, 3.2], [4, 3.4]]) yield* melaju(F.x + x, F.z + z, 3.4, .8); }
   };
   function* melaju(x, z, v, r = .6) { let lama = 0; while (hypot(x - Q.x, z - Q.z) > r && lama < 5) { st.perintah = [x - Q.x, z - Q.z, v, false]; lama += yield; } st.perintah = null; }
-  // Lompatan kecil di tempat untuk menghadap arah baru.
-  function* lompatPutar(x, z, a) { st.perintah = null; Q.v = Q.gas = Q.belok = 0; const lama = Q.lompat(2.5 + min(2, hypot(x - Q.x, z - Q.z) * .5), a); Q.vx = (x - Q.x) / lama; Q.vz = (z - Q.z) / lama; nada(392, .2); yield* tunggu(() => !Q.terbang, lama + .5); Q.a = a; Q.va = Q.v = Q.vx = Q.vz = 0; }
+  // Lompatan kecil di tempat untuk menghadap arah baru, sesudah mengerem.
+  function* lompatPutar(x, z, a) { st.perintah = null; for (let rem = 0; abs(Q.v) > .9 && rem < .7;) rem += yield; Q.v = Q.gas = Q.belok = 0; const lama = Q.lompat(2.5 + min(2, hypot(x - Q.x, z - Q.z) * .5), a); Q.vx = (x - Q.x) / lama; Q.vz = (z - Q.z) / lama; nada(392, .2); yield* tunggu(() => !Q.terbang, lama + .5); Q.a = a; Q.va = Q.v = Q.vx = Q.vz = 0; }
   const keTuts = (x, z) => melaju(x, z, 2.7, .62);
 
   /* ---------- pandangan saat menunggu: [x, y, z, arah x, arah y, lebar, lebar tegak, tinggi] ---------- */
