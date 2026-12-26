@@ -343,7 +343,20 @@ Arena sekitar 6,8 kali stadion pertama, dengan halaman di tengah dan 11 tempat t
 - **Gerak:** lompatan selalu lurus ke tengah dan tidak terbalik. Gerak lambat sebentar saat menembus api dan melewati lava, dan mati bila perangkat mengurangi gerakan.
 - **Beban gambar:** sekitar 140 sampai 185 perintah gambar dan 440 sampai 530 ribu segitiga di layar HP, dibanding 121 dan 430 ribu pada stadion pertama. Tempat dan penonton di luar pandangan tidak digambar.
 
+## 18. Turun ke Pantai: jelajah jalanan (rancangan)
+
+Permintaan orang tua: game monster truck yang menelusuri jalanan dengan tampilan dan gerak semulus video papan luncur dari Higgsfield. Rancangan dan contoh yang bisa dimainkan ada di `docs/konsep-jelajah.html`. Belum menjadi permainan di garasi.
+
+- **Cara main:** truk berjalan dan menikung sendiri, anak menggeser satu jari ke kiri atau kanan. Kamera rendah di belakang truk mengikuti arah jalan, bukan arah badan truk.
+- **Belajar:** tiga gerbang jawaban di jalan. Truk melambat sendiri menjelang gerbang. Tepat berarti NOS, meleset berarti gerbang bergoyang dan jawabannya disebut.
+- **Teknik:** fisika truk, mobil penyok, dan kotak memakai modul stadion. Jalan adalah satu garis lengkung, dan tinggi tanah dihitung dari jarak ke garis itu. Pemandangan dibagi per ruas supaya yang di luar pandangan tidak digambar.
+- **Hasil uji di komputer:** satu perjalanan sekitar 90 detik. Arah pandang kamera berubah paling banyak 0,003 radian per bingkai. Beban gambar di ukuran HP sekitar 150 sampai 210 perintah gambar dan 470 sampai 750 ribu segitiga, lebih berat dari stadion, jadi perlu diringankan sesudah dicoba di HP.
+- **Urutan:** rasa menyetir di HP, satu rute lengkap, cabang dan tugas mengantar, lalu Bukit Teh, Kota Malam, dan Lembah Naga.
+- **Uji:** muat `alat/uji-jelajah.js` di halaman contoh, lalu `ujiJelajahJalan('pintar')`, `'salah'`, `'goyang'`, atau `'diam'`.
+
 ## Sumber
+
+- Slow Roads, jalan tanpa akhir di peramban: pemandangan dibuat sedikit demi sedikit di depan pemain, tanah di dekat jalan rapat dan yang jauh kasar. https://web.dev/case-studies/slow-roads
 
 1. [Hirsh-Pasek dkk., Putting Education in "Educational" Apps](https://www.psychologicalscience.org/publications/educational-apps.html)
 2. [Audit aplikasi anak berdasarkan empat pilar, 2021](https://pmc.ncbi.nlm.nih.gov/articles/PMC8916741)
